@@ -15,6 +15,7 @@ import { corners, geometry, type SpaceToken, space } from "./tokens";
 export const MessageBubble = ({
 	children,
 	outgoing = false,
+	expand = false,
 	timeLabel,
 	authorLabel,
 	authorId,
@@ -30,6 +31,7 @@ export const MessageBubble = ({
 }: {
 	children: ReactNode;
 	outgoing?: boolean;
+	expand?: boolean;
 	timeLabel?: string;
 	authorLabel?: string;
 	authorId?: string;
@@ -54,9 +56,10 @@ export const MessageBubble = ({
 	const bubble = (
 		<View
 			style={{
+				width: expand ? layout.maxWidth : undefined,
 				maxWidth: layout.maxWidth,
 				minWidth: 0,
-				flexShrink: 1,
+				flexShrink: 0,
 				minHeight: geometry.touch,
 				borderRadius: corners.panel,
 				borderBottomRightRadius: outgoing ? corners.item : corners.panel,
@@ -123,7 +126,7 @@ export const MessageBubble = ({
 					style={{
 						maxWidth: layout.maxWidth ?? "80%",
 						minWidth: 0,
-						flexShrink: 1,
+						flexShrink: 0,
 						gap: space.half,
 						marginLeft:
 							avatarLabel && !outgoing ? geometry.compactAvatar + space.xs : 0,

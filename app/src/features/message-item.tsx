@@ -37,6 +37,7 @@ export const MessageItem = memo(
 		const outgoing = message.accountId === account.id;
 		const renderMessage = (menu?: ContextMenuControls): ReactElement => (
 			<MessageRow
+				expand={Boolean(message.pollId)}
 				outgoing={outgoing}
 				stamp={messageClockLabel(message, data.timeZone)}
 				stampGap={message.pollId ? "lg" : undefined}
