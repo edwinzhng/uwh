@@ -18,6 +18,7 @@ export const HomeFeedback = ({
 		accounts.find((account) => account.id === entry.authorId)?.name;
 	return (
 		<SummaryCard
+			titleVariant="small"
 			title="Coach feedback"
 			compact
 			icon={featureIdentity.feedback.icon}

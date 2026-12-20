@@ -21,6 +21,7 @@ import { scheduleCardTone } from "../domain/event-response-presentation";
 import { signupState } from "../domain/event-time";
 import { householdMembers } from "../domain/home";
 import { venueName } from "../domain/venue";
+import { EventAttendeesPreview } from "./event-attendees-preview";
 import { HomePracticeLineup } from "./home-practice-lineup";
 import { ResponseControl } from "./response-control";
 import { useEventNow } from "./use-event-now";
@@ -55,76 +56,89 @@ export const HomePractice = ({
 		muted: event.cancelled,
 	});
 	return (
-		<Surface
-			density="compact"
-			variant={tone === "neutral" ? "subtle" : "default"}
-			borderTone={tone}
-		>
-			<EventSummary
-				title={event.title}
-				weekday={date.weekday}
-				day={date.day}
-				month={date.month}
-				dateLabel={formatDate(event.date)}
-				time={time}
-				venue={venueName(event.venue)}
-				href={{ pathname: "/session", params: { event: event.id } }}
-				compact={false}
-				status={
-					event.cancelled ? (
-						<Badge label="Cancelled" kind="warning" />
-					) : responseNeeded && open ? (
-						<Badge label="Response needed" kind="neutral" />
-					) : undefined
-				}
-			>
-				<Stack gap="xs">
-					{people.map((person) => (
-						<Stack key={person.id} gap="xxs">
-							{showIdentity ? (
-								<Row gap="xs">
-									<Avatar name={person.name} personId={person.id} compact />
-									<Text variant="small" weight="medium">
-										{person.name}
-									</Text>
-								</Row>
-							) : undefined}
-							{event.parts?.length && open ? (
-								<ResponseControl
-									event={event}
-									personId={person.id}
-									hideLabel
-									quick
-									compactRows
-									firstDivider={false}
-								/>
-							) : open ? (
-								<EventResponseRow label={time} compact divider={false}>
+		<Stack gap="xs">
+			<Text variant="small" tone="secondary" weight="semibold">
+				Next practice
+			</Text>
+			<Surface density="compact" variant="default" borderTone={tone}>
+				<EventSummary
+					title={event.title}
+					weekday={date.weekday}
+					day={date.day}
+					month={date.month}
+					dateLabel={formatDate(event.date)}
+					time={time}
+					venue={venueName(event.venue)}
+					href={{ pathname: "/session", params: { event: event.id } }}
+					compact={false}
+					footer={
+						!event.cancelled ? (
+							<EventAttendeesPreview
+								event={event}
+								attendanceCount={
+									data.responses.filter(
+										(r) => r.eventId === event.id && r.response === "going",
+									).length
+								}
+							/>
+						) : undefined
+					}
+					status={
+						event.cancelled ? (
+							<Badge label="Cancelled" kind="warning" />
+						) : responseNeeded && open ? (
+							<Badge label="Response needed" kind="neutral" />
+						) : undefined
+					}
+				>
+					<Stack gap="xs">
+						{people.map((person) => (
+							<Stack key={person.id} gap="xxs">
+								{showIdentity ? (
+									<Row gap="xs">
+										<Avatar name={person.name} personId={person.id} compact />
+										<Text variant="small" weight="medium">
+											{person.name}
+										</Text>
+									</Row>
+								) : undefined}
+								{event.parts?.length && open ? (
 									<ResponseControl
 										event={event}
 										personId={person.id}
 										hideLabel
 										quick
+										compactRows
+										firstDivider={false}
 									/>
-								</EventResponseRow>
-							) : (
-								<Row justify="between" gap="xs" wrap>
-									<Text variant="small" tone="secondary">
-										{time}
-									</Text>
-									<ResponseControl
-										event={event}
-										personId={person.id}
-										hideLabel
-										quick
-									/>
-								</Row>
-							)}
-							<HomePracticeLineup event={event} personId={person.id} />
-						</Stack>
-					))}
-				</Stack>
-			</EventSummary>
-		</Surface>
+								) : open ? (
+									<EventResponseRow label={time} compact divider={false}>
+										<ResponseControl
+											event={event}
+											personId={person.id}
+											hideLabel
+											quick
+										/>
+									</EventResponseRow>
+								) : (
+									<Row justify="between" gap="xs" wrap>
+										<Text variant="small" tone="secondary">
+											{time}
+										</Text>
+										<ResponseControl
+											event={event}
+											personId={person.id}
+											hideLabel
+											quick
+										/>
+									</Row>
+								)}
+								<HomePracticeLineup event={event} personId={person.id} />
+							</Stack>
+						))}
+					</Stack>
+				</EventSummary>
+			</Surface>
+		</Stack>
 	);
 };

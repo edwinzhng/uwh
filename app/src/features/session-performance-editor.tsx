@@ -13,6 +13,7 @@ import {
 	LoadingContent,
 	Select,
 	Stack,
+	Text,
 } from "../design-system";
 import { formatDate } from "../domain/app-rules";
 import { performanceSession } from "../domain/session-performance";
@@ -24,7 +25,7 @@ type EditorProps = {
 	personId: string;
 	kind: "self";
 	eventId: string;
-	setEventId: (eventId: string) => void;
+	setEventId?: (eventId: string) => void;
 	save: SessionPerformanceService["save"];
 	onClose: () => void;
 };
@@ -83,14 +84,20 @@ const EditorDialog = ({
 					false
 				)
 			}
-			title={`Session reflection${person ? ` · ${person.name}` : ""}`}
+			title={person ? `Reflection · ${person.name}` : "Reflection"}
 			isOpen
 			onOpenChange={(open): void => {
 				if (!open && !task.busy) onClose();
 			}}
 		>
 			<Stack>
-				{service.loading ? (
+				{!setEventId ? (
+					selectedSession ? (
+						<Text variant="small" tone="secondary">
+							{selectedSession.title} · {formatDate(selectedSession.date)}
+						</Text>
+					) : undefined
+				) : service.loading ? (
 					<LoadingContent />
 				) : sessions.length ? (
 					<Select
@@ -119,7 +126,7 @@ const EditorDialog = ({
 					<EmptyState title="No eligible sessions" />
 				)}
 
-				{service.canLoadMore || service.loadingMore ? (
+				{setEventId && (service.canLoadMore || service.loadingMore) ? (
 					<Button
 						label="Load more sessions"
 						variant="ghost"
@@ -149,6 +156,7 @@ const LiveEditor = (props: EditorProps): ReactElement => (
 			props.personId,
 			props.kind,
 			props.eventId,
+			Boolean(props.setEventId),
 		)}
 	/>
 );
@@ -164,6 +172,7 @@ const PreviewEditor = (props: EditorProps): ReactElement => (
 			props.personId,
 			props.kind,
 			props.eventId,
+			Boolean(props.setEventId),
 		)}
 	/>
 );
@@ -182,7 +191,7 @@ export const SessionPerformanceEditor = ({
 			personId={personId}
 			kind={kind}
 			eventId={eventId}
-			setEventId={setEventId}
+			setEventId={initialEventId ? undefined : setEventId}
 			save={save}
 			onClose={onClose}
 		/>
@@ -191,7 +200,7 @@ export const SessionPerformanceEditor = ({
 			personId={personId}
 			kind={kind}
 			eventId={eventId}
-			setEventId={setEventId}
+			setEventId={initialEventId ? undefined : setEventId}
 			save={save}
 			onClose={onClose}
 		/>

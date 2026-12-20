@@ -12,6 +12,7 @@ export const HomeShoutout = ({
 	const router = useRouter();
 	return (
 		<SummaryCard
+			titleVariant="small"
 			title="Shoutouts"
 			icon="star"
 			compact

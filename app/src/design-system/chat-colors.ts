@@ -1,4 +1,4 @@
 export const chatColors = {
-	dark: { outgoing: "#E2E9E6", border: "#BBCBC5" },
-	light: { outgoing: "#35DDAA", border: "#00C98F" },
+	dark: { outgoing: "#164835", border: "#2D654F" },
+	light: { outgoing: "#C3F4DC", border: "#9FDFC3" },
 } as const;

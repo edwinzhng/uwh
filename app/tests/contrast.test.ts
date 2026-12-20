@@ -1,9 +1,11 @@
 import { expect, test } from "bun:test";
 import { buttonColors } from "../src/design-system/button-colors";
+import { chatColors } from "../src/design-system/chat-colors";
 import {
 	darkTheme,
 	featureColors,
 	lightTheme,
+	practiceColors,
 } from "../src/design-system/tokens";
 
 const luminance = (hex: string): number => {
@@ -148,8 +150,43 @@ test("RSVP controls remain readable and distinguish selected responses", () => {
 						);
 				}
 			}
+			expect(buttonColors(theme, variant, "disabled", true)).toEqual(
+				buttonColors(theme, variant, "rest", true),
+			);
 			expect(buttonColors(theme, variant, "rest", true).background).not.toBe(
 				buttonColors(theme, variant, "rest", false).background,
+			);
+		}
+	}
+});
+
+test("RSVP selection stays visible on tinted events and messages remain readable", (): void => {
+	for (const theme of [lightTheme, darkTheme]) {
+		const colors = practiceColors[theme.mode];
+		for (const background of [
+			theme.background.card,
+			theme.colorScales.success.subtle,
+			theme.colorScales.danger.subtle,
+		]) {
+			for (const variant of ["rsvp-yes", "rsvp-no"] as const) {
+				expect(
+					contrast(
+						buttonColors(theme, variant, "disabled", true).background,
+						background,
+					),
+				).toBeGreaterThanOrEqual(3);
+			}
+			expect(contrast(colors.link, background)).toBeGreaterThanOrEqual(4.5);
+		}
+		for (const background of [
+			chatColors[theme.mode].outgoing,
+			colors.announcement,
+		]) {
+			expect(contrast(theme.text.primary, background)).toBeGreaterThanOrEqual(
+				4.5,
+			);
+			expect(contrast(theme.text.secondary, background)).toBeGreaterThanOrEqual(
+				4.5,
 			);
 		}
 	}

@@ -1,10 +1,9 @@
+import { useMutation } from "convex/react";
+import { useSetAtom } from "jotai";
 import type { ReactElement } from "react";
-import {
-	type SessionPerformanceService,
-	useLiveSessionPerformance,
-	usePreviewSessionPerformance,
-} from "../backend/use-session-performance";
+import { api } from "../../convex/_generated/api";
 import { useApp } from "../demo/app-state";
+import { previewSessionPerformanceCommand } from "../demo/session-performance-state";
 import { SessionPerformanceEditor } from "./session-performance-editor";
 
 type Props = {
@@ -13,39 +12,27 @@ type Props = {
 	kind: "self";
 	onClose: () => void;
 };
-const Task = ({
-	personId,
-	eventId,
-	kind,
-	onClose,
-	service,
-}: Props & { service: SessionPerformanceService }): ReactElement => (
-	<SessionPerformanceEditor
-		personId={personId}
-		kind={kind}
-		initialEventId={eventId}
-		save={service.save}
-		onClose={onClose}
-	/>
-);
 const LiveTask = (props: Props): ReactElement => (
-	<Task
+	<SessionPerformanceEditor
 		personId={props.personId}
-		eventId={props.eventId}
+		initialEventId={props.eventId}
 		kind={props.kind}
 		onClose={props.onClose}
-		service={useLiveSessionPerformance(props.personId, props.kind)}
+		save={useMutation(api.session_performance.save)}
 	/>
 );
-const PreviewTask = (props: Props): ReactElement => (
-	<Task
-		personId={props.personId}
-		eventId={props.eventId}
-		kind={props.kind}
-		onClose={props.onClose}
-		service={usePreviewSessionPerformance(props.personId, props.kind)}
-	/>
-);
+const PreviewTask = (props: Props): ReactElement => {
+	const save = useSetAtom(previewSessionPerformanceCommand);
+	return (
+		<SessionPerformanceEditor
+			personId={props.personId}
+			initialEventId={props.eventId}
+			kind={props.kind}
+			onClose={props.onClose}
+			save={async (command): Promise<string> => save(command)}
+		/>
+	);
+};
 export const SessionPerformanceTask = (props: Props): ReactElement =>
 	useApp().source === "convex" ? (
 		<LiveTask

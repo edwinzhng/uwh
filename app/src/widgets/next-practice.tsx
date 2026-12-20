@@ -25,14 +25,38 @@ const NextPractice = (
 ): React.JSX.Element => {
 	"widget";
 	const medium = environment.widgetFamily !== "systemSmall";
+	const dark = environment.colorScheme === "dark";
+	const ink = dark ? "#EEF2D9" : "#111811";
+	const muted = dark ? "#BDCDBB" : "#394B40";
+	const accent = dark ? "#90E4BF" : "#195D48";
+	const surface = dark ? "#1C251C" : "#FFFFFF";
+	const onSelected = dark ? "#10251C" : "#FFFFFF";
 	const tones = {
-		yes: { background: "#D4F7E6", text: "#153B2C", label: "Yes" },
-		no: { background: "#FFE1E5", text: "#421E25", label: "No" },
-		waitlist: { background: "#FFE9D4", text: "#432B18", label: "Waitlist" },
-		needed: { background: "#E4EFE8", text: "#465044", label: "Reply needed" },
+		yes: {
+			background: dark ? "#94EBC4" : "#17634C",
+			text: onSelected,
+			label: "✓ Yes",
+		},
+		no: {
+			background: dark ? "#FFA7AF" : "#933745",
+			text: onSelected,
+			label: "× No",
+		},
+		waitlist: {
+			background: dark ? "#432B18" : "#FFE9D4",
+			text: dark ? "#FFE9D4" : "#432B18",
+			label: "Waitlist",
+		},
+		needed: {
+			background: dark ? "#233F32" : "#E0F1E8",
+			text: accent,
+			label: "Reply",
+		},
 	};
 	const rows = props.rows || [];
 	const lineup = props.lineup || [];
+	const crowded =
+		rows.length > 1 && (lineup.length > 0 || Boolean(props.lineupNote));
 	const replyButton = (
 		label: string,
 		destination: string,
@@ -41,10 +65,10 @@ const NextPractice = (
 			destination={destination}
 			modifiers={[
 				font({ size: 13, weight: "semibold" }),
-				foregroundStyle("#111811"),
-				padding({ horizontal: 12, vertical: 3 }),
-				backgroundOverlay({ color: "#FFFFFF" }),
-				clipShape("capsule"),
+				foregroundStyle(ink),
+				padding({ horizontal: 10, vertical: crowded ? 2 : 4 }),
+				backgroundOverlay({ color: dark ? "#354736" : "#E4EFE8" }),
+				clipShape("roundedRectangle", 8),
 			]}
 		>
 			<Text>{label}</Text>
@@ -53,47 +77,60 @@ const NextPractice = (
 	const replyRow = (row: PracticeWidgetRow): React.JSX.Element => {
 		const tone = tones[row.reply] || tones.needed;
 		return (
-			<HStack
-				key={row.id}
-				spacing={6}
-				modifiers={[
-					padding({ horizontal: 8, vertical: 3 }),
-					frame({ maxWidth: 10000, alignment: "leading" }),
-					backgroundOverlay({ color: tone.background }),
-					clipShape("roundedRectangle", 8),
-				]}
-			>
-				<Text
-					modifiers={[
-						font({ size: 13, weight: "semibold" }),
-						foregroundStyle(tone.text),
-						lineLimit(1),
-						minimumScaleFactor(0.8),
-					]}
+			<VStack key={row.id} spacing={crowded ? 1 : 3}>
+				<Divider />
+				<HStack
+					spacing={5}
+					modifiers={[frame({ maxWidth: 10000, alignment: "leading" })]}
 				>
-					{medium ? `${row.label} · ${row.time}` : row.label}
-				</Text>
-				<Spacer />
-				{medium && row.yes && row.no ? (
-					<HStack spacing={6}>
-						{replyButton("Yes", row.yes)}
-						{replyButton("No", row.no)}
-					</HStack>
-				) : (
 					<Text
 						modifiers={[
-							font({ size: 13, weight: "bold" }),
-							foregroundStyle(tone.text),
+							font({ size: 13, weight: "semibold" }),
+							foregroundStyle(ink),
 							lineLimit(1),
+							minimumScaleFactor(0.8),
 						]}
 					>
-						{medium || row.reply !== "needed" ? tone.label : "Reply"}
+						{row.label}
 					</Text>
-				)}
-			</HStack>
+					{medium ? (
+						<Text
+							modifiers={[
+								font({ size: 12 }),
+								foregroundStyle(muted),
+								lineLimit(1),
+								minimumScaleFactor(0.8),
+							]}
+						>
+							{row.time}
+						</Text>
+					) : null}
+					<Spacer />
+					{medium && row.yes && row.no ? (
+						<HStack spacing={5}>
+							{replyButton("Yes", row.yes)}
+							{replyButton("No", row.no)}
+						</HStack>
+					) : (
+						<Text
+							modifiers={[
+								font({ size: 12, weight: "bold" }),
+								foregroundStyle(tone.text),
+								lineLimit(1),
+								minimumScaleFactor(0.75),
+								padding({ horizontal: 6, vertical: 2 }),
+								backgroundOverlay({ color: tone.background }),
+								clipShape("roundedRectangle", 7),
+							]}
+						>
+							{tone.label}
+						</Text>
+					)}
+				</HStack>
+			</VStack>
 		);
 	};
-	const background = containerBackground("#F1F7F3", "widget");
+	const background = containerBackground(surface, "widget");
 	const destination = widgetURL(props.destination || "uwh-club://");
 	if (!props.day)
 		return (
@@ -109,7 +146,7 @@ const NextPractice = (
 				<Text
 					modifiers={[
 						font({ size: 11, weight: "bold" }),
-						foregroundStyle("#465044"),
+						foregroundStyle(muted),
 					]}
 				>
 					NEXT PRACTICE
@@ -117,7 +154,7 @@ const NextPractice = (
 				<Text
 					modifiers={[
 						font({ size: medium ? 20 : 17, weight: "bold" }),
-						foregroundStyle("#111811"),
+						foregroundStyle(ink),
 						lineLimit(2),
 						minimumScaleFactor(0.8),
 					]}
@@ -125,34 +162,48 @@ const NextPractice = (
 					{props.title || "Open UWH Club"}
 				</Text>
 				{props.message ? (
-					<Text modifiers={[font({ size: 14 }), foregroundStyle("#465044")]}>
+					<Text modifiers={[font({ size: 14 }), foregroundStyle(muted)]}>
 						{props.message}
 					</Text>
 				) : null}
 			</VStack>
 		);
-	const details = (
+	return (
 		<VStack
 			alignment="leading"
-			spacing={3}
-			modifiers={[frame({ maxWidth: 10000, alignment: "leading" })]}
+			spacing={crowded ? 1 : 4}
+			modifiers={[
+				frame({ maxWidth: 10000, maxHeight: 10000, alignment: "leading" }),
+				background,
+				destination,
+			]}
 		>
+			<HStack spacing={4}>
+				<Text
+					modifiers={[
+						font({ size: 11, weight: "bold" }),
+						foregroundStyle(accent),
+						lineLimit(1),
+						minimumScaleFactor(0.75),
+					]}
+				>
+					{medium ? "NEXT PRACTICE" : "NEXT"}
+				</Text>
+				<Spacer />
+				<Text
+					modifiers={[
+						font({ size: 11, weight: "bold" }),
+						foregroundStyle(accent),
+						lineLimit(1),
+					]}
+				>
+					{props.weekday} {props.day} {props.month}
+				</Text>
+			</HStack>
 			<Text
 				modifiers={[
-					font({ size: 11, weight: "bold" }),
-					foregroundStyle("#465044"),
-					lineLimit(1),
-					minimumScaleFactor(0.8),
-				]}
-			>
-				{medium
-					? "NEXT PRACTICE"
-					: `NEXT · ${props.weekday} ${props.day} ${props.month}`}
-			</Text>
-			<Text
-				modifiers={[
-					font({ size: medium ? 17 : 16, weight: "bold" }),
-					foregroundStyle("#111811"),
+					font({ size: medium ? 18 : 16, weight: "bold" }),
+					foregroundStyle(ink),
 					lineLimit(1),
 					minimumScaleFactor(0.75),
 				]}
@@ -163,7 +214,7 @@ const NextPractice = (
 				<Text
 					modifiers={[
 						font({ size: 12 }),
-						foregroundStyle("#465044"),
+						foregroundStyle(muted),
 						lineLimit(1),
 						minimumScaleFactor(0.8),
 					]}
@@ -178,7 +229,7 @@ const NextPractice = (
 							key={line}
 							modifiers={[
 								font({ size: 12, weight: "semibold" }),
-								foregroundStyle("#111811"),
+								foregroundStyle(ink),
 								lineLimit(1),
 								minimumScaleFactor(0.8),
 							]}
@@ -189,70 +240,12 @@ const NextPractice = (
 				: null}
 			{medium && props.lineupNote ? (
 				<Text
-					modifiers={[
-						font({ size: 12 }),
-						foregroundStyle("#465044"),
-						lineLimit(1),
-					]}
+					modifiers={[font({ size: 12 }), foregroundStyle(muted), lineLimit(1)]}
 				>
 					{props.lineupNote}
 				</Text>
 			) : null}
 		</VStack>
-	);
-	if (!medium)
-		return (
-			<VStack
-				alignment="leading"
-				modifiers={[
-					frame({ maxWidth: 10000, maxHeight: 10000, alignment: "topLeading" }),
-					background,
-					destination,
-				]}
-			>
-				{details}
-			</VStack>
-		);
-	return (
-		<HStack
-			alignment="center"
-			spacing={10}
-			modifiers={[
-				frame({ maxWidth: 10000, maxHeight: 10000 }),
-				background,
-				destination,
-			]}
-		>
-			<VStack spacing={0} modifiers={[frame({ width: 40 })]}>
-				<Text
-					modifiers={[
-						font({ size: 11, weight: "bold" }),
-						foregroundStyle("#465044"),
-					]}
-				>
-					{props.weekday}
-				</Text>
-				<Text
-					modifiers={[
-						font({ size: 28, weight: "bold" }),
-						foregroundStyle("#111811"),
-						minimumScaleFactor(0.8),
-					]}
-				>
-					{props.day}
-				</Text>
-				<Text
-					modifiers={[
-						font({ size: 11, weight: "bold" }),
-						foregroundStyle("#465044"),
-					]}
-				>
-					{props.month}
-				</Text>
-			</VStack>
-			<Divider />
-			{details}
-		</HStack>
 	);
 };
 export default createWidget<NextPracticeProps>("NextPractice", NextPractice);

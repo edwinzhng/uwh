@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { useTheme } from "./theme";
-import { font, radius, space, typography } from "./tokens";
+import { corners, font, practiceColors, space, typography } from "./tokens";
 
 export const UnreadCount = ({ count }: { count: number }): ReactElement => {
 	const theme = useTheme();
@@ -17,9 +17,9 @@ export const UnreadCount = ({ count }: { count: number }): ReactElement => {
 				minHeight: typography.navigation.lineHeight,
 				paddingHorizontal: space.xxs,
 				paddingVertical: space.half,
-				borderRadius: radius.xs,
+				borderRadius: corners.pill,
 				flexShrink: 0,
-				backgroundColor: theme.navigation.unread,
+				backgroundColor: practiceColors[theme.mode].yes,
 			}}
 		>
 			<Text
@@ -30,7 +30,7 @@ export const UnreadCount = ({ count }: { count: number }): ReactElement => {
 					includeFontPadding: false,
 					textAlign: "center",
 					fontVariant: ["tabular-nums"],
-					color: theme.text.contrast,
+					color: practiceColors[theme.mode].onSelected,
 				}}
 			>
 				{count >= 100 ? "99+" : count}

@@ -8,6 +8,7 @@ import {
 	LoadingContent,
 	Row,
 	Stack,
+	Surface,
 	Tabs,
 	Text,
 } from "../design-system";
@@ -67,11 +68,13 @@ export const ConversationList = ({
 				]}
 			/>
 			{visible.length ? (
-				<List separators="leading">
-					{visible.map((thread) => (
-						<ConversationRow key={thread.id} thread={thread} />
-					))}
-				</List>
+				<Surface density="compact">
+					<List separators="leading">
+						{visible.map((thread) => (
+							<ConversationRow key={thread.id} thread={thread} />
+						))}
+					</List>
+				</Surface>
 			) : loading ? (
 				<LoadingContent />
 			) : (

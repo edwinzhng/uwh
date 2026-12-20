@@ -110,7 +110,9 @@ export const NavigationControl = ({
 						>
 							<View>
 								<Icon
+									navigation
 									name={item.icon}
+									color={item.selected ? theme.navigation.indicator : undefined}
 									tone={
 										item.selected || (!vertical && hovered)
 											? "primary"
@@ -120,6 +122,7 @@ export const NavigationControl = ({
 								<UnreadIndicator count={item.badge} />
 							</View>
 							<Text
+								weight={item.selected ? "semibold" : "medium"}
 								variant={vertical ? "navigation" : "small"}
 								tone={
 									item.selected || (!vertical && hovered)

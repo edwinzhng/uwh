@@ -20,7 +20,7 @@ export const QuickResponseButtons = ({
 				Waitlisted
 			</Text>
 		) : undefined}
-		<Row gap="xs">
+		<Row gap="xs" wrap>
 			<Button
 				label={full && response !== "going" ? "Waitlist" : "Yes"}
 				accessibilityLabel={`${name} · ${full && response !== "going" ? "Join waitlist" : "Attending"}`}

@@ -1,4 +1,4 @@
-import type { Theme } from "./tokens";
+import { practiceColors, type Theme } from "./tokens";
 export type ButtonVariant =
 	| "solid"
 	| "secondary"
@@ -15,6 +15,21 @@ export const buttonColors = (
 	interaction: ButtonInteraction,
 	selected = false,
 ): { background: string; foreground: string; border: string } => {
+	if (variant === "rsvp-yes" || variant === "rsvp-no") {
+		const colors = practiceColors[theme.mode];
+		const fill = variant === "rsvp-yes" ? colors.yes : colors.no;
+		return {
+			background: selected
+				? fill
+				: interaction === "pressed"
+					? theme.background.pressed
+					: interaction === "hover"
+						? theme.background.hover
+						: "transparent",
+			foreground: selected ? colors.onSelected : theme.text.primary,
+			border: selected ? fill : theme.controlBorder,
+		};
+	}
 	if (interaction === "disabled")
 		return {
 			background:
@@ -22,28 +37,8 @@ export const buttonColors = (
 					? "transparent"
 					: theme.background.secondary,
 			foreground: theme.text.secondary,
-			border:
-				variant === "secondary" ||
-				variant === "rsvp-yes" ||
-				variant === "rsvp-no"
-					? theme.border
-					: "transparent",
+			border: variant === "secondary" ? theme.border : "transparent",
 		};
-	if (variant === "rsvp-yes" || variant === "rsvp-no") {
-		const scale =
-			theme.colorScales[variant === "rsvp-yes" ? "success" : "danger"];
-		return {
-			background: selected
-				? scale.muted
-				: interaction === "pressed"
-					? theme.background.pressed
-					: interaction === "hover"
-						? theme.background.hover
-						: "transparent",
-			foreground: selected ? scale.text : theme.text.primary,
-			border: selected ? scale.border : theme.controlBorder,
-		};
-	}
 	if (variant === "solid" || variant === "danger") {
 		const colors = variant === "danger" ? theme.dangerAction : theme.accent;
 		return {

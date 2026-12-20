@@ -14,12 +14,30 @@ const options: { value: Scope; label: string }[] = [
 const LiveCompetition = ({
 	personId,
 	seasonId,
+	summary = false,
 }: {
 	personId: string;
 	seasonId: string;
+	summary?: boolean;
 }): ReactElement => {
 	const [scope, setScope] = useState<Scope>("overall");
 	const result = useQuery(api.fitness.competition, { personId, seasonId });
+	if (summary) {
+		const best = result?.rows.find((row) => row.personalBest !== undefined);
+		return best?.personalBest !== undefined ? (
+			<Stack gap="none">
+				<Text variant="number">
+					{formatFitnessValue(best.unit, best.personalBest)}
+					{best.unit === "distance" ? " m" : ""}
+				</Text>
+				<Text variant="small">{best.name} · PB</Text>
+			</Stack>
+		) : (
+			<Text variant="small" tone="secondary">
+				{result ? "No results yet" : "Loading…"}
+			</Text>
+		);
+	}
 	return (
 		<Stack gap="xs">
 			<SegmentedControl
@@ -79,12 +97,18 @@ const LiveCompetition = ({
 export const FitnessCompetition = ({
 	personId,
 	seasonId,
+	summary = false,
 }: {
 	personId: string;
 	seasonId: string;
+	summary?: boolean;
 }): ReactElement =>
 	useApp().source === "convex" ? (
-		<LiveCompetition personId={personId} seasonId={seasonId} />
+		<LiveCompetition
+			summary={summary}
+			personId={personId}
+			seasonId={seasonId}
+		/>
 	) : (
 		<Text variant="small" tone="secondary">
 			Fitness standings are available when connected.

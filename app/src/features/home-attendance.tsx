@@ -3,9 +3,9 @@ import { type ReactElement, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { useActivePerson, useApp } from "../demo/app-state";
 import {
+	Button,
+	Dialog,
 	featureIdentity,
-	Row,
-	SegmentedControl,
 	Stack,
 	SummaryCard,
 	Text,
@@ -17,10 +17,6 @@ import { useClubToday } from "./use-club-today";
 
 type Props = { person: Member; season?: Season; now: number };
 type Metric = "practices" | "hours";
-const options: { value: Metric; label: string }[] = [
-	{ value: "hours", label: "Hours" },
-	{ value: "practices", label: "Practices" },
-];
 
 const AttendanceCard = ({
 	result,
@@ -36,10 +32,26 @@ const AttendanceCard = ({
 		practices?: { best: number; rank?: number };
 	} | null;
 }): ReactElement => {
+	const [details, setDetails] = useState(false);
 	const [metric, setMetric] = useState<Metric>("hours");
 	return (
 		<SummaryCard
+			titleVariant="small"
 			title="This season"
+			action={
+				result ? (
+					<Button
+						variant="ghost"
+						compact
+						label={metric === "hours" ? "Practices" : "Hours"}
+						onPress={(): void =>
+							setMetric(metric === "hours" ? "practices" : "hours")
+						}
+					/>
+				) : undefined
+			}
+			onPress={result ? (): void => setDetails(true) : undefined}
+			accessibilityLabel="View season attendance details"
 			variant="metric"
 			icon={featureIdentity.schedule.icon}
 			category={featureIdentity.schedule.category}
@@ -53,41 +65,44 @@ const AttendanceCard = ({
 				<Text tone="secondary">Attendance unavailable.</Text>
 			) : (
 				<Stack gap="xs">
-					<Row justify="between" gap="xs" align="center">
-						<Stack grow gap="none">
-							<Text variant="number">
-								{metric === "practices"
-									? result.practices
-									: formatPoolTime(result.minutes)}
+					<Stack gap="none">
+						<Text variant="number">
+							{metric === "practices"
+								? result.practices
+								: formatPoolTime(result.minutes)}
+						</Text>
+						<Text variant="small">
+							{metric === "practices" ? "Practices" : "Scheduled time"}
+						</Text>
+					</Stack>
+					<Dialog
+						isOpen={details}
+						title="This season"
+						onOpenChange={setDetails}
+						intent="detail"
+					>
+						<Stack>
+							<Text>{season.name}</Text>
+							<Text>
+								{result.practices} practices · {formatPoolTime(result.minutes)}
 							</Text>
-							<Text variant="small">
-								{metric === "practices"
-									? "practices attended"
-									: "scheduled practice time"}
+							{competition?.[metric === "hours" ? "minutes" : "practices"] ? (
+								<Text variant="caption" tone="secondary">
+									Club best{" "}
+									{metric === "hours"
+										? formatPoolTime(competition.minutes?.best ?? 0)
+										: `${competition.practices?.best} practices`}{" "}
+									{competition[metric === "hours" ? "minutes" : "practices"]
+										?.rank
+										? `· Your rank #${competition[metric === "hours" ? "minutes" : "practices"]?.rank}`
+										: ""}
+								</Text>
+							) : undefined}
+							<Text variant="caption" tone="secondary">
+								Scheduled time includes RSVPs and attendance.
 							</Text>
 						</Stack>
-						<SegmentedControl
-							label="Season attendance metric"
-							hideLabel
-							value={metric}
-							options={options}
-							onValueChange={setMetric}
-						/>
-					</Row>
-					{competition?.[metric === "hours" ? "minutes" : "practices"] ? (
-						<Text variant="caption" tone="secondary">
-							Club best{" "}
-							{metric === "hours"
-								? formatPoolTime(competition.minutes?.best ?? 0)
-								: `${competition.practices?.best} practices`}{" "}
-							{competition[metric === "hours" ? "minutes" : "practices"]?.rank
-								? `· Your rank #${competition[metric === "hours" ? "minutes" : "practices"]?.rank}`
-								: ""}
-						</Text>
-					) : undefined}
-					<Text variant="caption" tone="secondary">
-						{season.name} · Based on RSVPs and attendance; hours are scheduled.
-					</Text>
+					</Dialog>
 				</Stack>
 			)}
 		</SummaryCard>

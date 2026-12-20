@@ -7,6 +7,7 @@ import {
 	ListItem,
 	SummaryCard,
 	Text,
+	UnreadCount,
 	usePageLoading,
 } from "../design-system";
 import { homeRecentConversations } from "../domain/home-summary";
@@ -19,7 +20,12 @@ export const HomeMessages = (): ReactElement => {
 	const router = useRouter();
 	const recent = homeRecentConversations(threads);
 	return (
-		<SummaryCard title="Recent chats" icon="message" category="sky">
+		<SummaryCard
+			titleVariant="small"
+			title="Recent chats"
+			icon="chatTab"
+			category="sky"
+		>
 			{recent.length ? (
 				<List>
 					{recent.map((thread) => {
@@ -29,6 +35,12 @@ export const HomeMessages = (): ReactElement => {
 						return (
 							<ListItem
 								key={thread.id}
+								trailing={
+									thread.unread ? (
+										<UnreadCount count={thread.unread} />
+									) : undefined
+								}
+								showChevron={false}
 								title={thread.title}
 								leading={<ConversationAvatar thread={thread} />}
 								titleLines={1}

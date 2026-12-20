@@ -26,9 +26,10 @@ const AnnouncementContent = ({
 	const notice = bannerNotices(notices, account.id, useClubToday()).at(0);
 	return notice ? (
 		<SummaryCard
+			titleVariant="small"
 			title="Announcement"
 			compact
-			tone="highlight"
+			tone="notice"
 			icon={featureIdentity.announcements.icon}
 			category="coral"
 			metadata={formatDate(notice.date)}

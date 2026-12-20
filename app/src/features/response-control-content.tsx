@@ -1,5 +1,5 @@
-import { atom, useAtomValue, useStore } from "jotai";
-import type { ReactElement } from "react";
+import { useAtomValue, useStore } from "jotai";
+import { type ReactElement, useMemo } from "react";
 import { useActivePerson, useApp } from "../demo/app-state";
 import { Select, Stack, Text } from "../design-system";
 import { canRegister, eventResponse } from "../domain/app-rules";
@@ -8,14 +8,13 @@ import type { Response } from "../domain/club";
 import { signupState } from "../domain/event-time";
 import { partResponse } from "../domain/schedule-agenda";
 import { PartResponseControls } from "./part-response-controls";
+import { pendingResponse } from "./pending-response";
 import { QuickResponseButtons } from "./quick-response-buttons";
 import { responseOptions } from "./response-options";
 import { SectionResponsePicker } from "./section-response-picker";
 import { SeriesResponseControl } from "./series-response-control";
 import { useEventNow } from "./use-event-now";
 import { useFormTask } from "./use-form-task";
-
-const pendingResponsesAtom = atom<ReadonlySet<string>>(new Set<string>());
 
 export const ResponseControlContent = ({
 	event,
@@ -40,7 +39,7 @@ export const ResponseControlContent = ({
 }): ReactElement => {
 	const { data, dispatch, account, workspaceId } = useApp();
 	const store = useStore();
-	const pendingResponses = useAtomValue(pendingResponsesAtom);
+
 	const activePerson = useActivePerson();
 	const person =
 		data.members.find((entry) => entry.id === personId) ?? activePerson;
@@ -51,12 +50,15 @@ export const ResponseControlContent = ({
 		event.id,
 		person.id,
 	]);
-	const busy = task.busy || pendingResponses.has(requestKey);
+	const request = useMemo(() => pendingResponse(requestKey), [requestKey]);
+	const pending = useAtomValue(request);
+	const busy = task.busy || Boolean(pending);
 	const part =
 		partId === undefined
 			? undefined
 			: event.parts?.find((entry) => entry.id === partId);
-	const current = eventResponse(data, event.id, person.id);
+	const confirmed = eventResponse(data, event.id, person.id);
+	const current = pending ?? confirmed;
 	const response = current.response;
 	const visibleResponse = part ? partResponse(current, part.id) : response;
 	const signup = signupState(event, useEventNow(event));
@@ -78,29 +80,32 @@ export const ResponseControlContent = ({
 		partIds?: string[],
 		declinedPartIds?: string[],
 	): Promise<void> => {
-		if (locked || store.get(pendingResponsesAtom).has(requestKey)) return;
-		store.set(
-			pendingResponsesAtom,
-			(current) => new Set([...current, requestKey]),
-		);
-		try {
-			await task.run(async (): Promise<void> => {
-				const saved = await dispatch({
-					type: "respond",
-					eventId: event.id,
-					personId: person.id,
-					response: value,
+		if (locked || Boolean(store.get(request))) return;
+		const waiting =
+			value === "going" &&
+			full &&
+			confirmed.response !== "going" &&
+			!confirmed.seriesExpected;
+		await task.run(() =>
+			store.set(
+				request,
+				{
+					...confirmed,
+					response: waiting ? "waiting" : value,
 					partIds,
 					declinedPartIds,
-				});
-				if (!saved) throw new Error("Could not save your response. Try again.");
-			});
-		} finally {
-			store.set(
-				pendingResponsesAtom,
-				(current) => new Set([...current].filter((key) => key !== requestKey)),
-			);
-		}
+				},
+				() =>
+					dispatch({
+						type: "respond",
+						eventId: event.id,
+						personId: person.id,
+						response: value,
+						partIds,
+						declinedPartIds,
+					}),
+			),
+		);
 	};
 	if (person.archived)
 		return (
@@ -132,9 +137,7 @@ export const ResponseControlContent = ({
 					firstDivider={firstDivider}
 					compactRows={compactRows}
 					disabled={busy}
-					isPending={(): boolean =>
-						store.get(pendingResponsesAtom).has(requestKey)
-					}
+					isPending={(): boolean => Boolean(store.get(request))}
 					full={full && response !== "going" && !current.seriesExpected}
 					onRespond={respond}
 				/>

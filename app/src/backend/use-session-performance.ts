@@ -105,10 +105,11 @@ export const useLivePerformanceEditor = (
 	personId: string,
 	kind: SessionPerformanceKind,
 	eventId: string,
+	chooseSession: boolean,
 ): PerformanceEditorService => {
 	const page = usePaginatedQuery(
 		api.session_performance.sessions,
-		{ personId },
+		chooseSession ? { personId } : "skip",
 		{ initialNumItems: 20 },
 	);
 	const current = useQuery(
@@ -117,7 +118,7 @@ export const useLivePerformanceEditor = (
 	);
 	return {
 		sessions: page.results,
-		loading: page.status === "LoadingFirstPage",
+		loading: chooseSession && page.status === "LoadingFirstPage",
 		loadingMore: page.status === "LoadingMore",
 		canLoadMore: page.status === "CanLoadMore",
 		loadMore: (): void => page.loadMore(20),
@@ -129,13 +130,14 @@ export const usePreviewPerformanceEditor = (
 	personId: string,
 	kind: SessionPerformanceKind,
 	eventId: string,
+	chooseSession: boolean,
 ): PerformanceEditorService => {
 	const { account } = useApp();
 	const data = useAtomValue(previewDataAtom);
 	const records = useAtomValue(previewSessionPerformanceAtom);
 	const person = data.members.find((member) => member.id === personId);
 	const sessions =
-		person && canReadSessionPerformance(account, person)
+		chooseSession && person && canReadSessionPerformance(account, person)
 			? data.events
 					.filter((event) => performanceSessionEligible(person, event))
 					.slice()

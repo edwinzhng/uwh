@@ -15,6 +15,8 @@ export const HomeCountdown = (): ReactElement | undefined => {
 	const counting = !next.underway && next.days > 1;
 	return (
 		<SummaryCard
+			titleVariant="small"
+			tone="countdown"
 			title="Countdown"
 			icon="trophy"
 			compact
@@ -24,17 +26,14 @@ export const HomeCountdown = (): ReactElement | undefined => {
 			}
 		>
 			<Stack gap="xs">
-				<Row gap="xs" align="end" wrap>
-					<Text variant="number" tone="highlight">
-						{counting ? next.days : countdownLabel(next)}
+				<Row justify="between" wrap>
+					<Text variant="h4" weight="semibold">
+						{next.event.title}
 					</Text>
-					{counting ? (
-						<Text variant="small" tone="highlight" weight="medium">
-							days to go
-						</Text>
-					) : undefined}
+					<Text variant="small" tone="success" weight="semibold">
+						{counting ? `${next.days} days` : countdownLabel(next)}
+					</Text>
 				</Row>
-				<Text variant="h4">{next.event.title}</Text>
 				<Text variant="small" tone="secondary">
 					{[
 						formatDate(next.event.date),
@@ -51,7 +50,7 @@ export const HomeCountdown = (): ReactElement | undefined => {
 						<Text variant="small" weight="medium" lines={1}>
 							{entry.event.title}
 						</Text>
-						<Text variant="small" tone="highlight" weight="medium">
+						<Text variant="small" tone="success" weight="medium">
 							{countdownLabel(entry)}
 						</Text>
 					</Row>

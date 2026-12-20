@@ -206,6 +206,24 @@ const dangerAction = {
 	foreground: palette.black,
 };
 
+export const practiceColors = {
+	light: {
+		yes: "#17634C",
+		no: "#933745",
+		onSelected: "#FFFFFF",
+		link: "#195D48",
+		line: "#B5CBBD",
+		announcement: "#FFF5CD",
+	},
+	dark: {
+		yes: "#94EBC4",
+		no: "#FFA7AF",
+		onSelected: "#10251C",
+		link: "#90E4BF",
+		line: "#526A5B",
+		announcement: "#39341C",
+	},
+} as const;
 export const lightTheme: Theme = {
 	mode: "light",
 	coach: {
@@ -245,7 +263,7 @@ export const lightTheme: Theme = {
 	navigation: {
 		selected: "#E2E8DF",
 		hover: "#ECEFE9",
-		indicator: "#182018",
+		indicator: practiceColors.light.link,
 		unread: "#182018",
 	},
 	focus: "#182018",
@@ -318,7 +336,7 @@ export const darkTheme: Theme = {
 	navigation: {
 		selected: "#384436",
 		hover: "#2A3627",
-		indicator: "#D8FF63",
+		indicator: practiceColors.dark.link,
 		unread: "#D8FF63",
 	},
 	focus: "#D8FF63",

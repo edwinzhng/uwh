@@ -19,7 +19,7 @@ export const ChatBackdrop = (): ReactElement => {
 			<View
 				style={[
 					StyleSheet.absoluteFill,
-					{ opacity: theme.mode === "dark" ? 0.38 : 0.2 },
+					{ opacity: theme.mode === "dark" ? 0.12 : 0.08 },
 				]}
 			>
 				<WatercolorShader category="sky" seed="chat-water" animated={false} />
@@ -28,14 +28,14 @@ export const ChatBackdrop = (): ReactElement => {
 				colors={
 					theme.mode === "dark"
 						? [
-								"rgba(28, 114, 159, 0.40)",
-								"rgba(20, 73, 115, 0.24)",
-								"rgba(21, 107, 132, 0.34)",
+								"rgba(28, 114, 159, 0.12)",
+								"rgba(20, 73, 115, 0.06)",
+								"rgba(21, 107, 132, 0.08)",
 							]
 						: [
-								"rgba(115, 235, 185, 0.42)",
+								"rgba(115, 235, 185, 0.13)",
 								"rgba(246, 253, 250, 0.70)",
-								"rgba(151, 185, 245, 0.42)",
+								"rgba(151, 185, 245, 0.13)",
 							]
 				}
 				locations={[0, 0.5, 1]}

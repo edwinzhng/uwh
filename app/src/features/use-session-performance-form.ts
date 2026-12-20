@@ -66,7 +66,7 @@ export const useSessionPerformanceForm = ({
 			? "Save changes"
 			: kind === "coach"
 				? "Save coach feedback"
-				: "Save self-rating",
+				: "Save reflection",
 		setRating: (rating): void => setDraft({ ...draft, rating }),
 		setComments: (comments): void => setDraft({ ...draft, comments }),
 		reload: (): void => {

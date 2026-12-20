@@ -29,7 +29,7 @@ export const ConversationRow = ({
 	const pathname = usePathname();
 	return (
 		<ListItem
-			density="compact"
+			showChevron={false}
 			title={thread.title}
 			selected={id === thread.id}
 			titleLines={1}
@@ -49,7 +49,7 @@ export const ConversationRow = ({
 			}
 			trailing={
 				<Stack gap="xxs">
-					<Text variant="navigation" tone="secondary">
+					<Text variant="caption" tone="secondary">
 						{thread.latest
 							? chatTimeLabel(conversationActivityAt(thread), data.timeZone)
 							: undefined}

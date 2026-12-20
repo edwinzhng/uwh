@@ -18,13 +18,13 @@ export const useClubNavigation = (): NavigationItem[] => {
 		},
 		{
 			label: "Schedule",
-			icon: "calendar",
+			icon: "scheduleTab",
 			selected: ["/schedule", "/session", "/series"].includes(path),
 			onPress: (): void => router.navigate("/schedule"),
 		},
 		{
 			label: "Chats",
-			icon: "message",
+			icon: "chatTab",
 			badge: unread,
 			selected: ["/messages", "/conversation"].includes(path),
 			onPress: (): void => router.navigate("/messages"),
@@ -38,7 +38,7 @@ export const useClubNavigation = (): NavigationItem[] => {
 		},
 		{
 			label: "Club",
-			icon: "shield",
+			icon: "clubTab",
 			selected: [
 				"/club",
 				"/programs",

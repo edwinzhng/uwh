@@ -13,7 +13,6 @@ import {
 	Row,
 	Stack,
 	Text,
-	TextLink,
 	usePageLoading,
 } from "../design-system";
 import {
@@ -142,6 +141,47 @@ const Dashboard = ({
 			order.splice(target, 0, id);
 			return { ...current, order };
 		});
+	const pair = draft
+		? -1
+		: visible.findIndex(
+				(id, index) =>
+					(id === "season" && visible.at(index + 1) === "fitness") ||
+					(id === "fitness" && visible.at(index + 1) === "season"),
+			);
+	const frame = (id: HomeCardId, index: number): ReactElement => (
+		<HomeCardFrame
+			key={id}
+			label={homeCards.find((card) => card.id === id)?.label ?? id}
+			editing={Boolean(draft)}
+			busy={task.busy}
+			canMoveUp={index > 0}
+			canMoveDown={index < visible.length - 1}
+			onEdit={begin}
+			onRemove={(): void =>
+				setDraft((current) =>
+					current ? { ...current, hidden: [...current.hidden, id] } : current,
+				)
+			}
+			onMove={(direction): void => {
+				const target = visible.at(index + direction);
+				if (target) moveTo(id, target);
+			}}
+			onHeight={(height): void => {
+				heights.current[id] = height;
+			}}
+			onDragEnd={(distance): void => {
+				const target = homeCardDropTarget(
+					visible,
+					heights.current,
+					id,
+					distance,
+				);
+				if (target) moveTo(id, target);
+			}}
+		>
+			<RoleScope tone={homeCardRole(id, account)}>{renderCard(id)}</RoleScope>
+		</HomeCardFrame>
+	);
 	const finish = async (): Promise<void> => {
 		if (
 			draft &&
@@ -157,18 +197,20 @@ const Dashboard = ({
 			<Row justify="end" gap="xs">
 				{draft ? (
 					<>
-						<TextLink
+						<Button
+							variant="ghost"
+							compact
 							label="Cancel"
-							role="button"
 							isDisabled={task.busy}
 							onPress={(): void => {
 								setDraft(undefined);
 								task.clear();
 							}}
 						/>
-						<TextLink
+						<Button
+							variant="ghost"
+							compact
 							label="Add cards"
-							role="button"
 							isDisabled={task.busy}
 							onPress={(): void => setAdding(true)}
 						/>
@@ -181,10 +223,11 @@ const Dashboard = ({
 						/>
 					</>
 				) : (
-					<TextLink
-						label="Edit home"
-						role="button"
+					<Button
+						variant="ghost"
 						compact
+						label="Edit home"
+						prefix="edit"
 						isDisabled={loading}
 						onPress={begin}
 					/>
@@ -207,44 +250,21 @@ const Dashboard = ({
 				</Text>
 			) : (
 				<Stack gap="none">
-					{visible.map((id, index) => (
-						<HomeCardFrame
-							key={id}
-							label={homeCards.find((card) => card.id === id)?.label ?? id}
-							editing={Boolean(draft)}
-							busy={task.busy}
-							canMoveUp={index > 0}
-							canMoveDown={index < visible.length - 1}
-							onEdit={begin}
-							onRemove={(): void =>
-								setDraft((current) =>
-									current
-										? { ...current, hidden: [...current.hidden, id] }
-										: current,
-								)
-							}
-							onMove={(direction): void => {
-								const target = visible.at(index + direction);
-								if (target) moveTo(id, target);
-							}}
-							onHeight={(height): void => {
-								heights.current[id] = height;
-							}}
-							onDragEnd={(distance): void => {
-								const target = homeCardDropTarget(
-									visible,
-									heights.current,
-									id,
-									distance,
-								);
-								if (target) moveTo(id, target);
-							}}
-						>
-							<RoleScope tone={homeCardRole(id, account)}>
-								{renderCard(id)}
-							</RoleScope>
-						</HomeCardFrame>
-					))}
+					{visible.map((id, index) => {
+						if (index === pair)
+							return (
+								<Row key="metrics" gap="sm" align="start">
+									{visible.slice(index, index + 2).map((metric, offset) => (
+										<Stack key={metric} grow>
+											{frame(metric, index + offset)}
+										</Stack>
+									))}
+								</Row>
+							);
+						return pair >= 0 && index === pair + 1
+							? undefined
+							: frame(id, index);
+					})}
 				</Stack>
 			)}
 			{draft && visible.length === 0 ? (

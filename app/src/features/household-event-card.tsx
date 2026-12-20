@@ -71,7 +71,7 @@ export const HouseholdEventCard = ({
 	return (
 		<Surface
 			density="compact"
-			variant={past || tone === "neutral" ? "subtle" : "default"}
+			variant={past ? "subtle" : "default"}
 			borderTone={past ? "neutral" : tone}
 		>
 			<EventSummary

@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { View } from "react-native";
 import { Row } from "./row";
-import { Stack } from "./stack";
+
 import { Text } from "./text";
 import { useTheme } from "./theme";
 import { geometry, space } from "./tokens";
@@ -33,8 +33,8 @@ export const EventResponseRow = ({
 				backgroundColor: "transparent",
 			}}
 		>
-			<Row gap="xs">
-				<Stack grow gap="none">
+			<Row gap="xs" wrap justify="between">
+				<View style={{ flexShrink: 1, maxWidth: "100%" }}>
 					<Text
 						variant="small"
 						weight="medium"
@@ -42,15 +42,13 @@ export const EventResponseRow = ({
 						tone={tone === "neutral" ? "primary" : tone}
 					>
 						{label}
-						{description ? (
-							<Text
-								variant="caption"
-								weight="regular"
-								tone="secondary"
-							>{`\u00a0· ${description.replace(/–/g, "\u2060–\u2060")}`}</Text>
-						) : undefined}
 					</Text>
-				</Stack>
+					{description ? (
+						<Text variant="caption" tone="secondary">
+							{description}
+						</Text>
+					) : undefined}
+				</View>
 				{children}
 			</Row>
 		</View>

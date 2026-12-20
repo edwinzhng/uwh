@@ -23,7 +23,7 @@ const HomeContent = (): ReactElement => {
 
 	const now = useClubNow();
 	return (
-		<ClubShell title="Summary">
+		<ClubShell title="Home">
 			<TabContent value={workspace}>
 				<HomeCardTreatmentContext value={treatment}>
 					<HomeDashboard now={now} view={workspace} />

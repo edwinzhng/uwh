@@ -19,6 +19,7 @@ import {
 	type CategoryColor,
 	corners,
 	geometry,
+	practiceColors,
 	space,
 	unmarkedCardColors,
 } from "./tokens";
@@ -28,13 +29,13 @@ import { WatercolorShader } from "./watercolor-shader";
 type Props = {
 	title: string;
 	compact?: boolean;
-	titleVariant?: "overline" | "h3";
+	titleVariant?: "small" | "overline" | "h3";
 	icon?: IconName;
 	category?: CategoryColor;
 	headerTexture?: "watercolor" | "watercolor-tonal";
 	treatment?: HomeCardTreatment;
 	variant?: "default" | "metric" | "section";
-	tone?: "default" | "highlight" | "recognition";
+	tone?: "notice" | "countdown" | "default" | "highlight" | "recognition";
 	metadata?: string;
 	children: ReactNode;
 	onPress?: () => void;
@@ -93,11 +94,16 @@ const SummaryCardContent = ({
 	const unmarked = borderStyle === "dashed" && !section;
 	const unmarkedColors = unmarkedCardColors[theme.mode];
 	const highlight = tone === "highlight";
-	const background = highlight
-		? theme.highlight.background
-		: unmarked
-			? unmarkedColors.background
-			: theme.background.card;
+	const background =
+		tone === "notice"
+			? practiceColors[theme.mode].announcement
+			: tone === "countdown"
+				? theme.background.tertiary
+				: highlight
+					? theme.highlight.background
+					: unmarked
+						? unmarkedColors.background
+						: theme.background.card;
 	const interactiveBackground =
 		cardTreatment !== "current" && !highlight
 			? "transparent"
@@ -134,7 +140,11 @@ const SummaryCardContent = ({
 						<Icon name={icon} size="sm" color={theme.text.secondary} />
 					) : undefined}
 					<View style={{ flex: 1, minWidth: 0 }}>
-						<Text variant={section ? "h3" : titleVariant} weight="semibold">
+						<Text
+							tone={titleVariant === "small" ? "secondary" : "primary"}
+							variant={section ? "h3" : titleVariant}
+							weight="semibold"
+						>
 							{title}
 						</Text>
 					</View>

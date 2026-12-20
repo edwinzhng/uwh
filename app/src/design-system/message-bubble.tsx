@@ -9,7 +9,7 @@ import {
 import { MessageMenuPosition } from "./message-menu-position";
 import { Text } from "./text";
 import { useTheme } from "./theme";
-import { ThemeScope } from "./theme-scope";
+
 import { corners, geometry, type SpaceToken, space } from "./tokens";
 
 export const MessageBubble = ({
@@ -52,28 +52,26 @@ export const MessageBubble = ({
 		Boolean(reaction),
 	);
 	const bubble = (
-		<ThemeScope appearance={outgoing ? "light" : theme.mode}>
-			<View
-				style={{
-					maxWidth: layout.maxWidth,
-					minWidth: 0,
-					flexShrink: 1,
-					minHeight: geometry.touch,
-					borderRadius: corners.panel,
-					borderBottomRightRadius: outgoing ? corners.item : corners.panel,
-					borderBottomLeftRadius: outgoing ? corners.panel : corners.item,
-					backgroundColor: outgoing
-						? chatColors[theme.mode].outgoing
-						: theme.background.primary,
-					borderWidth: geometry.border,
-					borderColor: outgoing ? chatColors[theme.mode].border : theme.border,
-					paddingHorizontal: space.md,
-					paddingVertical: space.xs,
-				}}
-			>
-				{children}
-			</View>
-		</ThemeScope>
+		<View
+			style={{
+				maxWidth: layout.maxWidth,
+				minWidth: 0,
+				flexShrink: 1,
+				minHeight: geometry.touch,
+				borderRadius: corners.panel,
+				borderBottomRightRadius: outgoing ? corners.item : corners.panel,
+				borderBottomLeftRadius: outgoing ? corners.panel : corners.item,
+				backgroundColor: outgoing
+					? chatColors[theme.mode].outgoing
+					: theme.background.card,
+				borderWidth: geometry.border,
+				borderColor: outgoing ? chatColors[theme.mode].border : theme.border,
+				paddingHorizontal: space.md,
+				paddingVertical: space.xs,
+			}}
+		>
+			{children}
+		</View>
 	);
 	return (
 		<View

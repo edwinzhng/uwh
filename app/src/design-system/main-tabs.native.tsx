@@ -81,10 +81,10 @@ export const MainTabs = ({ unread = 0 }: MainTabsProps): ReactElement => {
 				<NativeTabs.Trigger.Label>Chats</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon
 					sf={{
-						default: "bubble.left.and.bubble.right",
-						selected: "bubble.left.and.bubble.right.fill",
+						default: "message",
+						selected: "message.fill",
 					}}
-					md="chat"
+					md="chat_bubble_outline"
 				/>
 				{unread > 0 ? (
 					<NativeTabs.Trigger.Badge>
@@ -98,7 +98,10 @@ export const MainTabs = ({ unread = 0 }: MainTabsProps): ReactElement => {
 				contentStyle={{ backgroundColor: theme.background.canvas }}
 			>
 				<NativeTabs.Trigger.Label>Club</NativeTabs.Trigger.Label>
-				<NativeTabs.Trigger.Icon sf="shield" md="shield" />
+				<NativeTabs.Trigger.Icon
+					sf={{ default: "person.2", selected: "person.2.fill" }}
+					md="group"
+				/>
 			</NativeTabs.Trigger>
 		</NativeTabs>
 	);

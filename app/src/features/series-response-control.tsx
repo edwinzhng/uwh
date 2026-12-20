@@ -87,7 +87,7 @@ const Control = ({
 						data.members.find((person) => person.id === personId)?.name ??
 						"Player"
 					}
-					response={unavailable ? "unavailable" : "going"}
+					response={(task.busy ? open : unavailable) ? "unavailable" : "going"}
 					disabled={task.busy || locked || scheduled}
 					onRespond={(going): void =>
 						choose(going ? "expected" : "unavailable")

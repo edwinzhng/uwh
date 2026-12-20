@@ -2,7 +2,12 @@ import { useQuery } from "convex/react";
 import { type ReactElement, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { useApp } from "../demo/app-state";
-import { Dialog, EmptyState, LoadingContent, TextLink } from "../design-system";
+import {
+	AttendeesButton,
+	Dialog,
+	EmptyState,
+	LoadingContent,
+} from "../design-system";
 import type { ClubEvent } from "../domain/app-types";
 import { RoleViewWorkspace } from "./role-view-scope";
 import { SessionPeople } from "./session-people";
@@ -50,17 +55,9 @@ const AttendeesAction = ({ event, attendanceCount }: Props): ReactElement => {
 	const [open, setOpen] = useState(false);
 	return (
 		<>
-			<TextLink
-				compact
-				inline
-				highlightOnHover={false}
-				label={
-					attendanceCount === undefined
-						? "Attendees"
-						: `${attendanceCount} attending`
-				}
-				role="button"
-				accessibilityLabel={`${attendanceCount === undefined ? "Participants for" : `${attendanceCount} attending`} ${event.title}. View participants`}
+			<AttendeesButton
+				title={event.title}
+				count={attendanceCount}
 				onPress={(): void => setOpen(true)}
 			/>
 			<Dialog

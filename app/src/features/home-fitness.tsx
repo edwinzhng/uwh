@@ -17,6 +17,7 @@ export const HomeFitness = (_props: {
 	const router = useRouter();
 	return (
 		<SummaryCard
+			titleVariant="small"
 			title="Fitness tests"
 			variant="metric"
 			compact
@@ -34,7 +35,7 @@ export const HomeFitness = (_props: {
 			}
 		>
 			{season ? (
-				<FitnessCompetition personId={person.id} seasonId={season.id} />
+				<FitnessCompetition summary personId={person.id} seasonId={season.id} />
 			) : (
 				<Text tone="secondary">No current season.</Text>
 			)}

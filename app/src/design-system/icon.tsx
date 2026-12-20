@@ -7,6 +7,7 @@ import ArrowUp from "lucide-react-native/icons/arrow-up";
 import Backpack from "lucide-react-native/icons/backpack";
 import Bell from "lucide-react-native/icons/bell";
 import Bold from "lucide-react-native/icons/bold";
+import Calendar from "lucide-react-native/icons/calendar";
 import CalendarClock from "lucide-react-native/icons/calendar-clock";
 import CalendarDays from "lucide-react-native/icons/calendar-days";
 import ChartColumn from "lucide-react-native/icons/chart-column";
@@ -37,6 +38,7 @@ import MapPin from "lucide-react-native/icons/map-pin";
 import Maximize from "lucide-react-native/icons/maximize";
 import Megaphone from "lucide-react-native/icons/megaphone";
 import Menu from "lucide-react-native/icons/menu";
+import MessageCircle from "lucide-react-native/icons/message-circle";
 import MessageSquare from "lucide-react-native/icons/message-square";
 import Mic from "lucide-react-native/icons/mic";
 import Minus from "lucide-react-native/icons/minus";
@@ -61,6 +63,7 @@ import Trash from "lucide-react-native/icons/trash";
 import Trophy from "lucide-react-native/icons/trophy";
 import UserRound from "lucide-react-native/icons/user-round";
 import Users from "lucide-react-native/icons/users";
+import UsersRound from "lucide-react-native/icons/users-round";
 import Video from "lucide-react-native/icons/video";
 import X from "lucide-react-native/icons/x";
 import type { ReactElement } from "react";
@@ -110,6 +113,9 @@ const icons = {
 	megaphone: Megaphone,
 	signOut: LogOut,
 	calendar: CalendarDays,
+	scheduleTab: Calendar,
+	chatTab: MessageCircle,
+	clubTab: UsersRound,
 	calendarClock: CalendarClock,
 	check: Check,
 	chevron: ChevronRight,
@@ -153,12 +159,14 @@ type Props = {
 		| "danger";
 	size?: "sm" | "md" | "feature";
 	color?: string;
+	navigation?: boolean;
 };
 export const Icon = ({
 	name,
 	tone = "primary",
 	size = "md",
 	color,
+	navigation = false,
 }: Props): ReactElement => {
 	const theme = useTheme();
 	const dimension =
@@ -188,9 +196,9 @@ export const Icon = ({
 								: theme.text[tone])
 			}
 			fill="none"
-			strokeWidth={geometry.iconStroke}
-			strokeLinecap="square"
-			strokeLinejoin="miter"
+			strokeWidth={navigation ? 1.75 : geometry.iconStroke}
+			strokeLinecap={navigation ? "round" : "square"}
+			strokeLinejoin={navigation ? "round" : "miter"}
 			aria-hidden
 		/>
 	);
