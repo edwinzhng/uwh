@@ -546,7 +546,9 @@ export const readableFile = internalQuery({
 			: undefined;
 		const session = sessionId ? await ctx.db.get(sessionId) : undefined;
 		const viewer = playbackSession
-			? session && session.expirationTime > Date.now()
+			? session &&
+				session.expirationTime > Date.now() &&
+				(await ctx.db.get(session.userId))?.emailVerificationTime
 				? session.userId
 				: undefined
 			: userId;
@@ -595,6 +597,7 @@ export const readablePlanImage = internalQuery({
 		const file = id ? await ctx.db.get(id) : undefined;
 		if (
 			!actor ||
+			!(await hasAcceptedTerms(ctx, actor)) ||
 			!file ||
 			file.clubId !== actor.clubId ||
 			!["image/jpeg", "image/png", "image/webp"].includes(file.mime) ||

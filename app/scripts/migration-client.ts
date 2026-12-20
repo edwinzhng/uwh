@@ -58,18 +58,19 @@ export const localOperation = async <Result>(
 
 export const readMigrationPeople = async (
 	tables: Record<string, SourceRow[]>,
+	root = migrationRoot,
 ): Promise<MigrationPerson[]> => {
 	const registrations: RegistrationRow[] = await Bun.file(
-		resolve(migrationRoot, "registration/responses-minimized.json"),
+		resolve(root, "registration/responses-minimized.json"),
 	).json();
 	const roster: SourceRow[] = await Bun.file(
-		resolve(migrationRoot, "sporteasy/SportEasy_calgary-crocs.json"),
+		resolve(root, "sporteasy/SportEasy_calgary-crocs.json"),
 	).json();
 	const live: { name: string; url: string }[] = await Bun.file(
-		resolve(migrationRoot, "sporteasy/roster-identities-rendered.json"),
+		resolve(root, "sporteasy/roster-identities-rendered.json"),
 	).json();
 	const approvals: { approvedDuplicateSourceIds: string[][] } = await Bun.file(
-		resolve(migrationRoot, "approvals.json"),
+		resolve(root, "approvals.json"),
 	).json();
 	const verified = roster.slice(1).map((row): SourceRow => {
 		const name = migrationName(`${row.B ?? ""} ${row.A ?? ""}`);
@@ -90,7 +91,7 @@ export const readMigrationPeople = async (
 	});
 	return migrationPeople(
 		tables.Player ?? [],
-		await readLegacy<LegacyPlayer>("players"),
+		await readLegacy<LegacyPlayer>("players", root),
 		verified,
 		registrations,
 		approvals.approvedDuplicateSourceIds,
@@ -250,4 +251,16 @@ export const createMigrationClient = async (): Promise<MigrationClient> => {
 		return payload.storageId;
 	};
 	return { status, has, id, write, capture, upload };
+};
+
+export const mappedMember = <T extends { id: string }>(
+	people: readonly T[],
+	person: MigrationPerson,
+): T | undefined => {
+	const candidates = people.filter(
+		(p) =>
+			p.id === person.id ||
+			person.legacy.some((l) => p.id === `legacy:${l._id}`),
+	);
+	return candidates.length === 1 ? candidates.at(0) : undefined;
 };

@@ -36,17 +36,19 @@ export const fingerprint = (value: object | string): string =>
 	createHash("sha256")
 		.update(typeof value === "string" ? value : JSON.stringify(value))
 		.digest("hex");
-export const readLegacy = async <Value>(name: string): Promise<Value[]> =>
-	Bun.file(resolve(migrationRoot, "legacy", `${name}.json`)).json();
-export const readBaseTables = async (): Promise<Record<string, SourceRow[]>> =>
+export const readLegacy = async <Value>(
+	name: string,
+	root = migrationRoot,
+): Promise<Value[]> => Bun.file(resolve(root, "legacy", `${name}.json`)).json();
+export const readBaseTables = async (
+	root = migrationRoot,
+): Promise<Record<string, SourceRow[]>> =>
 	Object.fromEntries(
 		await Promise.all(
-			(await readdir(resolve(migrationRoot, "base44")))
+			(await readdir(resolve(root, "base44")))
 				.filter((file) => file.endsWith(".csv"))
 				.map(async (file): Promise<[string, SourceRow[]]> => {
-					const text = await Bun.file(
-						resolve(migrationRoot, "base44", file),
-					).text();
+					const text = await Bun.file(resolve(root, "base44", file)).text();
 					if (!text.trim()) return [file.replace("_export.csv", ""), []];
 					const parsed = Papa.parse<SourceRow>(text, {
 						header: true,
@@ -217,13 +219,12 @@ export type SourceCalendarEvent = {
 export const migrationCalendar = async (
 	programs: readonly SourceRow[],
 	capturedAt = Date.parse("2026-11-01T00:00:00Z"),
+	root = migrationRoot,
 ): Promise<SourceCalendarEvent[]> => {
 	if (!Number.isFinite(capturedAt))
 		throw new Error("A fixed source snapshot timestamp is required.");
 	const calendar = new ICAL.Component(
-		ICAL.parse(
-			await Bun.file(resolve(migrationRoot, "sporteasy/calendar.ics")).text(),
-		),
+		ICAL.parse(await Bun.file(resolve(root, "sporteasy/calendar.ics")).text()),
 	);
 	return calendar
 		.getAllSubcomponents("vevent")
