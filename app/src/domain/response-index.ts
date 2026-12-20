@@ -2,13 +2,9 @@ import type { EventResponse } from "./app-types";
 
 type Index = Map<string, Map<string, EventResponse>>;
 const indexes = new WeakMap<readonly EventResponse[], Index>();
-export const indexedEventResponse = (
-	responses: readonly EventResponse[],
-	eventId: string,
-	personId: string,
-): EventResponse | undefined => {
+const responseIndex = (responses: readonly EventResponse[]): Index => {
 	const existing = indexes.get(responses);
-	if (existing) return existing.get(eventId)?.get(personId);
+	if (existing) return existing;
 	const index: Index = new Map();
 	for (const response of responses) {
 		const people =
@@ -17,5 +13,27 @@ export const indexedEventResponse = (
 		index.set(response.eventId, people);
 	}
 	indexes.set(responses, index);
-	return index.get(eventId)?.get(personId);
+	return index;
+};
+export const indexedEventResponse = (
+	responses: readonly EventResponse[],
+	eventId: string,
+	personId: string,
+): EventResponse | undefined =>
+	responseIndex(responses).get(eventId)?.get(personId);
+export const eventAtCapacity = (
+	responses: readonly EventResponse[],
+	eventId: string,
+	capacity?: number,
+): boolean => {
+	if (capacity === undefined) return false;
+	if (capacity <= 0) return true;
+	const people = responseIndex(responses).get(eventId);
+	if (!people || people.size < capacity) return false;
+	let reserved = 0;
+	for (const person of people.values()) {
+		if (person.response === "going" || person.seriesExpected) reserved++;
+		if (reserved >= capacity) return true;
+	}
+	return false;
 };

@@ -13,6 +13,13 @@ export const eventTimeRange = (start: string, end: string): string => {
 	return `${from.clock}${from.period === to.period ? "" : from.period}–${to.clock}${to.period}`;
 };
 
+const dateFormatter = (
+	options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat =>
+	new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" });
+const weekday = dateFormatter({ weekday: "short" });
+const day = dateFormatter({ day: "numeric" });
+const month = dateFormatter({ month: "short" });
 export const eventDateParts = (
 	date: string,
 ): {
@@ -21,13 +28,9 @@ export const eventDateParts = (
 	month: string;
 } => {
 	const value = new Date(`${date}T12:00:00Z`);
-	const format = (options: Intl.DateTimeFormatOptions): string =>
-		new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
-			value,
-		);
 	return {
-		weekday: format({ weekday: "short" }),
-		day: format({ day: "numeric" }),
-		month: format({ month: "short" }),
+		weekday: weekday.format(value),
+		day: day.format(value),
+		month: month.format(value),
 	};
 };

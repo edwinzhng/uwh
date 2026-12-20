@@ -12,15 +12,22 @@ const effectiveTimeZone = (date: string, timeZone: string): string =>
 	date >= permanentAlbertaTime.date
 		? permanentAlbertaTime.zone
 		: timeZone;
+const timestamps = new Map<string, number>();
 export const clubTimestamp = (
 	date: string,
 	time: string,
 	timeZone = defaultClubTimeZone,
-): number =>
-	Temporal.ZonedDateTime.from(
-		`${date}T${time}[${effectiveTimeZone(date, timeZone)}]`,
-		{ disambiguation: "reject" },
-	).epochMilliseconds;
+): number => {
+	const key = `${date}T${time}[${effectiveTimeZone(date, timeZone)}]`;
+	const cached = timestamps.get(key);
+	if (cached !== undefined) return cached;
+	const timestamp = Temporal.ZonedDateTime.from(key, {
+		disambiguation: "reject",
+	}).epochMilliseconds;
+	if (timestamps.size >= 1024) timestamps.clear();
+	timestamps.set(key, timestamp);
+	return timestamp;
+};
 export const clubDate = (
 	timestamp = Date.now(),
 	timeZone = defaultClubTimeZone,

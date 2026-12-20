@@ -40,8 +40,8 @@ export const homePendingResponse = (
 	data: AppData,
 	account: Account,
 	now: number,
+	event = homeNextPractice(data, account, now),
 ): { event: ClubEvent; people: Member[] } | undefined => {
-	const event = homeNextPractice(data, account, now);
 	if (
 		!event ||
 		signupState(event, now) !== "open" ||

@@ -55,7 +55,7 @@ export const PartResponseControls = ({
 								if (
 									disabled ||
 									isPending() ||
-									(going && response === "going") ||
+									(going && (response === "going" || response === "waiting")) ||
 									(!going && response === "unavailable")
 								)
 									return;

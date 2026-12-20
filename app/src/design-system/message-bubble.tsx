@@ -138,9 +138,11 @@ export const MessageBubble = ({
 								gap: space.xs,
 							}}
 						>
-							<Text variant="caption" weight="semibold" lines={1}>
-								{authorLabel}
-							</Text>
+							<View style={{ flexShrink: 1, minWidth: 0 }}>
+								<Text variant="caption" weight="semibold" lines={1}>
+									{authorLabel}
+								</Text>
+							</View>
 							{stamp ? (
 								<Text variant="navigation" tone="secondary">
 									{stamp}

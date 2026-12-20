@@ -94,7 +94,7 @@ export const HouseholdEventCard = ({
 				}
 				actions={
 					past ? (
-						<Row gap="xs">
+						<Row gap="xs" wrap>
 							<EventPreviewActions event={event} />
 							<SessionReflectionAction event={event} />
 						</Row>
@@ -115,9 +115,11 @@ export const HouseholdEventCard = ({
 					{showIdentity && !past && signup !== "scheduled" ? (
 						<Row gap="xs">
 							<Avatar name={person.name} personId={person.id} compact />
-							<Text variant="small" weight="medium">
-								{person.name}
-							</Text>
+							<Stack grow>
+								<Text variant="small" weight="medium" lines={2}>
+									{person.name}
+								</Text>
+							</Stack>
 						</Row>
 					) : undefined}
 					{showResponse && event.parts?.length && open ? (

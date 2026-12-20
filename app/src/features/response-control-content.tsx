@@ -6,6 +6,7 @@ import { canRegister, eventResponse } from "../domain/app-rules";
 import type { ClubEvent } from "../domain/app-types";
 import type { Response } from "../domain/club";
 import { signupState } from "../domain/event-time";
+import { eventAtCapacity } from "../domain/response-index";
 import { partResponse } from "../domain/schedule-agenda";
 import { PartResponseControls } from "./part-response-controls";
 import { pendingResponse } from "./pending-response";
@@ -69,12 +70,7 @@ export const ResponseControlContent = ({
 			signup === "closed" ||
 			!canRegister(person, event),
 	);
-	const full =
-		data.responses.filter(
-			(entry) =>
-				entry.eventId === event.id &&
-				(entry.response === "going" || entry.seriesExpected),
-		).length >= (event.capacity ?? Infinity);
+	const full = eventAtCapacity(data.responses, event.id, event.capacity);
 	const respond = async (
 		value: Response,
 		partIds?: string[],
@@ -183,7 +179,7 @@ export const ResponseControlContent = ({
 					disabled={locked || busy}
 					onRespond={(going): void => {
 						if (
-							(going && response === "going") ||
+							(going && (response === "going" || response === "waiting")) ||
 							(!going && response === "unavailable")
 						)
 							return;

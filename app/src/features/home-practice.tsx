@@ -97,9 +97,11 @@ export const HomePractice = ({
 								{showIdentity ? (
 									<Row gap="xs">
 										<Avatar name={person.name} personId={person.id} compact />
-										<Text variant="small" weight="medium">
-											{person.name}
-										</Text>
+										<Stack grow>
+											<Text variant="small" weight="medium" lines={2}>
+												{person.name}
+											</Text>
+										</Stack>
 									</Row>
 								) : undefined}
 								{event.parts?.length && open ? (

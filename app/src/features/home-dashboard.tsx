@@ -98,7 +98,7 @@ const Dashboard = ({
 	const task = useFormTask();
 	const layout = resolveHomeLayout(availableHomeCards(account, view), saved);
 	const practice = homeNextPractice(data, account, now);
-	const pending = homePendingResponse(data, account, now);
+	const pending = practice && homePendingResponse(data, account, now, practice);
 	const renderCard = (id: HomeCardId): ReactElement => {
 		switch (id) {
 			case "practice":
