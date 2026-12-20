@@ -1,5 +1,4 @@
 import { LinearGradient } from "expo-linear-gradient";
-import Waves from "lucide-react-native/icons/waves-horizontal";
 import { type ReactElement, useState } from "react";
 import { Text as NativeText, Pressable, View } from "react-native";
 import { Icon } from "./icon";
@@ -62,13 +61,7 @@ export const PracticeBanner = ({
 				end={{ x: 1, y: 0 }}
 				style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }}
 			/>
-			<Waves
-				color={colors.label}
-				size={22}
-				strokeWidth={2}
-				style={{ position: "relative" }}
-				aria-hidden
-			/>
+			<Icon name="waves" color={colors.label} />
 			<View style={{ flex: 1, minWidth: 0, gap: space.xxs }}>
 				<NativeText
 					numberOfLines={1}

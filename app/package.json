@@ -123,7 +123,6 @@
 		"expo-widgets": "~57.0.19",
 		"jose": "^5.9.6",
 		"jotai": "^2.18.0",
-		"lucide-react-native": "^1.42.0",
 		"papaparse": "^5.7.0",
 		"pdfjs-dist": "6.5.438",
 		"react": "19.2.3",

@@ -110,7 +110,6 @@ export const NavigationControl = ({
 						>
 							<View>
 								<Icon
-									navigation
 									name={item.icon}
 									color={item.selected ? theme.navigation.indicator : undefined}
 									tone={

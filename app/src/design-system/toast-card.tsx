@@ -1,7 +1,3 @@
-import CircleAlert from "lucide-react-native/icons/circle-alert";
-import CircleCheck from "lucide-react-native/icons/circle-check";
-import Info from "lucide-react-native/icons/info";
-import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { type ReactElement, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { ContentReveal } from "./content-reveal";
@@ -19,13 +15,6 @@ import {
 } from "./tokens";
 import { useToastLifetime } from "./use-toast-lifetime";
 
-const statusIcons = {
-	success: CircleCheck,
-	error: CircleAlert,
-	warning: TriangleAlert,
-	info: Info,
-};
-
 export const ToastCard = ({
 	copy,
 	kind,
@@ -35,7 +24,7 @@ export const ToastCard = ({
 }: ToastViewProps): ReactElement => {
 	const theme = useTheme();
 	const tone = kind === "error" ? "danger" : kind;
-	const Glyph = statusIcons[kind];
+
 	const [focused, setFocused] = useState(false);
 	useToastLifetime(startedAt, duration, onExpire);
 	return (
@@ -73,12 +62,7 @@ export const ToastCard = ({
 						backgroundColor: theme[tone].background,
 					}}
 				>
-					<Glyph
-						size={geometry.iconSmall}
-						color={theme[tone].foreground}
-						strokeWidth={geometry.iconStroke}
-						aria-hidden
-					/>
+					<Icon name={kind} size="sm" color={theme[tone].foreground} />
 				</View>
 			</ContentReveal>
 			<View style={{ flex: 1, minWidth: 0, gap: space.half }}>

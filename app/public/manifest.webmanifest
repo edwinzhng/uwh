@@ -5,8 +5,8 @@
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",
-	"background_color": "#EAF3EE",
-	"theme_color": "#EAF3EE",
+	"background_color": "#F0F4F1",
+	"theme_color": "#F0F4F1",
 	"icons": [
 		{
 			"src": "/uwhclub-app-v1-192.png",
