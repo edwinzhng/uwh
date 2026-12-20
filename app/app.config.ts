@@ -12,7 +12,7 @@ const config: ExpoConfig = {
 	slug: "calgary-uwh",
 	owner: "calgary-uwh",
 	scheme: "uwh-club",
-	version: "1.0.0",
+	version: "1.0.1",
 	icon: "./assets/app-icon.png",
 	extra: {
 		eas: {
