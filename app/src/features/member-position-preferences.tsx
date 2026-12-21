@@ -19,9 +19,7 @@ export const MemberPositionPreferences = ({
 		<Text variant="small" weight="semibold">
 			Position preferences
 		</Text>
-		<Text variant="caption" tone="secondary">
-			Choose your preferred positions in order. You can choose just one.
-		</Text>
+
 		{["First choice", "Choice 2", "Choice 3", "Choice 4", "Choice 5"]
 			.slice(0, values.length + 1)
 			.map((label, index) => (

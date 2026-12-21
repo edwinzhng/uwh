@@ -235,8 +235,7 @@ const Dashboard = ({
 			</Row>
 			{draft ? (
 				<Text variant="small" tone="secondary">
-					Drag the handle or use the arrows to move a card. Tap − to remove it.
-					Only you see this layout.
+					Drag to reorder
 				</Text>
 			) : undefined}
 			{task.error ? (

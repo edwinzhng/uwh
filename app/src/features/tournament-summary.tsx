@@ -38,10 +38,11 @@ export const TournamentSummary = ({
 					}
 					kind={assignment ? "success" : "neutral"}
 				/>
-				<Text variant="small" tone="secondary">
-					Expressing interest does not confirm a roster place. The organizer
-					assigns teams separately.
-				</Text>
+				{!assignment ? (
+					<Text variant="small" tone="secondary">
+						Interest doesn’t guarantee a spot.
+					</Text>
+				) : undefined}
 				{event.tournamentRoster?.length ? (
 					<List>
 						{event.tournamentRoster.map((entry) => (

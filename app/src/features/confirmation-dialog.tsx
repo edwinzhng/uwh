@@ -4,7 +4,7 @@ import { useTask } from "./use-task";
 
 export type ConfirmationProps = {
 	title: string;
-	description: string;
+	description?: string;
 	confirmLabel: string;
 	danger?: boolean;
 	isDisabled?: boolean;
@@ -61,14 +61,16 @@ export const ConfirmationDialog = ({
 				</Row>
 			}
 		>
-			<Stack gap="sm">
-				<Text variant="small">{description}</Text>
-				{task.error ? (
-					<Text variant="small" tone="danger">
-						{task.error}
-					</Text>
-				) : undefined}
-			</Stack>
+			{description || task.error ? (
+				<Stack gap="sm">
+					{description ? <Text variant="small">{description}</Text> : undefined}
+					{task.error ? (
+						<Text variant="small" tone="danger">
+							{task.error}
+						</Text>
+					) : undefined}
+				</Stack>
+			) : undefined}
 		</Dialog>
 	);
 };

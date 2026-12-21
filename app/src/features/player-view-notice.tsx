@@ -8,7 +8,7 @@ export const PlayerViewNotice = (): ReactElement | undefined => {
 	return (
 		<Row justify="between" align="center" wrap>
 			<Text variant="small" tone="secondary">
-				Player view · coach and admin tools are hidden
+				Player view
 			</Text>
 			<Button
 				label="Back to coach view"

@@ -68,7 +68,7 @@ export const PersonalFitnessDetail = ({
 			) : undefined}
 			{row.limited && row.test.unit !== "pass_fail" ? (
 				<Text variant="caption" tone="secondary">
-					Chart shows the latest 100 results.
+					Latest 100 results
 				</Text>
 			) : undefined}
 			<PersonalFitnessHistory row={row} personId={personId} />

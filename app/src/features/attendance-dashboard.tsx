@@ -38,7 +38,7 @@ export const AttendanceDashboard = ({
 	search: string;
 }): ReactElement => {
 	const now = useClubNow();
-	const pending = useQuery(api.attendance_reports.dashboard, {
+	const current = useQuery(api.attendance_reports.dashboard, {
 		seasonId,
 		month,
 		programId,
@@ -49,8 +49,8 @@ export const AttendanceDashboard = ({
 		useRef<FunctionReturnType<typeof api.attendance_reports.dashboard>>(
 			undefined,
 		);
-	if (pending) previous.current = pending;
-	const result = pending ?? previous.current;
+	if (current) previous.current = current;
+	const result = current ?? previous.current;
 	const router = useRouter();
 	const [sort, setSort] = useState<AttendanceSort>("highest");
 	const [band, setBand] = useState<AttendanceBand>("all");
@@ -61,45 +61,39 @@ export const AttendanceDashboard = ({
 	const rows = attendanceDashboardRows(result.rows, sort, band, search);
 	return (
 		<Stack gap="heading">
-			<Text variant="caption" tone="secondary">
-				{pending
-					? "Complete report · sorted across the full roster"
-					: "Updating report… previous results shown"}
-			</Text>
+			{!current ? (
+				<Text variant="caption" tone="secondary">
+					Updating report… previous results shown
+				</Text>
+			) : undefined}
 			<Surface>
-				<Stack gap="sm">
-					<Row justify="between" gap="sm" wrap>
-						<Stack gap="xxs">
-							<Text variant="number">
-								{result.rate === undefined ? "—" : `${result.rate}%`}
-							</Text>
-							<Text variant="small">Attendance</Text>
-							<Text variant="caption" tone="secondary">
-								{result.attended}/{result.available} available
-							</Text>
-						</Stack>
-						<Stack gap="xxs">
-							<Text variant="number">
-								{result.coverage === undefined ? "—" : `${result.coverage}%`}
-							</Text>
-							<Text variant="small">Recorded</Text>
-							<Text variant="caption" tone="secondary">
-								{result.recorded}/{result.available} records
-							</Text>
-						</Stack>
-						<Stack gap="xxs">
-							<Text variant="number">{result.declining}</Text>
-							<Text variant="small">Declining</Text>
-							<Text variant="caption" tone="secondary">
-								{result.players} eligible players
-							</Text>
-						</Stack>
-					</Row>
-					<Text variant="caption" tone="secondary">
-						Attended ÷ all completed eligible sessions. Unmarked sessions stay
-						in the total; a Yes RSVP counts until a coach records otherwise.
-					</Text>
-				</Stack>
+				<Row justify="between" gap="sm" wrap>
+					<Stack gap="xxs">
+						<Text variant="number">
+							{result.rate === undefined ? "—" : `${result.rate}%`}
+						</Text>
+						<Text variant="small">Attendance</Text>
+						<Text variant="caption" tone="secondary">
+							{result.attended}/{result.available} available
+						</Text>
+					</Stack>
+					<Stack gap="xxs">
+						<Text variant="number">
+							{result.coverage === undefined ? "—" : `${result.coverage}%`}
+						</Text>
+						<Text variant="small">Recorded</Text>
+						<Text variant="caption" tone="secondary">
+							{result.recorded}/{result.available} records
+						</Text>
+					</Stack>
+					<Stack gap="xxs">
+						<Text variant="number">{result.declining}</Text>
+						<Text variant="small">Declining</Text>
+						<Text variant="caption" tone="secondary">
+							{result.players} eligible players
+						</Text>
+					</Stack>
+				</Row>
 			</Surface>
 			{result.points.length > 1 ? (
 				<Surface>

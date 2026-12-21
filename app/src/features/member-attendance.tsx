@@ -62,10 +62,8 @@ const AttendanceContent = ({
 								</Text>
 								<Text variant="small">Practices attended</Text>
 								<Text variant="caption" tone="secondary">
-									{summary.attendedCount} of {summary.total} available
-								</Text>
-								<Text variant="caption" tone="secondary">
-									Of all completed eligible practices
+									{summary.attendedCount} of {summary.total}{" "}
+									{summary.total === 1 ? "practice" : "practices"}
 								</Text>
 							</Stack>
 							<Stack gap="xxs">
@@ -73,13 +71,10 @@ const AttendanceContent = ({
 									{summary.onTime === undefined ? "N/A" : `${summary.onTime}%`}
 								</Text>
 								<Text variant="small">On time</Text>
-								<Text variant="caption" tone="secondary">
-									Of practices attended
-								</Text>
 							</Stack>
 						</Row>
 					) : undefined}
-					{summary.recorded > 0 ? (
+					{summary.recorded > 0 && summary.recorded < summary.total ? (
 						<Text variant="caption" tone="secondary">
 							{summary.recorded} of {summary.total} sessions recorded
 						</Text>

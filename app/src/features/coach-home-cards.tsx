@@ -118,7 +118,6 @@ const CoachCards = ({
 						{eventTimeRange(value.nextPractice.start, value.nextPractice.end)} ·{" "}
 						{venueName(value.nextPractice.venue)}
 					</Text>
-					<Text variant="caption">Plan practice and make teams</Text>
 				</Stack>
 			) : (
 				<Text variant="small" tone="secondary">

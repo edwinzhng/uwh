@@ -35,7 +35,7 @@ export const MemberProgress = ({
 								<Text variant="h4">{member.goal}</Text>
 							) : (
 								<Text variant="small" tone="secondary">
-									Set a goal to give your training a focus.
+									No goal set
 								</Text>
 							)}
 							{member.goalDetails ? (

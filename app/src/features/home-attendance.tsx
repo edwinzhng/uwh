@@ -18,6 +18,9 @@ import { useClubToday } from "./use-club-today";
 type Props = { person: Member; season?: Season; now: number };
 type Metric = "practices" | "hours";
 
+const practiceCount = (count: number): string =>
+	`${count} ${count === 1 ? "practice" : "practices"}`;
+
 const AttendanceCard = ({
 	result,
 	season,
@@ -34,6 +37,7 @@ const AttendanceCard = ({
 }): ReactElement => {
 	const [details, setDetails] = useState(false);
 	const [metric, setMetric] = useState<Metric>("hours");
+	const standing = competition?.[metric === "hours" ? "minutes" : "practices"];
 	return (
 		<SummaryCard
 			titleVariant="small"
@@ -84,23 +88,18 @@ const AttendanceCard = ({
 						<Stack>
 							<Text>{season.name}</Text>
 							<Text>
-								{result.practices} practices · {formatPoolTime(result.minutes)}
+								{practiceCount(result.practices)} ·{" "}
+								{formatPoolTime(result.minutes)} scheduled
 							</Text>
-							{competition?.[metric === "hours" ? "minutes" : "practices"] ? (
+							{standing ? (
 								<Text variant="caption" tone="secondary">
-									Club best{" "}
+									{standing.rank ? `#${standing.rank} in club · ` : ""}
+									{standing.rank ? "Best" : "Club best"}{" "}
 									{metric === "hours"
-										? formatPoolTime(competition.minutes?.best ?? 0)
-										: `${competition.practices?.best} practices`}{" "}
-									{competition[metric === "hours" ? "minutes" : "practices"]
-										?.rank
-										? `· Your rank #${competition[metric === "hours" ? "minutes" : "practices"]?.rank}`
-										: ""}
+										? formatPoolTime(standing.best)
+										: practiceCount(standing.best)}
 								</Text>
 							) : undefined}
-							<Text variant="caption" tone="secondary">
-								Scheduled time includes RSVPs and attendance.
-							</Text>
 						</Stack>
 					</Dialog>
 				</Stack>

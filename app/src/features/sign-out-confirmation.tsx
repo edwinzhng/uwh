@@ -11,7 +11,6 @@ export const SignOutConfirmation = ({
 	return (
 		<ConfirmationDialog
 			title="Sign out?"
-			description="Sign out of your account on this device?"
 			confirmLabel="Sign out"
 			isDisabled={!backend.signOut}
 			onClose={onClose}

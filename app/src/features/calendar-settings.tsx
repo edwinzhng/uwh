@@ -59,28 +59,18 @@ export const CalendarSettings = ({
 				<Text variant="small" tone="secondary">
 					Choose at least one profile.
 				</Text>
-			) : (
+			) : subscriptionsAvailable ? (
 				<>
-					{subscriptionsAvailable ? (
-						<>
-							<Text variant="small" tone="secondary">
-								Upcoming practices appear as tentative until you respond Yes. To
-								change an RSVP, open the event in UWH Club.
-							</Text>
-							<CalendarSubscriptions
-								people={chosen}
-								onBusyChange={onBusyChange}
-							/>
-						</>
-					) : undefined}
-					{subscriptionsAvailable ? (
-						<Disclosure title="Download a copy" isDisabled={busy}>
-							<CalendarDownload people={chosen} />
-						</Disclosure>
-					) : (
+					<Text variant="small" tone="secondary">
+						RSVP in UWH Club.
+					</Text>
+					<CalendarSubscriptions people={chosen} onBusyChange={onBusyChange} />
+					<Disclosure title="Download a copy" isDisabled={busy}>
 						<CalendarDownload people={chosen} />
-					)}
+					</Disclosure>
 				</>
+			) : (
+				<CalendarDownload people={chosen} />
 			)}
 		</Stack>
 	);
