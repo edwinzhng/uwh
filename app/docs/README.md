@@ -1,3 +1,4 @@
+- [Claude connector](MCP.md) for OAuth setup, permissions and request review.
 - [Engineering](engineering/README.md): ownership, implementation and documentation rules.
 - [Design system](DESIGN-SYSTEM.md): shared owners and component conventions.
 - [Forms](FORMS.md): validation, pending writes and recovery.

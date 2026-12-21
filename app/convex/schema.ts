@@ -15,6 +15,7 @@ import { importTables } from "./import_schema";
 import { inboxTables } from "./inbox_schema";
 import { inviteTables } from "./invite_schema";
 import { localMigrationTables } from "./local_migration_schema";
+import { mcpTables } from "./mcp_schema";
 import { memberMergeTables } from "./member_merge_schema";
 import { memberProfileTables } from "./member_profiles_schema";
 import { messageAnnouncementTables } from "./message_announcements_schema";
@@ -51,6 +52,7 @@ import { webPushTables } from "./web_push_schema";
 import { youtubeTables } from "./youtube_schema";
 
 export default defineSchema({
+	...mcpTables,
 	...youtubeTables,
 	websiteLoginAttempts: defineTable({ fingerprint: v.string() }).index(
 		"by_fingerprint",

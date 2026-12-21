@@ -11,7 +11,7 @@
 		"build:web": "bun run check:design && bun scripts/build-web.ts",
 		"preview": "bun scripts/preview.ts",
 		"typecheck": "tsc --noEmit",
-		"lint": "biome check . && bun run check:toast && bun run check:design && bun run check:native && bun run check:tests",
+		"lint": "biome check . && bun run check:toast && bun run check:design && bun run check:native && bun run check:tests && bun scripts/mcp-catalog.ts --check",
 		"format": "biome check --write .",
 		"test": "bun test",
 		"check:design": "bun scripts/check-design-boundary.ts && bun run check:motion",
@@ -148,6 +148,7 @@
 		"@types/papaparse": "^5.5.2",
 		"@types/react": "~19.2.2",
 		"@types/web-push": "^3.6.4",
+		"convex-test": "0.0.76",
 		"ical.js": "^2.2.1",
 		"typescript": "~5.9.2"
 	},

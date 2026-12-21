@@ -27,6 +27,26 @@
 		{
 			"source": "/api/auth/:path*",
 			"destination": "https://brainy-albatross-874.convex.site/api/auth/:path*"
+		},
+		{
+			"source": "/mcp",
+			"destination": "https://brainy-albatross-874.convex.site/mcp"
+		},
+		{
+			"source": "/oauth/token",
+			"destination": "https://brainy-albatross-874.convex.site/oauth/token"
+		},
+		{
+			"source": "/.well-known/oauth-authorization-server",
+			"destination": "https://brainy-albatross-874.convex.site/.well-known/oauth-authorization-server"
+		},
+		{
+			"source": "/.well-known/oauth-protected-resource",
+			"destination": "https://brainy-albatross-874.convex.site/.well-known/oauth-protected-resource"
+		},
+		{
+			"source": "/.well-known/oauth-protected-resource/mcp",
+			"destination": "https://brainy-albatross-874.convex.site/.well-known/oauth-protected-resource/mcp"
 		}
 	],
 	"headers": [
@@ -40,11 +60,13 @@
 		},
 		{
 			"source": "/api/auth/:path*",
+			"headers": [{ "key": "Cache-Control", "value": "no-store" }]
+		},
+		{
+			"source": "/mcp-connect",
 			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "no-store"
-				}
+				{ "key": "Referrer-Policy", "value": "no-referrer" },
+				{ "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }
 			]
 		}
 	]

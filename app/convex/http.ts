@@ -3,6 +3,7 @@ import { receive as appleNotification } from "./apple_notifications";
 import { auth } from "./auth";
 import { calendarFeed } from "./calendar_http";
 import { download, preflight, upload } from "./image_http";
+import { registerMcp } from "./mcp_http";
 import {
 	download as downloadProfilePhoto,
 	preflight as profilePhotoPreflight,
@@ -21,6 +22,7 @@ import {
 } from "./youtube_http";
 
 const http = httpRouter();
+registerMcp(http);
 http.route({
 	path: "/apple/notifications",
 	method: "POST",

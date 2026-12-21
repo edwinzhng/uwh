@@ -1,0 +1,470 @@
+import { v } from "convex/values";
+import { validateEquipment } from "../src/domain/equipment";
+import { issuer, validHash } from "../src/domain/mcp-oauth";
+import { internal } from "./_generated/api";
+import type { Doc, Id } from "./_generated/dataModel";
+import {
+	internalMutation,
+	internalQuery,
+	type MutationCtx,
+	mutation,
+	type QueryCtx,
+	query,
+} from "./_generated/server";
+import { requireMember } from "./identity";
+import { describeOperation, executeOperation } from "./mcp_operations";
+import { hasAcceptedTerms } from "./terms_access";
+import { equipmentValue } from "./validators";
+
+const permissions = (actor: Doc<"memberships">): string =>
+	JSON.stringify([
+		actor.admin,
+		actor.coachPrograms,
+		actor.personId,
+		actor.children,
+	]);
+const owner = (
+	actor: Doc<"memberships">,
+): Pick<Doc<"mcpGrants">, "member" | "clubId" | "userId" | "permissions"> => ({
+	member: actor._id,
+	userId: actor.userId,
+	clubId: actor.clubId,
+	permissions: permissions(actor),
+});
+const grantMember = async (
+	ctx: QueryCtx,
+	g: Doc<"mcpGrants"> | Doc<"mcpCodes">,
+): Promise<Doc<"memberships"> | undefined> => {
+	const [actor, user] = await Promise.all([
+		ctx.db.get(g.member),
+		ctx.db.get(g.userId),
+	]);
+	return actor &&
+		permissions(actor) === g.permissions &&
+		actor.clubId === g.clubId &&
+		actor.userId === g.userId &&
+		user?.emailVerificationTime &&
+		(await hasAcceptedTerms(ctx, actor))
+		? actor
+		: undefined;
+};
+const active = async (
+	ctx: QueryCtx,
+	access: string,
+): Promise<(Doc<"mcpGrants"> & { admin: boolean }) | undefined> => {
+	const g = await ctx.db
+		.query("mcpGrants")
+		.withIndex("access", (q) => q.eq("access", access))
+		.unique();
+	if (!g || g.expires <= Date.now() || g.until <= Date.now()) return undefined;
+	const actor = await grantMember(ctx, g);
+	return actor ? { ...g, admin: actor.admin } : undefined;
+};
+const matchesMember = (
+	g: Doc<"mcpGrants"> | null,
+	actor: Doc<"memberships">,
+): g is Doc<"mcpGrants"> =>
+	!!g &&
+	g.until > Date.now() &&
+	g.permissions === permissions(actor) &&
+	g.clubId === actor.clubId &&
+	g.userId === actor.userId;
+const grantFor = (
+	ctx: QueryCtx,
+	id: Id<"memberships">,
+): Promise<Doc<"mcpGrants"> | null> =>
+	ctx.db
+		.query("mcpGrants")
+		.withIndex("member", (q) => q.eq("member", id))
+		.unique();
+const codeFor = (
+	ctx: QueryCtx,
+	id: Id<"memberships">,
+): Promise<Doc<"mcpCodes"> | null> =>
+	ctx.db
+		.query("mcpCodes")
+		.withIndex("member", (q) => q.eq("member", id))
+		.unique();
+const pending = (
+	ctx: QueryCtx,
+	id: Id<"mcpGrants">,
+): Promise<Doc<"mcpBatches"> | null> =>
+	ctx.db
+		.query("mcpBatches")
+		.withIndex("pending", (q) => q.eq("grant", id).eq("status", "pending"))
+		.unique();
+const disconnect = async (
+	ctx: MutationCtx,
+	g: Doc<"mcpGrants">,
+): Promise<void> => {
+	const batch = await pending(ctx, g._id);
+	if (batch)
+		await ctx.db.patch(batch._id, {
+			status: "rejected",
+			decided: Date.now(),
+			operation: undefined,
+		});
+	await ctx.db.delete(g._id);
+};
+export const authorize = mutation({
+	args: { hash: v.string(), challenge: v.string() },
+	handler: async (ctx, { hash, challenge }): Promise<void> => {
+		const actor = await requireMember(ctx);
+		if (!validHash(hash) || !validHash(challenge))
+			throw new Error("Invalid authorization request.");
+		const old = await codeFor(ctx, actor._id);
+		if (old) await ctx.db.delete(old._id);
+		await ctx.db.insert("mcpCodes", {
+			...owner(actor),
+			hash,
+			challenge,
+			expires: Date.now() + 90000,
+		});
+	},
+});
+export const revoke = mutation({
+	args: {},
+	handler: async (ctx): Promise<void> => {
+		const actor = await requireMember(ctx);
+		const code = await codeFor(ctx, actor._id);
+		if (code) await ctx.db.delete(code._id);
+		const grant = await grantFor(ctx, actor._id);
+		if (grant) await disconnect(ctx, grant);
+	},
+});
+export const exchange = internalMutation({
+	args: {
+		hash: v.string(),
+		challenge: v.optional(v.string()),
+		access: v.string(),
+		refresh: v.string(),
+	},
+	handler: async (
+		ctx,
+		{ hash, challenge, access, refresh },
+	): Promise<boolean> => {
+		const expires = Date.now() + 3600000;
+		if (challenge) {
+			const code = await ctx.db
+				.query("mcpCodes")
+				.withIndex("hash", (q) => q.eq("hash", hash))
+				.unique();
+			if (
+				!code ||
+				code.expires <= Date.now() ||
+				code.challenge !== challenge ||
+				!(await grantMember(ctx, code))
+			)
+				return false;
+			const old = await grantFor(ctx, code.member);
+			if (old) await disconnect(ctx, old);
+			const { member, userId, clubId, permissions } = code;
+			await ctx.db.delete(code._id);
+			await ctx.db.insert("mcpGrants", {
+				permissions,
+				member,
+				userId,
+				clubId,
+				access,
+				refresh,
+				expires,
+				until: Date.now() + 30 * 86400000,
+			});
+			return true;
+		}
+		const g = await ctx.db
+			.query("mcpGrants")
+			.withIndex("refresh", (q) => q.eq("refresh", hash))
+			.unique();
+		if (!g || g.until <= Date.now() || !(await grantMember(ctx, g)))
+			return false;
+		await ctx.db.patch(g._id, { access, refresh, expires });
+		return true;
+	},
+});
+export const authenticated = internalQuery({
+	args: { access: v.string() },
+	handler: async (ctx, { access }): Promise<{ admin: boolean } | null> => {
+		const grant = await active(ctx, access);
+		return grant ? { admin: grant.admin } : null;
+	},
+});
+export const status = query({
+	args: {},
+	handler: async (
+		ctx,
+	): Promise<{ connected: boolean; batch?: Doc<"mcpBatches"> }> => {
+		const actor = await requireMember(ctx);
+		const g = await grantFor(ctx, actor._id);
+		if (!matchesMember(g, actor)) return { connected: false };
+		return { connected: true, batch: (await pending(ctx, g._id)) ?? undefined };
+	},
+});
+type Item = Doc<"equipment">["value"];
+const inventory = async (
+	ctx: QueryCtx,
+	clubId: Id<"clubs">,
+): Promise<Doc<"equipment">[]> => {
+	const rows = await ctx.db
+		.query("equipment")
+		.withIndex("by_club", (q) => q.eq("clubId", clubId))
+		.take(501);
+	if (rows.length > 500) throw new Error("Inventory exceeds connector limit.");
+	return rows;
+};
+const key = (item: Item): string =>
+	JSON.stringify([
+		item.name.trim().toLowerCase(),
+		item.size.trim().toLowerCase(),
+	]);
+const check = async (
+	ctx: QueryCtx,
+	clubId: Id<"clubs">,
+	items: Item[],
+): Promise<Doc<"equipment">[]> => {
+	if (
+		!items.length ||
+		items.length > 25 ||
+		new Set(items.flatMap((x) => (x.id ? [x.id] : []))).size !==
+			items.filter((x) => x.id).length ||
+		new Set(items.map(key)).size !== items.length
+	)
+		throw new Error("Use 1–25 distinct items.");
+	const rows = await inventory(ctx, clubId);
+	for (const item of items) {
+		if (
+			!item.quantity ||
+			item.name.length > 100 ||
+			item.size.length > 40 ||
+			item.name !== item.name.trim() ||
+			item.size !== item.size.trim() ||
+			rows.some((r) => key(r.value) === key(item) && r.value.id !== item.id)
+		)
+			throw new Error("Invalid or duplicate item.");
+		const loans = await ctx.db
+			.query("loans")
+			.withIndex("by_item_active", (q) =>
+				q
+					.eq("clubId", clubId)
+					.eq("value.itemId", item.id)
+					.eq("value.returned", false),
+			)
+			.take(10001);
+		validateEquipment(
+			item,
+			loans.map((r) => r.value),
+		);
+	}
+	return rows;
+};
+export const propose = internalMutation({
+	args: {
+		access: v.string(),
+		items: v.array(equipmentValue),
+		nonce: v.string(),
+	},
+	handler: async (ctx, { access, items, nonce }): Promise<string> => {
+		const g = await active(ctx, access);
+		if (!g) throw new Error("Reconnect.");
+		const { member, clubId, userId } = g;
+		if (!g.admin) throw Error("Administrator required.");
+		const url = `${issuer}/mcp-connect`;
+		if (await pending(ctx, g._id))
+			return `A previous batch needs review first. No new changes queued. ${url}`;
+		const rows = await check(ctx, clubId, items);
+		const changes = items.map((item, index) => {
+			const before = rows.find((r) => r.value.id === item.id)?.value;
+			if (item.id && !before) throw new Error("Unknown item.");
+			return {
+				before,
+				after: item.id ? item : { ...item, id: `${nonce}-${index}` },
+			};
+		});
+		await ctx.db.insert("mcpBatches", {
+			permissions: g.permissions,
+			member,
+			clubId,
+			userId,
+			grant: g._id,
+			changes,
+			status: "pending",
+		});
+		return `Pending administrator approval. No inventory changed. Review at ${url}`;
+	},
+});
+export const decide = mutation({
+	args: { id: v.id("mcpBatches"), approve: v.boolean() },
+	handler: async (ctx, { id, approve }): Promise<void> => {
+		const actor = await requireMember(ctx);
+		const g = await grantFor(ctx, actor._id);
+		const batch = await ctx.db.get(id);
+		if (
+			!matchesMember(g, actor) ||
+			!batch ||
+			batch.grant !== g._id ||
+			batch.status !== "pending" ||
+			batch.clubId !== actor.clubId ||
+			batch.userId !== actor.userId
+		)
+			throw new Error("This request is no longer active.");
+		const clubId = actor.clubId;
+		if (approve && batch.operation) {
+			if (batch._creationTime + 86400000 <= Date.now())
+				throw Error("Request expired.");
+			const output = await executeOperation(
+				ctx,
+				batch.operation.name,
+				batch.operation.input,
+			);
+			await ctx.db.patch(id, {
+				status: "approved",
+				decided: Date.now(),
+				output,
+			});
+			await ctx.scheduler.runAfter(600000, internal.mcp.clearOutput, { id });
+			return;
+		}
+		if (approve) {
+			if (!actor.admin) throw Error("Administrator required.");
+			const rows = await check(
+				ctx,
+				clubId,
+				batch.changes.map((c) => c.after),
+			);
+			for (const { before, after } of batch.changes) {
+				const row = rows.find((r) => r.value.id === after.id);
+				if (JSON.stringify(row?.value) !== JSON.stringify(before))
+					throw new Error(
+						"Inventory changed. Reject this request and start again.",
+					);
+				if (row) await ctx.db.patch(row._id, { value: after });
+				else await ctx.db.insert("equipment", { clubId, value: after });
+			}
+		}
+		await ctx.db.patch(id, {
+			status: approve ? "approved" : "rejected",
+			operation: undefined,
+			decided: Date.now(),
+		});
+	},
+});
+export const read = internalQuery({
+	args: { access: v.string(), name: v.string(), value: v.string() },
+	handler: async (ctx, { access, name, value }): Promise<string> => {
+		const g = await active(ctx, access);
+		if (!g) throw new Error("Reconnect.");
+		if (!g.admin) throw Error("Administrator required.");
+		const { clubId } = g;
+		if (name === "list_inventory")
+			return JSON.stringify((await inventory(ctx, clubId)).map((r) => r.value));
+		if (name === "list_schedule" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+			const events = await ctx.db
+				.query("events")
+				.withIndex("by_date", (q) =>
+					q.eq("clubId", clubId).gte("value.date", value),
+				)
+				.take(30);
+			return JSON.stringify(
+				events.map(
+					({ value: { id, title, date, start, end, venue, cancelled } }) => ({
+						id,
+						title,
+						date,
+						start,
+						end,
+						venue,
+						cancelled,
+					}),
+				),
+			);
+		}
+		if (
+			name !== "attendance_counts" ||
+			!(await ctx.db
+				.query("events")
+				.withIndex("by_club_and_key", (q) =>
+					q.eq("clubId", clubId).eq("value.id", value),
+				)
+				.unique())
+		)
+			throw new Error("Unknown event.");
+		const records = await ctx.db
+			.query("responses")
+			.withIndex("by_event", (q) =>
+				q.eq("clubId", clubId).eq("value.eventId", value),
+			)
+			.take(501);
+		if (records.length > 500) throw new Error("Too many responses.");
+		const rsvp = { going: 0, unavailable: 0, unanswered: 0, waiting: 0 };
+		const attendance = { present: 0, late: 0, absent: 0, unmarked: 0 };
+		for (const r of records) {
+			rsvp[r.value.response]++;
+			attendance[r.value.attendance]++;
+		}
+		return JSON.stringify({ rsvp, attendance });
+	},
+});
+export const requestOperation = internalMutation({
+	args: { access: v.string(), name: v.string(), input: v.string() },
+	handler: async (ctx, { access, name, input }): Promise<string> => {
+		const g = await active(ctx, access);
+		const operation = describeOperation(name);
+		if (!g || !operation) throw Error("Invalid request.");
+		const previous = await pending(ctx, g._id);
+		const review = `${issuer}/mcp-connect`;
+		if (previous)
+			return JSON.stringify({
+				status: "blocked",
+				message: "Review the pending request first.",
+				review,
+			});
+		const id = await ctx.db.insert("mcpBatches", {
+			member: g.member,
+			clubId: g.clubId,
+			userId: g.userId,
+			permissions: g.permissions,
+			grant: g._id,
+			changes: [],
+			operation: { name, input, read: operation.kind === "query" },
+			status: "pending",
+		});
+		await ctx.scheduler.runAfter(86400000, internal.mcp.expireRequest, { id });
+		return JSON.stringify({ status: "pending", id, review });
+	},
+});
+export const operationResult = internalQuery({
+	args: { access: v.string(), id: v.string() },
+	handler: async (ctx, { access, id }): Promise<string> => {
+		const g = await active(ctx, access);
+		const key = ctx.db.normalizeId("mcpBatches", id);
+		const record = key ? await ctx.db.get(key) : undefined;
+		if (!g || !record || record.grant !== g._id)
+			throw Error("Unknown request.");
+		const available =
+			record.decided && Date.now() < record.decided + 600000 && record.output;
+		return JSON.stringify({
+			status: record.status,
+			result: available ? JSON.parse(available) : undefined,
+		});
+	},
+});
+export const clearOutput = internalMutation({
+	args: { id: v.id("mcpBatches") },
+	handler: async (ctx, { id }): Promise<void> => {
+		if (await ctx.db.get(id))
+			await ctx.db.patch(id, { output: undefined, operation: undefined });
+	},
+});
+
+export const expireRequest = internalMutation({
+	args: { id: v.id("mcpBatches") },
+	handler: async (ctx, { id }): Promise<void> => {
+		const batch = await ctx.db.get(id);
+		if (batch?.operation && batch.status === "pending")
+			await ctx.db.patch(id, {
+				status: "rejected",
+				operation: undefined,
+				decided: Date.now(),
+			});
+	},
+});

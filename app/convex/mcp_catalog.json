@@ -1,0 +1,3706 @@
+{
+	"account.cancelRequest": {
+		"kind": "mutation",
+		"fields": {
+			"requestId": "id(joinRequests)"
+		}
+	},
+	"account.declineRequest": {
+		"kind": "mutation",
+		"fields": {
+			"requestId": "id(joinRequests)"
+		}
+	},
+	"account.updateHouseholdInfo": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"name": "string"
+		}
+	},
+	"account.updateName": {
+		"kind": "mutation",
+		"fields": {
+			"name": "string"
+		}
+	},
+	"attendance.competition": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"seasonId": "string",
+			"now": "number"
+		}
+	},
+	"attendance.home": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"seasonId": "string",
+			"now": "number"
+		}
+	},
+	"attendance.summary": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"seasonId": "string",
+			"now": "number"
+		}
+	},
+	"attendance_reports.comparison": {
+		"kind": "query",
+		"fields": {
+			"seasonId": "string",
+			"month?": "string",
+			"personIds": ["string"]
+		}
+	},
+	"attendance_reports.dashboard": {
+		"kind": "query",
+		"fields": {
+			"seasonId": "string",
+			"month?": "string",
+			"programId?": "string",
+			"weekday?": "number",
+			"now?": "number"
+		}
+	},
+	"attendance_reports.eventFlags": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string"
+		}
+	},
+	"attendance_reports.roster": {
+		"kind": "query",
+		"fields": {
+			"seasonId": "string",
+			"month?": "string",
+			"search?": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"attendance_reports.setFlag": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string",
+			"personId": "string",
+			"kind?": {
+				"oneOf": [
+					{
+						"literal": "addition"
+					},
+					{
+						"literal": "cancellation"
+					}
+				]
+			},
+			"partId?": "string"
+		}
+	},
+	"calendar.disable": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string"
+		}
+	},
+	"calendar.householdSnapshot": {
+		"kind": "query",
+		"fields": {
+			"personIds": ["string"]
+		}
+	},
+	"calendar.list": {
+		"kind": "query",
+		"fields": {}
+	},
+	"calendar.preferences": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"includeWaitlisted": "boolean"
+		}
+	},
+	"chat_appearance.rename": {
+		"kind": "mutation",
+		"fields": {
+			"threadId": "string",
+			"title": "string",
+			"expectedTitle": "string"
+		}
+	},
+	"chat_appearance.save": {
+		"kind": "mutation",
+		"fields": {
+			"threadId": "string",
+			"icon?": "string",
+			"imageId?": "string",
+			"expectedIcon?": "string",
+			"expectedImageId?": "string"
+		}
+	},
+	"chat_policy.current": {
+		"kind": "query",
+		"fields": {}
+	},
+	"chat_policy.save": {
+		"kind": "mutation",
+		"fields": {
+			"phrases": ["string"]
+		}
+	},
+	"chat_practice.next": {
+		"kind": "query",
+		"fields": {
+			"threadId": "string",
+			"now": "number"
+		}
+	},
+	"club.delete-program": {
+		"kind": "action",
+		"fields": {
+			"id": "string",
+			"expectedRevision": "number"
+		}
+	},
+	"club.save-program": {
+		"kind": "action",
+		"fields": {
+			"requestId?": "string",
+			"draft": {
+				"id": "string",
+				"name": "string",
+				"description?": "string",
+				"archived": "boolean",
+				"status": {
+					"oneOf": [
+						{
+							"literal": "draft"
+						},
+						{
+							"literal": "active"
+						},
+						{
+							"literal": "completed"
+						}
+					]
+				},
+				"kind": {
+					"oneOf": [
+						{
+							"literal": "training"
+						},
+						{
+							"literal": "hockey"
+						},
+						{
+							"literal": "program"
+						},
+						{
+							"literal": "social"
+						},
+						{
+							"literal": "tournament"
+						},
+						{
+							"literal": "meeting"
+						}
+					]
+				},
+				"seasonId?": "string",
+				"schedule?": {
+					"startDate": "string",
+					"endDate": "string",
+					"weekday": "number",
+					"start": "string",
+					"end": "string",
+					"venue": "string"
+				},
+				"rsvp": {
+					"openRule?": {
+						"oneOf": [
+							{
+								"literal": "before-event"
+							},
+							{
+								"literal": "weekly"
+							},
+							{
+								"literal": "season"
+							}
+						]
+					},
+					"openWeekday?": "number",
+					"openWeeks?": "number",
+					"notifyOnOpen?": "boolean",
+					"openDays": "number",
+					"openTime": "string",
+					"closeDays": "number",
+					"closeTime": "string",
+					"reminderDays": "number",
+					"defaultResponse": {
+						"oneOf": [
+							{
+								"literal": "none"
+							},
+							{
+								"literal": "going"
+							},
+							{
+								"literal": "unavailable"
+							}
+						]
+					}
+				}
+			},
+			"expectedRevision": "number",
+			"memberIds": ["string"]
+		}
+	},
+	"club.set-member-archived": {
+		"kind": "action",
+		"fields": {
+			"personId": "string",
+			"archived": "boolean"
+		}
+	},
+	"club.add-season": {
+		"kind": "action",
+		"fields": {
+			"season": {
+				"id": "string",
+				"name": "string",
+				"start": "string",
+				"end": "string"
+			}
+		}
+	},
+	"club.delete-feedback": {
+		"kind": "action",
+		"fields": {
+			"id": "string"
+		}
+	},
+	"club.add-member": {
+		"kind": "action",
+		"fields": {
+			"member": {
+				"mergedInto?": "string",
+				"mergedAt?": "string",
+				"id": "string",
+				"archived?": "boolean",
+				"archivedAt?": "string",
+				"name": "string",
+				"programs": ["string"],
+				"position": "string",
+				"rating": "number",
+				"ratingKnown?": "boolean",
+				"registration": {
+					"oneOf": [
+						{
+							"literal": "missing"
+						},
+						{
+							"literal": "submitted"
+						},
+						{
+							"literal": "approved"
+						}
+					]
+				},
+				"goal": "string",
+				"goalDetails?": {
+					"category": {
+						"oneOf": [
+							{
+								"literal": "fitness"
+							},
+							{
+								"literal": "breath-hold"
+							},
+							{
+								"literal": "stick-skills"
+							},
+							{
+								"literal": "shooting"
+							},
+							{
+								"literal": "positioning"
+							},
+							{
+								"literal": "team-tactics"
+							},
+							{
+								"literal": "game-awareness"
+							},
+							{
+								"literal": "communication"
+							},
+							{
+								"literal": "other"
+							}
+						]
+					},
+					"remarks": "string"
+				},
+				"goalRevision?": "number",
+				"pendingGoalDetails?": {
+					"category": {
+						"oneOf": [
+							{
+								"literal": "fitness"
+							},
+							{
+								"literal": "breath-hold"
+							},
+							{
+								"literal": "stick-skills"
+							},
+							{
+								"literal": "shooting"
+							},
+							{
+								"literal": "positioning"
+							},
+							{
+								"literal": "team-tactics"
+							},
+							{
+								"literal": "game-awareness"
+							},
+							{
+								"literal": "communication"
+							},
+							{
+								"literal": "other"
+							}
+						]
+					},
+					"remarks": "string"
+				},
+				"pendingGoalRevision?": "number",
+				"pendingGoal?": "string",
+				"steps": "number"
+			},
+			"charge": "number"
+		}
+	},
+	"club.respond": {
+		"kind": "action",
+		"fields": {
+			"declinedPartIds?": ["string"],
+			"partIds?": ["string"],
+			"eventId": "string",
+			"personId": "string",
+			"response": {
+				"oneOf": [
+					{
+						"literal": "going"
+					},
+					{
+						"literal": "unavailable"
+					},
+					{
+						"literal": "unanswered"
+					}
+				]
+			}
+		}
+	},
+	"club.attendance": {
+		"kind": "action",
+		"fields": {
+			"lateAddition?": "boolean",
+			"partId?": "string",
+			"eventId": "string",
+			"personId": "string",
+			"attendance": {
+				"oneOf": [
+					{
+						"literal": "unmarked"
+					},
+					{
+						"literal": "present"
+					},
+					{
+						"literal": "late"
+					},
+					{
+						"literal": "absent"
+					}
+				]
+			}
+		}
+	},
+	"club.create-event": {
+		"kind": "action",
+		"fields": {
+			"id": "string",
+			"draft": {
+				"programRsvp?": {
+					"openRule?": {
+						"oneOf": [
+							{
+								"literal": "before-event"
+							},
+							{
+								"literal": "weekly"
+							},
+							{
+								"literal": "season"
+							}
+						]
+					},
+					"openWeekday?": "number",
+					"openWeeks?": "number",
+					"notifyOnOpen?": "boolean",
+					"openDays": "number",
+					"openTime": "string",
+					"closeDays": "number",
+					"closeTime": "string",
+					"reminderDays": "number",
+					"defaultResponse": {
+						"oneOf": [
+							{
+								"literal": "none"
+							},
+							{
+								"literal": "going"
+							},
+							{
+								"literal": "unavailable"
+							}
+						]
+					}
+				},
+				"committedRoster?": "boolean",
+				"seriesWaitlist?": "boolean",
+				"excludedDates?": ["string"],
+				"timeZone?": "string",
+				"parts?": [
+					{
+						"id": "string",
+						"title": "string",
+						"kind": {
+							"oneOf": [
+								{
+									"literal": "training"
+								},
+								{
+									"literal": "hockey"
+								}
+							]
+						},
+						"start": "string",
+						"end": "string"
+					}
+				],
+				"public?": "boolean",
+				"countdown?": "boolean",
+				"rebuild?": "boolean",
+				"seasonId?": "string",
+				"title": "string",
+				"date": "string",
+				"endDate?": "string",
+				"responseDeadline?": "string",
+				"tournamentRoster?": [
+					{
+						"personId": "string",
+						"team": "string"
+					}
+				],
+				"start": "string",
+				"end": "string",
+				"venue": "string",
+				"program": "string",
+				"kind": {
+					"oneOf": [
+						{
+							"literal": "training"
+						},
+						{
+							"literal": "hockey"
+						},
+						{
+							"literal": "program"
+						},
+						{
+							"literal": "social"
+						},
+						{
+							"literal": "meeting"
+						},
+						{
+							"literal": "tournament"
+						}
+					]
+				},
+				"repeatInterval?": "number",
+				"repeatUntil?": "string",
+				"registrationOpen?": {
+					"weeksBefore": "number",
+					"weekday": "number",
+					"time": "string"
+				},
+				"registrationCloseHours?": "number",
+				"capacity?": "number",
+				"description": "string",
+				"repeat": {
+					"oneOf": [
+						{
+							"literal": "once"
+						},
+						{
+							"literal": "daily"
+						},
+						{
+							"literal": "weekdays"
+						},
+						{
+							"literal": "weekly"
+						},
+						{
+							"literal": "fortnightly"
+						},
+						{
+							"literal": "monthly"
+						}
+					]
+				},
+				"occurrences?": "number",
+				"eligiblePersonIds?": ["string"],
+				"signupOpens?": {
+					"oneOf": [
+						{
+							"literal": "now"
+						},
+						{
+							"literal": "three-days"
+						},
+						{
+							"literal": "week"
+						}
+					]
+				},
+				"signupCloses?": {
+					"oneOf": [
+						{
+							"literal": "start"
+						},
+						{
+							"literal": "hour"
+						},
+						{
+							"literal": "day"
+						}
+					]
+				}
+			}
+		}
+	},
+	"club.edit-event": {
+		"kind": "action",
+		"fields": {
+			"eventId": "string",
+			"draft": {
+				"programRsvp?": {
+					"openRule?": {
+						"oneOf": [
+							{
+								"literal": "before-event"
+							},
+							{
+								"literal": "weekly"
+							},
+							{
+								"literal": "season"
+							}
+						]
+					},
+					"openWeekday?": "number",
+					"openWeeks?": "number",
+					"notifyOnOpen?": "boolean",
+					"openDays": "number",
+					"openTime": "string",
+					"closeDays": "number",
+					"closeTime": "string",
+					"reminderDays": "number",
+					"defaultResponse": {
+						"oneOf": [
+							{
+								"literal": "none"
+							},
+							{
+								"literal": "going"
+							},
+							{
+								"literal": "unavailable"
+							}
+						]
+					}
+				},
+				"committedRoster?": "boolean",
+				"seriesWaitlist?": "boolean",
+				"excludedDates?": ["string"],
+				"timeZone?": "string",
+				"parts?": [
+					{
+						"id": "string",
+						"title": "string",
+						"kind": {
+							"oneOf": [
+								{
+									"literal": "training"
+								},
+								{
+									"literal": "hockey"
+								}
+							]
+						},
+						"start": "string",
+						"end": "string"
+					}
+				],
+				"public?": "boolean",
+				"countdown?": "boolean",
+				"rebuild?": "boolean",
+				"seasonId?": "string",
+				"title": "string",
+				"date": "string",
+				"endDate?": "string",
+				"responseDeadline?": "string",
+				"tournamentRoster?": [
+					{
+						"personId": "string",
+						"team": "string"
+					}
+				],
+				"start": "string",
+				"end": "string",
+				"venue": "string",
+				"program": "string",
+				"kind": {
+					"oneOf": [
+						{
+							"literal": "training"
+						},
+						{
+							"literal": "hockey"
+						},
+						{
+							"literal": "program"
+						},
+						{
+							"literal": "social"
+						},
+						{
+							"literal": "meeting"
+						},
+						{
+							"literal": "tournament"
+						}
+					]
+				},
+				"repeatInterval?": "number",
+				"repeatUntil?": "string",
+				"registrationOpen?": {
+					"weeksBefore": "number",
+					"weekday": "number",
+					"time": "string"
+				},
+				"registrationCloseHours?": "number",
+				"capacity?": "number",
+				"description": "string",
+				"repeat": {
+					"oneOf": [
+						{
+							"literal": "once"
+						},
+						{
+							"literal": "daily"
+						},
+						{
+							"literal": "weekdays"
+						},
+						{
+							"literal": "weekly"
+						},
+						{
+							"literal": "fortnightly"
+						},
+						{
+							"literal": "monthly"
+						}
+					]
+				},
+				"occurrences?": "number",
+				"eligiblePersonIds?": ["string"],
+				"signupOpens?": {
+					"oneOf": [
+						{
+							"literal": "now"
+						},
+						{
+							"literal": "three-days"
+						},
+						{
+							"literal": "week"
+						}
+					]
+				},
+				"signupCloses?": {
+					"oneOf": [
+						{
+							"literal": "start"
+						},
+						{
+							"literal": "hour"
+						},
+						{
+							"literal": "day"
+						}
+					]
+				}
+			},
+			"scope": {
+				"oneOf": [
+					{
+						"literal": "single"
+					},
+					{
+						"literal": "series"
+					},
+					{
+						"literal": "following"
+					}
+				]
+			},
+			"editId?": "string"
+		}
+	},
+	"club.cancel-event": {
+		"kind": "action",
+		"fields": {
+			"eventId": "string"
+		}
+	},
+	"club.generate-teams": {
+		"kind": "action",
+		"fields": {
+			"expectedRevision?": "number",
+			"partId?": "string",
+			"eventId": "string",
+			"separateYouth?": "boolean",
+			"manual?": "boolean",
+			"excludedPersonIds?": ["string"]
+		}
+	},
+	"club.assign-position": {
+		"kind": "action",
+		"fields": {
+			"expectedRevision?": "number",
+			"partId?": "string",
+			"eventId": "string",
+			"personId": "string",
+			"position": {
+				"oneOf": [
+					{
+						"literal": "FORWARD"
+					},
+					{
+						"literal": "WING"
+					},
+					{
+						"literal": "CENTER"
+					},
+					{
+						"literal": "FULL_BACK"
+					}
+				]
+			}
+		}
+	},
+	"club.move-player": {
+		"kind": "action",
+		"fields": {
+			"expectedRevision?": "number",
+			"partId?": "string",
+			"eventId": "string",
+			"personId": "string"
+		}
+	},
+	"club.publish-teams": {
+		"kind": "action",
+		"fields": {
+			"expectedRevision?": "number",
+			"partId?": "string",
+			"eventId": "string"
+		}
+	},
+	"club.review-lineup-attendance": {
+		"kind": "action",
+		"fields": {
+			"eventId": "string",
+			"partId?": "string",
+			"expectedRevision": "number",
+			"expectedAttendees": ["string"]
+		}
+	},
+	"club.save-lineup": {
+		"kind": "action",
+		"fields": {
+			"privateDraft?": "boolean",
+			"eventId": "string",
+			"partId?": "string",
+			"expectedRevision": "number",
+			"snapshot": {
+				"excludedPersonIds?": ["string"],
+				"captains?": [
+					{
+						"side": {
+							"oneOf": [
+								{
+									"literal": "black"
+								},
+								{
+									"literal": "white"
+								}
+							]
+						},
+						"personId": "string",
+						"role?": {
+							"literal": "vice"
+						}
+					}
+				],
+				"fieldSlots?": [
+					{
+						"personId": "string",
+						"slot": "number"
+					}
+				],
+				"rotationSlots?": [
+					{
+						"personId": "string",
+						"slot": "number"
+					}
+				],
+				"referees?": [
+					{
+						"side": {
+							"oneOf": [
+								{
+									"literal": "black"
+								},
+								{
+									"literal": "white"
+								}
+							]
+						},
+						"personId": "string",
+						"role?": {
+							"literal": "second"
+						}
+					}
+				],
+				"black": ["string"],
+				"white": ["string"],
+				"blackBench": ["string"],
+				"whiteBench": ["string"],
+				"blackFormation": {
+					"oneOf": [
+						{
+							"literal": "2-3-1"
+						},
+						{
+							"literal": "1-3-2"
+						},
+						{
+							"literal": "3-3"
+						}
+					]
+				},
+				"whiteFormation": {
+					"oneOf": [
+						{
+							"literal": "2-3-1"
+						},
+						{
+							"literal": "1-3-2"
+						},
+						{
+							"literal": "3-3"
+						}
+					]
+				},
+				"positions": [
+					{
+						"personId": "string",
+						"position": {
+							"oneOf": [
+								{
+									"literal": "FORWARD"
+								},
+								{
+									"literal": "WING"
+								},
+								{
+									"literal": "CENTER"
+								},
+								{
+									"literal": "FULL_BACK"
+								}
+							]
+						},
+						"ageGroup?": {
+							"oneOf": [
+								{
+									"literal": "adult"
+								},
+								{
+									"literal": "youth"
+								}
+							]
+						}
+					}
+				]
+			}
+		}
+	},
+	"club.carry-lineup": {
+		"kind": "action",
+		"fields": {
+			"eventId": "string",
+			"partId?": "string",
+			"sourceEventId": "string",
+			"sourcePartId?": "string",
+			"expectedSourceRevision": "number",
+			"expectedRevision": "number"
+		}
+	},
+	"club.save-plan": {
+		"kind": "action",
+		"fields": {
+			"partId?": "string",
+			"eventId": "string",
+			"body": "string"
+		}
+	},
+	"club.save-feedback": {
+		"kind": "action",
+		"fields": {
+			"feedback": {
+				"authorName?": "string",
+				"category?": {
+					"oneOf": [
+						{
+							"literal": "mvp"
+						},
+						{
+							"literal": "above_usual"
+						},
+						{
+							"literal": "stood_out"
+						},
+						{
+							"literal": "great_session"
+						}
+					]
+				},
+				"id": "string",
+				"kind?": {
+					"oneOf": [
+						{
+							"literal": "coaching"
+						},
+						{
+							"literal": "shoutout"
+						}
+					]
+				},
+				"personId": "string",
+				"authorId": "string",
+				"eventId?": "string",
+				"body": "string",
+				"visibility": {
+					"oneOf": [
+						{
+							"literal": "draft"
+						},
+						{
+							"literal": "published"
+						},
+						{
+							"literal": "private"
+						}
+					]
+				},
+				"date": "string"
+			}
+		}
+	},
+	"club.publish-feedback": {
+		"kind": "action",
+		"fields": {
+			"id": "string"
+		}
+	},
+	"club.request-goal": {
+		"kind": "action",
+		"fields": {
+			"expectedPendingRevision?": "number",
+			"details?": {
+				"category": {
+					"oneOf": [
+						{
+							"literal": "fitness"
+						},
+						{
+							"literal": "breath-hold"
+						},
+						{
+							"literal": "stick-skills"
+						},
+						{
+							"literal": "shooting"
+						},
+						{
+							"literal": "positioning"
+						},
+						{
+							"literal": "team-tactics"
+						},
+						{
+							"literal": "game-awareness"
+						},
+						{
+							"literal": "communication"
+						},
+						{
+							"literal": "other"
+						}
+					]
+				},
+				"remarks": "string"
+			},
+			"expectedRevision?": "number",
+			"personId": "string",
+			"goal": "string"
+		}
+	},
+	"club.review-goal": {
+		"kind": "action",
+		"fields": {
+			"requestRevision?": "number",
+			"personId": "string",
+			"goal": "string",
+			"approve": "boolean"
+		}
+	},
+	"club.set-goal": {
+		"kind": "action",
+		"fields": {
+			"details?": {
+				"category": {
+					"oneOf": [
+						{
+							"literal": "fitness"
+						},
+						{
+							"literal": "breath-hold"
+						},
+						{
+							"literal": "stick-skills"
+						},
+						{
+							"literal": "shooting"
+						},
+						{
+							"literal": "positioning"
+						},
+						{
+							"literal": "team-tactics"
+						},
+						{
+							"literal": "game-awareness"
+						},
+						{
+							"literal": "communication"
+						},
+						{
+							"literal": "other"
+						}
+					]
+				},
+				"remarks": "string"
+			},
+			"expectedRevision?": "number",
+			"personId": "string",
+			"goal": "string"
+		}
+	},
+	"club.goal-step": {
+		"kind": "action",
+		"fields": {
+			"personId": "string",
+			"delta": "number"
+		}
+	},
+	"club.send-message": {
+		"kind": "action",
+		"fields": {
+			"replyToId?": "string",
+			"id": "string",
+			"threadId": "string",
+			"body": "string",
+			"time": "string",
+			"images?": [
+				{
+					"id": "string",
+					"name": "string",
+					"mime?": "string"
+				}
+			]
+		}
+	},
+	"club.edit-message": {
+		"kind": "action",
+		"fields": {
+			"messageId": "string",
+			"body": "string"
+		}
+	},
+	"club.delete-message": {
+		"kind": "action",
+		"fields": {
+			"messageId": "string"
+		}
+	},
+	"club.set-reaction": {
+		"kind": "action",
+		"fields": {
+			"messageId": "string",
+			"emoji": "string",
+			"active": "boolean"
+		}
+	},
+	"club.create-thread": {
+		"kind": "action",
+		"fields": {
+			"id": "string",
+			"title": "string",
+			"recipientId": "string"
+		}
+	},
+	"club.dismiss-notice": {
+		"kind": "action",
+		"fields": {
+			"noticeId": "string"
+		}
+	},
+	"club.expire-notice": {
+		"kind": "action",
+		"fields": {
+			"noticeId": "string"
+		}
+	},
+	"club.edit-notice": {
+		"kind": "action",
+		"fields": {
+			"noticeId": "string",
+			"body": "string",
+			"expiresAt?": "string",
+			"expectedBody": "string",
+			"expectedExpiresAt?": "string"
+		}
+	},
+	"club.create-notice": {
+		"kind": "action",
+		"fields": {
+			"notice": {
+				"id": "string",
+				"postedAt?": "number",
+				"title": "string",
+				"body": "string",
+				"program": "string",
+				"date": "string",
+				"acknowledgedBy": ["string"],
+				"dismissedBy?": ["string"],
+				"expiresAt?": "string"
+			}
+		}
+	},
+	"club.registration": {
+		"kind": "action",
+		"fields": {
+			"personId": "string",
+			"status": {
+				"oneOf": [
+					{
+						"literal": "missing"
+					},
+					{
+						"literal": "submitted"
+					},
+					{
+						"literal": "approved"
+					}
+				]
+			}
+		}
+	},
+	"club.payment": {
+		"kind": "action",
+		"fields": {
+			"payment": {
+				"id": "string",
+				"personId": "string",
+				"amount": "number",
+				"note": "string"
+			}
+		}
+	},
+	"club.issue": {
+		"kind": "action",
+		"fields": {
+			"loan": {
+				"id": "string",
+				"itemId": "string",
+				"personId": "string",
+				"due": "string",
+				"returned": "boolean"
+			}
+		}
+	},
+	"club.return": {
+		"kind": "action",
+		"fields": {
+			"loanId": "string"
+		}
+	},
+	"club.add-equipment": {
+		"kind": "action",
+		"fields": {
+			"equipment": {
+				"id": "string",
+				"name": "string",
+				"size": "string",
+				"condition": {
+					"oneOf": [
+						{
+							"literal": "ready"
+						},
+						{
+							"literal": "repair"
+						}
+					]
+				},
+				"quantity?": "number"
+			}
+		}
+	},
+	"club.update-equipment": {
+		"kind": "action",
+		"fields": {
+			"equipment": {
+				"id": "string",
+				"name": "string",
+				"size": "string",
+				"condition": {
+					"oneOf": [
+						{
+							"literal": "ready"
+						},
+						{
+							"literal": "repair"
+						}
+					]
+				},
+				"quantity?": "number"
+			}
+		}
+	},
+	"club.add-tracker": {
+		"kind": "action",
+		"fields": {
+			"tracker": {
+				"id": "string",
+				"name": "string",
+				"program": "string",
+				"kind": {
+					"oneOf": [
+						{
+							"literal": "check"
+						},
+						{
+							"literal": "text"
+						},
+						{
+							"literal": "date"
+						}
+					]
+				}
+			}
+		}
+	},
+	"club.tracker-value": {
+		"kind": "action",
+		"fields": {
+			"trackerId": "string",
+			"personId": "string",
+			"value": "string"
+		}
+	},
+	"club.settings": {
+		"kind": "action",
+		"fields": {
+			"venues?": ["string"],
+			"timeZone?": "string",
+			"clubName": "string",
+			"reminders": "boolean"
+		}
+	},
+	"club.approveRequest": {
+		"kind": "mutation",
+		"fields": {
+			"requestId": "id(joinRequests)",
+			"personId": "string",
+			"children": ["string"],
+			"coachPrograms": ["string"],
+			"admin": "boolean"
+		}
+	},
+	"club.current": {
+		"kind": "query",
+		"fields": {
+			"screen?": "string",
+			"id?": "string"
+		}
+	},
+	"club.setAccess": {
+		"kind": "mutation",
+		"fields": {
+			"accountId": "string",
+			"children": ["string"],
+			"coachPrograms": ["string"],
+			"admin": "boolean"
+		}
+	},
+	"club.summary": {
+		"kind": "query",
+		"fields": {
+			"seasonId": "string"
+		}
+	},
+	"coach_home.players": {
+		"kind": "query",
+		"fields": {
+			"seasonId": "string"
+		}
+	},
+	"coach_home.practiceEnds": {
+		"kind": "query",
+		"fields": {
+			"seasonId": "string"
+		}
+	},
+	"coach_home.upcoming": {
+		"kind": "query",
+		"fields": {
+			"day": "string"
+		}
+	},
+	"coaching_hours.coaches": {
+		"kind": "query",
+		"fields": {
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"coaching_hours.eventCoaches": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string",
+			"partId?": "string"
+		}
+	},
+	"coaching_hours.seasonPractices": {
+		"kind": "query",
+		"fields": {
+			"seasonId": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"coaching_hours.setCoach": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string",
+			"coachId": "string",
+			"durationMinutes?": "number",
+			"expectedDurationMinutes?": "number",
+			"partId?": "string",
+			"assigned": "boolean"
+		}
+	},
+	"coaching_schedule.confirmEvent": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string"
+		}
+	},
+	"coaching_schedule.current": {
+		"kind": "query",
+		"fields": {}
+	},
+	"coaching_schedule.eventState": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string",
+			"partId?": "string"
+		}
+	},
+	"coaching_schedule.save": {
+		"kind": "mutation",
+		"fields": {
+			"programs?": [
+				{
+					"programId": "string",
+					"coachIds": ["string"]
+				}
+			],
+			"days": [
+				{
+					"weekday": {
+						"oneOf": [
+							{
+								"literal": "monday"
+							},
+							{
+								"literal": "tuesday"
+							},
+							{
+								"literal": "wednesday"
+							},
+							{
+								"literal": "thursday"
+							},
+							{
+								"literal": "friday"
+							},
+							{
+								"literal": "saturday"
+							},
+							{
+								"literal": "sunday"
+							}
+						]
+					},
+					"coachIds": ["string"]
+				}
+			],
+			"backupCoachIds": ["string"],
+			"revision": "number"
+		}
+	},
+	"coaching_schedule.useWeeklyForEvent": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string"
+		}
+	},
+	"content_reports.report": {
+		"kind": "mutation",
+		"fields": {
+			"source": {
+				"kind": {
+					"oneOf": [
+						{
+							"literal": "resource"
+						},
+						{
+							"literal": "comment"
+						},
+						{
+							"literal": "feedback"
+						},
+						{
+							"literal": "profile"
+						},
+						{
+							"literal": "notice"
+						},
+						{
+							"literal": "sessionPlan"
+						}
+					]
+				},
+				"id": "string",
+				"revision?": "number"
+			},
+			"reason": "string",
+			"blockAuthor": "boolean"
+		}
+	},
+	"content_reports.target": {
+		"kind": "query",
+		"fields": {
+			"source": {
+				"kind": {
+					"oneOf": [
+						{
+							"literal": "resource"
+						},
+						{
+							"literal": "comment"
+						},
+						{
+							"literal": "feedback"
+						},
+						{
+							"literal": "profile"
+						},
+						{
+							"literal": "notice"
+						},
+						{
+							"literal": "sessionPlan"
+						}
+					]
+				},
+				"id": "string",
+				"revision?": "number"
+			}
+		}
+	},
+	"development.finalize": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"round": "number",
+			"revision": "number"
+		}
+	},
+	"development.overview": {
+		"kind": "query",
+		"fields": {
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"development.player": {
+		"kind": "query",
+		"fields": {
+			"personId": "string"
+		}
+	},
+	"development.reopen": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"round": "number",
+			"revision": "number"
+		}
+	},
+	"development.save": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"round": "number",
+			"revision": "number",
+			"rating?": "number",
+			"observation": "string",
+			"submit": "boolean"
+		}
+	},
+	"development_policy.save": {
+		"kind": "mutation",
+		"fields": {
+			"revision": "number",
+			"mode": {
+				"oneOf": [
+					{
+						"literal": "regular"
+					},
+					{
+						"literal": "selected"
+					}
+				]
+			},
+			"reviewerIds": ["string"]
+		}
+	},
+	"development_policy.state": {
+		"kind": "query",
+		"fields": {}
+	},
+	"equipment_loans.catalog": {
+		"kind": "query",
+		"fields": {
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"equipment_loans.create": {
+		"kind": "mutation",
+		"fields": {
+			"request": {
+				"requestId": "string",
+				"id": "string",
+				"itemId": "string",
+				"due": "string",
+				"borrower": {
+					"oneOf": [
+						{
+							"kind": {
+								"literal": "member"
+							},
+							"personId": "string"
+						},
+						{
+							"kind": {
+								"literal": "guest"
+							},
+							"guestId": "string",
+							"eventId": "string",
+							"name": "string"
+						}
+					]
+				}
+			}
+		}
+	},
+	"equipment_loans.guests": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string"
+		}
+	},
+	"equipment_loans.practices": {
+		"kind": "query",
+		"fields": {
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"fitness.archiveTest": {
+		"kind": "mutation",
+		"fields": {
+			"testId": "id(fitnessTests)",
+			"revision": "number",
+			"archived": "boolean"
+		}
+	},
+	"fitness.competition": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"seasonId": "string"
+		}
+	},
+	"fitness.deleteSession": {
+		"kind": "mutation",
+		"fields": {
+			"sessionId": "id(fitnessSessions)",
+			"revision": "number"
+		}
+	},
+	"fitness.homeSummary": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"today": "string"
+		}
+	},
+	"fitness.list": {
+		"kind": "query",
+		"fields": {
+			"archived": "boolean",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"fitness.logContext": {
+		"kind": "query",
+		"fields": {
+			"date": "string",
+			"eventId?": "string"
+		}
+	},
+	"fitness.logResult": {
+		"kind": "mutation",
+		"fields": {
+			"testId": "id(fitnessTests)",
+			"eventId": "string",
+			"personId": "string",
+			"value": "string",
+			"notes": "string",
+			"operationKey": "string"
+		}
+	},
+	"fitness.personal": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"seasonId?": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"fitness.personalHistory": {
+		"kind": "query",
+		"fields": {
+			"testId": "id(fitnessTests)",
+			"personId": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"fitness.quickLogRoster": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string",
+			"testId": "id(fitnessTests)"
+		}
+	},
+	"fitness.roster": {
+		"kind": "query",
+		"fields": {
+			"testId": "id(fitnessTests)",
+			"seasonId": "string",
+			"sessionId?": "id(fitnessSessions)",
+			"search": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"fitness.saveResults": {
+		"kind": "mutation",
+		"fields": {
+			"sessionId": "id(fitnessSessions)",
+			"revision": "number",
+			"entries": [
+				{
+					"personId": "string",
+					"value": "string",
+					"notes": "string"
+				}
+			]
+		}
+	},
+	"fitness.saveSession": {
+		"kind": "mutation",
+		"fields": {
+			"testId": "id(fitnessTests)",
+			"sessionId?": "id(fitnessSessions)",
+			"revision?": "number",
+			"seasonId": "string",
+			"date": "string",
+			"notes": "string"
+		}
+	},
+	"fitness.saveTest": {
+		"kind": "mutation",
+		"fields": {
+			"testId?": "id(fitnessTests)",
+			"revision?": "number",
+			"name": "string",
+			"unit": {
+				"oneOf": [
+					{
+						"literal": "time"
+					},
+					{
+						"literal": "distance"
+					},
+					{
+						"literal": "count"
+					},
+					{
+						"literal": "pass_fail"
+					}
+				]
+			},
+			"lowerIsBetter?": "boolean"
+		}
+	},
+	"fitness.session": {
+		"kind": "query",
+		"fields": {
+			"sessionId": "id(fitnessSessions)"
+		}
+	},
+	"fitness.sessions": {
+		"kind": "query",
+		"fields": {
+			"testId": "id(fitnessTests)",
+			"seasonId": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"fitness.test": {
+		"kind": "query",
+		"fields": {
+			"testId": "id(fitnessTests)"
+		}
+	},
+	"fitness.trends": {
+		"kind": "query",
+		"fields": {
+			"testId": "id(fitnessTests)",
+			"seasonId": "string",
+			"personIds": ["string"]
+		}
+	},
+	"fitness_overview.read": {
+		"kind": "query",
+		"fields": {
+			"seasonId": "string",
+			"personId?": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"goal_reflections.list": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"goal_reflections.record": {
+		"kind": "mutation",
+		"fields": {
+			"goalRevision?": "number",
+			"personId": "string",
+			"requestId": "string",
+			"goal": "string",
+			"expectedSteps": "number",
+			"note": "string",
+			"selfRating": "number"
+		}
+	},
+	"home_layout.read": {
+		"kind": "query",
+		"fields": {
+			"view": {
+				"oneOf": [
+					{
+						"literal": "personal"
+					},
+					{
+						"literal": "coaching"
+					}
+				]
+			}
+		}
+	},
+	"home_layout.save": {
+		"kind": "mutation",
+		"fields": {
+			"view": {
+				"oneOf": [
+					{
+						"literal": "personal"
+					},
+					{
+						"literal": "coaching"
+					}
+				]
+			},
+			"order": ["string"],
+			"hidden": ["string"],
+			"revision": "number"
+		}
+	},
+	"household.accept": {
+		"kind": "mutation",
+		"fields": {
+			"id": "string"
+		}
+	},
+	"household.create": {
+		"kind": "mutation",
+		"fields": {
+			"name": "string",
+			"key": "string"
+		}
+	},
+	"household.dismiss": {
+		"kind": "mutation",
+		"fields": {
+			"id": "string"
+		}
+	},
+	"household.invite": {
+		"kind": "mutation",
+		"fields": {
+			"accountId": "string",
+			"personId": "string",
+			"key": "string"
+		}
+	},
+	"household.setDefault": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string"
+		}
+	},
+	"household.state": {
+		"kind": "query",
+		"fields": {}
+	},
+	"household.unlink": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string"
+		}
+	},
+	"images.remove": {
+		"kind": "mutation",
+		"fields": {
+			"imageId": "string"
+		}
+	},
+	"imports.commit": {
+		"kind": "mutation",
+		"fields": {
+			"source": "string",
+			"kind": {
+				"oneOf": [
+					{
+						"literal": "members"
+					},
+					{
+						"literal": "events"
+					},
+					{
+						"literal": "attendance"
+					},
+					{
+						"literal": "registration"
+					},
+					{
+						"literal": "payments"
+					}
+				]
+			},
+			"seasonId": "string",
+			"rows": [
+				{
+					"<key>": "string"
+				}
+			],
+			"expected": "string",
+			"key": "string"
+		}
+	},
+	"imports.directory": {
+		"kind": "query",
+		"fields": {
+			"kind": {
+				"oneOf": [
+					{
+						"literal": "members"
+					},
+					{
+						"literal": "events"
+					}
+				]
+			},
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"imports.history": {
+		"kind": "query",
+		"fields": {
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"imports.preview": {
+		"kind": "query",
+		"fields": {
+			"source": "string",
+			"kind": {
+				"oneOf": [
+					{
+						"literal": "members"
+					},
+					{
+						"literal": "events"
+					},
+					{
+						"literal": "attendance"
+					},
+					{
+						"literal": "registration"
+					},
+					{
+						"literal": "payments"
+					}
+				]
+			},
+			"seasonId": "string",
+			"rows": [
+				{
+					"<key>": "string"
+				}
+			]
+		}
+	},
+	"inbox.list": {
+		"kind": "query",
+		"fields": {
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			},
+			"unreadOnly": "boolean"
+		}
+	},
+	"inbox.markAll": {
+		"kind": "mutation",
+		"fields": {
+			"through": "number"
+		}
+	},
+	"inbox.open": {
+		"kind": "mutation",
+		"fields": {
+			"id": "id(inboxItems)"
+		}
+	},
+	"inbox.setRead": {
+		"kind": "mutation",
+		"fields": {
+			"id": "id(inboxItems)",
+			"read": "boolean"
+		}
+	},
+	"invites.accept": {
+		"kind": "mutation",
+		"fields": {
+			"invite": "string",
+			"revision": "number"
+		}
+	},
+	"invites.create": {
+		"kind": "mutation",
+		"fields": {
+			"email": "string",
+			"profile": {
+				"oneOf": [
+					{
+						"personId": "string"
+					},
+					{
+						"id": "string",
+						"name": "string",
+						"player": "boolean",
+						"charge": "number"
+					}
+				]
+			}
+		}
+	},
+	"invites.list": {
+		"kind": "query",
+		"fields": {
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"invites.preview": {
+		"kind": "query",
+		"fields": {
+			"invite": "string",
+			"revision": "number"
+		}
+	},
+	"invites.resend": {
+		"kind": "mutation",
+		"fields": {
+			"id": "id(clubInvites)"
+		}
+	},
+	"invites.revoke": {
+		"kind": "mutation",
+		"fields": {
+			"id": "id(clubInvites)"
+		}
+	},
+	"lineup.available": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string",
+			"personId": "string"
+		}
+	},
+	"lineup.homeAssignments": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string"
+		}
+	},
+	"lineup.published": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string"
+		}
+	},
+	"lineup.sources": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string",
+			"partId?": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"member_merges.merge": {
+		"kind": "mutation",
+		"fields": {
+			"sourceId": "string",
+			"targetId": "string",
+			"fillEmptyProfile": "boolean",
+			"token": "string",
+			"confirmation": "string",
+			"key": "string"
+		}
+	},
+	"member_merges.preview": {
+		"kind": "query",
+		"fields": {
+			"sourceId": "string",
+			"targetId": "string",
+			"fillEmptyProfile": "boolean"
+		}
+	},
+	"member_profile_photos.remove": {
+		"kind": "mutation",
+		"fields": {
+			"photoId": "string"
+		}
+	},
+	"member_profiles.avatars": {
+		"kind": "query",
+		"fields": {}
+	},
+	"member_profiles.read": {
+		"kind": "query",
+		"fields": {
+			"personId": "string"
+		}
+	},
+	"member_profiles.save": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"revision": "number",
+			"expectedName": "string",
+			"key": "string",
+			"name": "string",
+			"email": "string",
+			"phone": "string",
+			"capNumber": "string",
+			"positionPreferences?": [
+				{
+					"oneOf": [
+						{
+							"literal": "GOALIE"
+						},
+						{
+							"literal": "CENTER"
+						},
+						{
+							"literal": "FORWARD"
+						},
+						{
+							"literal": "WING"
+						},
+						{
+							"literal": "FULL_BACK"
+						}
+					]
+				}
+			],
+			"birthDate?": "string",
+			"competitionGender?": {
+				"oneOf": [
+					{
+						"literal": ""
+					},
+					{
+						"literal": "male"
+					},
+					{
+						"literal": "female"
+					},
+					{
+						"literal": "other"
+					}
+				]
+			},
+			"photoId?": "string"
+		}
+	},
+	"member_profiles.saveCapNumber": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"revision": "number",
+			"capNumber": "string",
+			"birthDate?": "string",
+			"competitionGender?": {
+				"oneOf": [
+					{
+						"literal": ""
+					},
+					{
+						"literal": "male"
+					},
+					{
+						"literal": "female"
+					},
+					{
+						"literal": "other"
+					}
+				]
+			},
+			"key": "string"
+		}
+	},
+	"message_recipients.directory": {
+		"kind": "query",
+		"fields": {}
+	},
+	"messaging.createGroup": {
+		"kind": "mutation",
+		"fields": {
+			"groupId": "string",
+			"name": "string",
+			"recipientIds": ["string"]
+		}
+	},
+	"messaging.ensureGeneral": {
+		"kind": "mutation",
+		"fields": {}
+	},
+	"messaging.inbox": {
+		"kind": "query",
+		"fields": {}
+	},
+	"messaging.list": {
+		"kind": "query",
+		"fields": {
+			"threadId": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"messaging.markRead": {
+		"kind": "mutation",
+		"fields": {
+			"threadId": "string",
+			"messageId": "string"
+		}
+	},
+	"messaging.message": {
+		"kind": "query",
+		"fields": {
+			"messageId": "string"
+		}
+	},
+	"messaging.openDirect": {
+		"kind": "mutation",
+		"fields": {
+			"recipientId": "string"
+		}
+	},
+	"messaging.openSession": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string"
+		}
+	},
+	"moderation.block": {
+		"kind": "mutation",
+		"fields": {
+			"targetId": "string",
+			"blocked": "boolean"
+		}
+	},
+	"moderation.queue": {
+		"kind": "query",
+		"fields": {
+			"includeReports?": "boolean"
+		}
+	},
+	"moderation.report": {
+		"kind": "mutation",
+		"fields": {
+			"messageId": "string",
+			"reason": "string",
+			"blockAuthor": "boolean"
+		}
+	},
+	"moderation.reportsPage": {
+		"kind": "query",
+		"fields": {
+			"view": {
+				"oneOf": [
+					{
+						"literal": "open"
+					},
+					{
+						"literal": "reviewed"
+					}
+				]
+			},
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"moderation.restore": {
+		"kind": "mutation",
+		"fields": {
+			"userId": "id(users)"
+		}
+	},
+	"moderation.review": {
+		"kind": "mutation",
+		"fields": {
+			"reportId": "id(chatReports)",
+			"decision": {
+				"oneOf": [
+					{
+						"literal": "dismissed"
+					},
+					{
+						"literal": "removed"
+					}
+				]
+			},
+			"pauseChat": "boolean"
+		}
+	},
+	"moderation.status": {
+		"kind": "query",
+		"fields": {}
+	},
+	"notifications.preferences": {
+		"kind": "mutation",
+		"fields": {
+			"kind": {
+				"oneOf": [
+					{
+						"literal": "messages"
+					},
+					{
+						"literal": "directMessages"
+					},
+					{
+						"literal": "coachMessages"
+					},
+					{
+						"literal": "events"
+					},
+					{
+						"literal": "feedback"
+					},
+					{
+						"literal": "shoutouts"
+					},
+					{
+						"literal": "announcements"
+					},
+					{
+						"literal": "videos"
+					},
+					{
+						"literal": "documents"
+					},
+					{
+						"literal": "lineups"
+					},
+					{
+						"literal": "plans"
+					},
+					{
+						"literal": "rsvpNo"
+					},
+					{
+						"literal": "goalRequests"
+					},
+					{
+						"literal": "progress"
+					}
+				]
+			},
+			"enabled": "boolean"
+		}
+	},
+	"notifications.settings": {
+		"kind": "query",
+		"fields": {}
+	},
+	"pages.activeNotices": {
+		"kind": "query",
+		"fields": {
+			"today": "string"
+		}
+	},
+	"pages.calendar": {
+		"kind": "query",
+		"fields": {
+			"audience?": {
+				"oneOf": [
+					{
+						"literal": "household"
+					},
+					{
+						"literal": "all"
+					}
+				]
+			},
+			"eventType?": {
+				"oneOf": [
+					{
+						"literal": "all"
+					},
+					{
+						"literal": "practice"
+					},
+					{
+						"literal": "tournament"
+					},
+					{
+						"literal": "other"
+					}
+				]
+			},
+			"from": "string",
+			"to": "string",
+			"season": "string",
+			"now?": "number",
+			"period?": {
+				"oneOf": [
+					{
+						"literal": "upcoming"
+					},
+					{
+						"literal": "past"
+					}
+				]
+			}
+		}
+	},
+	"pages.coachingHome": {
+		"kind": "query",
+		"fields": {}
+	},
+	"pages.familyFeedback": {
+		"kind": "query",
+		"fields": {}
+	},
+	"pages.feedback": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"visibility": {
+				"oneOf": [
+					{
+						"literal": "published"
+					},
+					{
+						"literal": "private"
+					}
+				]
+			},
+			"kind?": {
+				"oneOf": [
+					{
+						"literal": "coaching"
+					},
+					{
+						"literal": "shoutout"
+					}
+				]
+			},
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"pages.feedbackAudience": {
+		"kind": "query",
+		"fields": {
+			"personId": "string"
+		}
+	},
+	"pages.homeAnnouncement": {
+		"kind": "query",
+		"fields": {
+			"today": "string"
+		}
+	},
+	"pages.homeAnnouncements": {
+		"kind": "query",
+		"fields": {
+			"today": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"pages.members": {
+		"kind": "query",
+		"fields": {
+			"search": "string",
+			"archived?": "boolean",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"pages.notices": {
+		"kind": "query",
+		"fields": {
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"pages.payments": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"pages.recognition": {
+		"kind": "query",
+		"fields": {
+			"personId": "string"
+		}
+	},
+	"pages.returns": {
+		"kind": "query",
+		"fields": {
+			"search?": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"pages.schedule": {
+		"kind": "query",
+		"fields": {
+			"audience?": {
+				"oneOf": [
+					{
+						"literal": "household"
+					},
+					{
+						"literal": "all"
+					}
+				]
+			},
+			"eventType?": {
+				"oneOf": [
+					{
+						"literal": "all"
+					},
+					{
+						"literal": "practice"
+					},
+					{
+						"literal": "tournament"
+					},
+					{
+						"literal": "other"
+					}
+				]
+			},
+			"view": {
+				"oneOf": [
+					{
+						"literal": "upcoming"
+					},
+					{
+						"literal": "past"
+					},
+					{
+						"literal": "calendar"
+					}
+				]
+			},
+			"date": "string",
+			"season": "string",
+			"now": "number",
+			"period?": {
+				"oneOf": [
+					{
+						"literal": "upcoming"
+					},
+					{
+						"literal": "past"
+					}
+				]
+			},
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"pages.sessionShoutouts": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"pages.shoutouts": {
+		"kind": "query",
+		"fields": {
+			"personId?": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"player_coaching.positions": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"positions": [
+				{
+					"oneOf": [
+						{
+							"literal": "FORWARD"
+						},
+						{
+							"literal": "WING"
+						},
+						{
+							"literal": "CENTER"
+						},
+						{
+							"literal": "FULL_BACK"
+						}
+					]
+				}
+			],
+			"expectedRevision": "number"
+		}
+	},
+	"player_coaching.profile": {
+		"kind": "query",
+		"fields": {
+			"personId": "string"
+		}
+	},
+	"player_coaching.rankings": {
+		"kind": "query",
+		"fields": {}
+	},
+	"player_coaching.save": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"rating": "number",
+			"ratingKnown?": "boolean",
+			"positions": [
+				{
+					"oneOf": [
+						{
+							"literal": "FORWARD"
+						},
+						{
+							"literal": "WING"
+						},
+						{
+							"literal": "CENTER"
+						},
+						{
+							"literal": "FULL_BACK"
+						}
+					]
+				}
+			],
+			"ageGroup": {
+				"oneOf": [
+					{
+						"literal": "adult"
+					},
+					{
+						"literal": "youth"
+					}
+				]
+			},
+			"gender?": {
+				"oneOf": [
+					{
+						"literal": "male"
+					},
+					{
+						"literal": "female"
+					},
+					{
+						"literal": "other"
+					}
+				]
+			},
+			"revision": "number"
+		}
+	},
+	"player_coaching.score": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"score": "number",
+			"expectedRevision": "number"
+		}
+	},
+	"player_coaching.teamStrength": {
+		"kind": "query",
+		"fields": {
+			"personIds": ["string"]
+		}
+	},
+	"public_schedule.configure": {
+		"kind": "mutation",
+		"fields": {
+			"slug": "string",
+			"enabled": "boolean"
+		}
+	},
+	"public_schedule.events": {
+		"kind": "query",
+		"fields": {
+			"slug": "string",
+			"from": "string",
+			"to": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"public_schedule.info": {
+		"kind": "query",
+		"fields": {
+			"slug": "string"
+		}
+	},
+	"public_schedule.settings": {
+		"kind": "query",
+		"fields": {}
+	},
+	"resources.archive": {
+		"kind": "mutation",
+		"fields": {
+			"id": "id(resources)",
+			"revision": "number",
+			"archived": "boolean"
+		}
+	},
+	"resources.comment": {
+		"kind": "mutation",
+		"fields": {
+			"id": "id(resources)",
+			"key": "string",
+			"body": "string"
+		}
+	},
+	"resources.details": {
+		"kind": "query",
+		"fields": {
+			"id": "id(resources)"
+		}
+	},
+	"resources.list": {
+		"kind": "query",
+		"fields": {
+			"kind?": {
+				"oneOf": [
+					{
+						"literal": "document"
+					},
+					{
+						"literal": "video"
+					}
+				]
+			},
+			"category?": {
+				"oneOf": [
+					{
+						"literal": "rules"
+					},
+					{
+						"literal": "formations"
+					},
+					{
+						"literal": "drills"
+					},
+					{
+						"literal": "announcements"
+					},
+					{
+						"literal": "other"
+					}
+				]
+			},
+			"archived": "boolean",
+			"search": "string",
+			"personId?": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"resources.removeComment": {
+		"kind": "mutation",
+		"fields": {
+			"id": "id(resourceComments)"
+		}
+	},
+	"resources.save": {
+		"kind": "mutation",
+		"fields": {
+			"title": "string",
+			"description": "string",
+			"kind": {
+				"oneOf": [
+					{
+						"literal": "document"
+					},
+					{
+						"literal": "video"
+					}
+				]
+			},
+			"audience": {
+				"oneOf": [
+					{
+						"literal": "club"
+					},
+					{
+						"literal": "coaches"
+					},
+					{
+						"literal": "players"
+					},
+					{
+						"literal": "programs"
+					}
+				]
+			},
+			"personIds": ["string"],
+			"programIds?": ["string"],
+			"url?": "string",
+			"fileId?": "id(resourceFiles)",
+			"category?": {
+				"oneOf": [
+					{
+						"literal": "rules"
+					},
+					{
+						"literal": "formations"
+					},
+					{
+						"literal": "drills"
+					},
+					{
+						"literal": "announcements"
+					},
+					{
+						"literal": "other"
+					}
+				]
+			},
+			"sessionNumber?": "number",
+			"thumbnailFileId?": "id(resourceFiles)",
+			"voiceFileId?": "id(resourceFiles)",
+			"voiceTranscript?": "string",
+			"id?": "id(resources)",
+			"key": "string",
+			"revision": "number"
+		}
+	},
+	"schedule_agenda.historical": {
+		"kind": "query",
+		"fields": {
+			"programId?": "string",
+			"weekday?": "number",
+			"now": "number",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"schedule_agenda.recent": {
+		"kind": "query",
+		"fields": {
+			"programId?": "string",
+			"weekday?": "number",
+			"now": "number"
+		}
+	},
+	"schedule_agenda.upcoming": {
+		"kind": "query",
+		"fields": {
+			"programId?": "string",
+			"weekday?": "number",
+			"now": "number",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"schedule_agenda.weekdays": {
+		"kind": "query",
+		"fields": {
+			"now": "number"
+		}
+	},
+	"season_records.change": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"seasonId": "string",
+			"key": "string",
+			"revision": "number",
+			"change": {
+				"oneOf": [
+					{
+						"kind": {
+							"literal": "registration"
+						},
+						"status": {
+							"oneOf": [
+								{
+									"literal": "missing"
+								},
+								{
+									"literal": "submitted"
+								},
+								{
+									"literal": "approved"
+								}
+							]
+						},
+						"cuga": "boolean"
+					},
+					{
+						"kind": {
+							"oneOf": [
+								{
+									"literal": "payment"
+								},
+								{
+									"literal": "refund"
+								},
+								{
+									"literal": "dues"
+								}
+							]
+						},
+						"amount": "number",
+						"note": "string",
+						"date": "string"
+					}
+				]
+			}
+		}
+	},
+	"season_records.history": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"seasonId": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"season_records.record": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"seasonId": "string"
+		}
+	},
+	"season_records.summary": {
+		"kind": "query",
+		"fields": {
+			"seasonId": "string",
+			"personIds": ["string"]
+		}
+	},
+	"session_checkins.remove": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string",
+			"personId": "string"
+		}
+	},
+	"session_checkins.save": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string",
+			"personId": "string",
+			"energy": "number",
+			"note": "string"
+		}
+	},
+	"session_checkins.state": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string"
+		}
+	},
+	"session_performance.current": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"eventId": "string",
+			"kind": {
+				"oneOf": [
+					{
+						"literal": "coach"
+					},
+					{
+						"literal": "self"
+					}
+				]
+			}
+		}
+	},
+	"session_performance.page": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"kind?": {
+				"oneOf": [
+					{
+						"literal": "coach"
+					},
+					{
+						"literal": "self"
+					}
+				]
+			},
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"session_performance.save": {
+		"kind": "mutation",
+		"fields": {
+			"personId": "string",
+			"eventId": "string",
+			"kind": {
+				"oneOf": [
+					{
+						"literal": "coach"
+					},
+					{
+						"literal": "self"
+					}
+				]
+			},
+			"rating": "number",
+			"comments": "string",
+			"revision": "number",
+			"requestId": "string"
+		}
+	},
+	"session_performance.sessions": {
+		"kind": "query",
+		"fields": {
+			"personId": "string",
+			"paginationOpts": {
+				"numItems": "number",
+				"cursor": {
+					"oneOf": ["string", "null"]
+				},
+				"endCursor?": {
+					"oneOf": ["string", "null"]
+				},
+				"id?": "number",
+				"maximumRowsRead?": "number",
+				"maximumBytesRead?": "number"
+			}
+		}
+	},
+	"session_performance_reports.report": {
+		"kind": "mutation",
+		"fields": {
+			"id": "string",
+			"revision": "number",
+			"reason": "string"
+		}
+	},
+	"session_plans.publish": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string",
+			"partId?": "string",
+			"revision": "number",
+			"requestId": "string",
+			"published": "boolean"
+		}
+	},
+	"session_plans.save": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string",
+			"partId?": "string",
+			"revision": "number",
+			"requestId": "string",
+			"body": "string",
+			"notes": "string",
+			"media": [
+				{
+					"oneOf": [
+						{
+							"id": "string",
+							"label": "string",
+							"source": {
+								"literal": "image"
+							},
+							"fileId": "string"
+						},
+						{
+							"id": "string",
+							"label": "string",
+							"source": {
+								"literal": "link"
+							},
+							"url": "string"
+						},
+						{
+							"id": "string",
+							"label": "string",
+							"source": {
+								"literal": "resource"
+							},
+							"resourceId": "string"
+						}
+					]
+				}
+			]
+		}
+	},
+	"session_plans.shared": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string",
+			"partId?": "string"
+		}
+	},
+	"session_plans.state": {
+		"kind": "query",
+		"fields": {
+			"eventId": "string",
+			"partId?": "string"
+		}
+	},
+	"session_series.absence": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string",
+			"personId": "string",
+			"unavailable": "boolean",
+			"reason?": "string"
+		}
+	},
+	"session_series.configure": {
+		"kind": "mutation",
+		"fields": {
+			"seriesId": "string",
+			"title": "string",
+			"capacity?": "number",
+			"waitlist?": "boolean"
+		}
+	},
+	"session_series.detail": {
+		"kind": "query",
+		"fields": {
+			"seriesId": "string"
+		}
+	},
+	"session_series.end": {
+		"kind": "mutation",
+		"fields": {
+			"seriesId": "string",
+			"personId": "string",
+			"date": "string"
+		}
+	},
+	"session_series.enroll": {
+		"kind": "mutation",
+		"fields": {
+			"seriesId": "string",
+			"personId": "string",
+			"start": "string",
+			"end?": "string",
+			"promote?": "boolean",
+			"invite?": "boolean"
+		}
+	},
+	"session_series.guest": {
+		"kind": "mutation",
+		"fields": {
+			"eventId": "string",
+			"personId": "string",
+			"attending": "boolean"
+		}
+	},
+	"session_series.list": {
+		"kind": "query",
+		"fields": {}
+	},
+	"staff_invites.create": {
+		"kind": "mutation",
+		"fields": {
+			"admin": "boolean",
+			"coachPrograms": ["string"]
+		}
+	},
+	"staff_invites.list": {
+		"kind": "query",
+		"fields": {}
+	},
+	"staff_invites.revoke": {
+		"kind": "mutation",
+		"fields": {
+			"id": "id(staffInvites)"
+		}
+	},
+	"terms.current": {
+		"kind": "query",
+		"fields": {}
+	},
+	"terms.publish": {
+		"kind": "mutation",
+		"fields": {
+			"version": "string",
+			"title": "string",
+			"body": "string",
+			"revision": "number",
+			"key": "string",
+			"confirmed": "boolean"
+		}
+	},
+	"terms.setRequired": {
+		"kind": "mutation",
+		"fields": {
+			"required": "boolean",
+			"revision": "number"
+		}
+	},
+	"thread_participants.add": {
+		"kind": "mutation",
+		"fields": {
+			"threadId": "string",
+			"recipientIds": ["string"],
+			"groupId": "string"
+		}
+	},
+	"thread_participants.current": {
+		"kind": "query",
+		"fields": {
+			"threadId": "string"
+		}
+	},
+	"thread_tools.close": {
+		"kind": "mutation",
+		"fields": {
+			"pollId": "string"
+		}
+	},
+	"thread_tools.create": {
+		"kind": "mutation",
+		"fields": {
+			"threadId": "string",
+			"key": "string",
+			"question": "string",
+			"options": ["string"],
+			"multiple": "boolean",
+			"closesAt?": "number"
+		}
+	},
+	"thread_tools.pin": {
+		"kind": "mutation",
+		"fields": {
+			"threadId": "string",
+			"messageId": "string",
+			"pinned": "boolean"
+		}
+	},
+	"thread_tools.poll": {
+		"kind": "query",
+		"fields": {
+			"threadId": "string",
+			"pollId": "string"
+		}
+	},
+	"thread_tools.read": {
+		"kind": "query",
+		"fields": {
+			"threadId": "string"
+		}
+	},
+	"thread_tools.vote": {
+		"kind": "mutation",
+		"fields": {
+			"pollId": "string",
+			"choices": ["number"]
+		}
+	}
+}
