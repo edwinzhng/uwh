@@ -50,6 +50,7 @@ const config: ExpoConfig = {
 		favicon: "./assets/app-icon.png",
 	},
 	plugins: [
+		["expo-build-properties", { ios: { enableSceneSupport: true } }],
 		[
 			"expo-widgets",
 			{
