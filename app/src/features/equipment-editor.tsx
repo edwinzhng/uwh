@@ -2,7 +2,7 @@ import { type ReactElement, useState } from "react";
 import { newId, useApp, useAppStatus } from "../demo/app-state";
 import { Button, Dialog, Field, Select, Stack } from "../design-system";
 import type { Equipment } from "../domain/app-types";
-import { equipmentStock } from "../domain/equipment";
+import { equipmentQuantityError, equipmentStock } from "../domain/equipment";
 
 export const EquipmentEditor = ({
 	item,
@@ -21,13 +21,10 @@ export const EquipmentEditor = ({
 		item?.condition ?? "ready",
 	);
 	const total = Number(quantity);
-	const minimum = item
-		? Math.max(1, equipmentStock(item, data.loans).onLoan)
-		: 1;
-	const error =
-		!Number.isSafeInteger(total) || total < minimum || total > 10000
-			? `Enter a whole number from ${minimum} to 10,000.`
-			: undefined;
+	const error = equipmentQuantityError(
+		total,
+		item ? equipmentStock(item, data.loans).onLoan : 0,
+	);
 	const save = async (): Promise<void> => {
 		if (
 			await dispatch({

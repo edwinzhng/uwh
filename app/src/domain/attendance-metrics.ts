@@ -39,3 +39,6 @@ export const availableAttendanceEvent = (
 		: member.programs.length > 0 &&
 			(event.program === "all" || member.programs.includes(event.program))) &&
 	attendanceEnd(event) <= now;
+
+export const practiceCount = (count: number): string =>
+	`${count} ${count === 1 ? "practice" : "practices"}`;

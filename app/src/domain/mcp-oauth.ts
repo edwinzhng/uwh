@@ -1,4 +1,18 @@
 export const issuer = "https://app.calgaryuwh.com";
+export const reviewUrl = `${issuer}/mcp-connect`;
+export const mcpLimits = {
+	grantDays: 30,
+	accessSeconds: 3600,
+	codeSeconds: 90,
+	requestHours: 24,
+	resultMinutes: 10,
+	batchItems: 25,
+	inventoryItems: 500,
+	scheduleEvents: 30,
+	attendanceRecords: 500,
+	requestCharacters: 32768,
+	resultCharacters: 120000,
+} as const;
 export const resource = `${issuer}/mcp`;
 export const callback = "https://claude.ai/api/mcp/auth_callback";
 export const clientId = "uwh-claude";

@@ -1,11 +1,14 @@
 import type { HttpRouter } from "convex/server";
 import type { Equipment } from "../src/domain/app-types";
+import { maxEquipmentQuantity } from "../src/domain/equipment";
 import {
 	callback,
 	digest,
 	issuer,
+	mcpLimits,
 	randomSecret,
 	resource,
+	reviewUrl,
 	scope,
 	validClient,
 	validHash,
@@ -44,7 +47,7 @@ const metadata = httpAction(async () =>
 const discovery = httpAction(async () =>
 	json({
 		issuer,
-		authorization_endpoint: `${issuer}/mcp-connect`,
+		authorization_endpoint: reviewUrl,
 		token_endpoint: `${issuer}/oauth/token`,
 		response_types_supported: ["code"],
 		grant_types_supported: ["authorization_code", "refresh_token"],
@@ -88,7 +91,7 @@ const token = httpAction(async (ctx, req) => {
 				access_token: access,
 				refresh_token: refresh,
 				token_type: "Bearer",
-				expires_in: 3600,
+				expires_in: mcpLimits.accessSeconds,
 				scope,
 			})
 		: json({ error: "invalid_grant" }, 400);
@@ -121,8 +124,7 @@ const memberTools = [
 	},
 	{
 		name: "operation_result",
-		description:
-			"Fetch an approved request result within ten minutes of approval. Use the id from request_operation.",
+		description: `Fetch an approved request result within ${mcpLimits.resultMinutes} minutes of approval. Use the id from request_operation.`,
 		inputSchema: object({ id: string }),
 	},
 ];
@@ -134,8 +136,7 @@ const adminTools = [
 	},
 	{
 		name: "list_schedule",
-		description:
-			"List up to 30 events starting on or after a YYYY-MM-DD club date.",
+		description: `List up to ${mcpLimits.scheduleEvents} events starting on or after a YYYY-MM-DD club date.`,
 		inputSchema: object({ from: string }),
 	},
 	{
@@ -146,19 +147,22 @@ const adminTools = [
 	},
 	{
 		name: "propose_inventory",
-		description:
-			"Queue up to 25 items for admin review. Use an empty id for new items, exact existing id for edits, absolute total quantity and empty size if unspecified. Return the review link. Never claim the changes are applied.",
+		description: `Queue up to ${mcpLimits.batchItems} items for admin review. Use an empty id for new items, exact existing id for edits, absolute total quantity and empty size if unspecified. Return the review link. Never claim the changes are applied.`,
 		inputSchema: object({
 			items: {
 				type: "array",
 				minItems: 1,
-				maxItems: 25,
+				maxItems: mcpLimits.batchItems,
 				items: object({
 					id: string,
 					name: string,
 					size: string,
 					condition: { type: "string", enum: ["ready", "repair"] },
-					quantity: { type: "integer", minimum: 1, maximum: 10000 },
+					quantity: {
+						type: "integer",
+						minimum: 1,
+						maximum: maxEquipmentQuantity,
+					},
 				}),
 			},
 		}),
@@ -191,7 +195,8 @@ const mcp = httpAction(async (ctx, req) => {
 	if (!req.headers.get("content-type")?.startsWith("application/json"))
 		return json({ error: "Expected JSON" }, 415);
 	const raw = await req.text();
-	if (raw.length > 32768) return json({ error: "Request too large" }, 413);
+	if (raw.length > mcpLimits.requestCharacters)
+		return json({ error: "Request too large" }, 413);
 	const parse = (): unknown => JSON.parse(raw);
 	const rpc: unknown = await Promise.resolve()
 		.then(parse)
@@ -293,7 +298,7 @@ const mcp = httpAction(async (ctx, req) => {
 			if (
 				!Array.isArray(items) ||
 				!items.length ||
-				items.length > 25 ||
+				items.length > mcpLimits.batchItems ||
 				!items.every(item)
 			)
 				return error(-32602, "Invalid items");
@@ -302,10 +307,10 @@ const mcp = httpAction(async (ctx, req) => {
 				items,
 				nonce: randomSecret(),
 			});
-			return result({ content: [{ type: "text", text }] });
+			return reply(text);
 		}
 		const text = await ctx.runQuery(internal.mcp.read, { access, name, value });
-		return result({ content: [{ type: "text", text }] });
+		return reply(text);
 	} catch {
 		return result({
 			isError: true,

@@ -12,14 +12,12 @@ import {
 	usePageLoading,
 } from "../design-system";
 import type { Member, Season } from "../domain/app-types";
+import { practiceCount } from "../domain/attendance-metrics";
 import { formatPoolTime, homeAttendance } from "../domain/home-attendance";
 import { useClubToday } from "./use-club-today";
 
 type Props = { person: Member; season?: Season; now: number };
 type Metric = "practices" | "hours";
-
-const practiceCount = (count: number): string =>
-	`${count} ${count === 1 ? "practice" : "practices"}`;
 
 const AttendanceCard = ({
 	result,

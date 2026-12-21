@@ -14,7 +14,12 @@ import {
 import { markedHereForFitness } from "../src/domain/fitness-quick-log";
 import { rankFitnessResults } from "../src/domain/fitness-ranking";
 import type { HomeFitnessSnapshot } from "../src/domain/home-summary";
-import type { PersonalFitnessRow } from "../src/domain/personal-fitness";
+import {
+	fitnessHistory,
+	fitnessHistoryLimit,
+	fitnessTrend,
+	type PersonalFitnessRow,
+} from "../src/domain/personal-fitness";
 import { initialSeasons } from "../src/domain/seasons";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
@@ -326,7 +331,7 @@ export const personal = query({
 								)
 					)
 						.order("desc")
-						.take(101),
+						.take(fitnessHistoryLimit + 1),
 					(seasonId
 						? ctx.db
 								.query("fitnessStats")
@@ -365,18 +370,10 @@ export const personal = query({
 						archived: test.archived,
 						revision: test.revision,
 					},
-					history: history
-						.slice(0, 100)
-						.map(({ sessionId, date, value, notes }) => ({
-							sessionId,
-							date,
-							value,
-							notes,
-						})),
+					...fitnessHistory(history),
 					stats: stats
 						? { count: stats.count, total: stats.total, best: stats.best }
 						: undefined,
-					limited: history.length > 100,
 				};
 			}),
 		);
@@ -973,15 +970,11 @@ export const trends = query({
 							.eq("personId", personId),
 					)
 					.order("desc")
-					.take(101);
+					.take(fitnessHistoryLimit + 1);
 				return {
 					id: personId,
 					label: person.value.name,
-					points: results
-						.slice(0, 100)
-						.reverse()
-						.map((result) => ({ date: result.date, value: result.value })),
-					limited: results.length > 100,
+					...fitnessTrend(results),
 				};
 			}),
 		);

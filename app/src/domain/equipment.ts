@@ -1,5 +1,16 @@
 import type { Equipment, Loan } from "./app-types";
 
+export const maxEquipmentQuantity = 10000;
+export const equipmentQuantityError = (
+	total: number,
+	onLoan: number,
+): string | undefined => {
+	if (!Number.isSafeInteger(total) || total < 1 || total > maxEquipmentQuantity)
+		return `Quantity must be a whole number from 1 to ${maxEquipmentQuantity.toLocaleString("en-CA")}.`;
+	if (total < onLoan)
+		return `Return borrowed items before reducing quantity below ${onLoan}.`;
+	return undefined;
+};
 export const equipmentStock = (
 	item: Equipment,
 	loans: readonly Loan[],
@@ -21,10 +32,6 @@ export const validateEquipment = (
 ): void => {
 	if (!item.name.trim()) throw new Error("Add an item name.");
 	const { total, onLoan } = equipmentStock(item, loans);
-	if (!Number.isSafeInteger(total) || total < 1 || total > 10000)
-		throw new Error("Quantity must be a whole number from 1 to 10,000.");
-	if (total < onLoan)
-		throw new Error(
-			`Return borrowed items before reducing quantity below ${onLoan}.`,
-		);
+	const error = equipmentQuantityError(total, onLoan);
+	if (error) throw new Error(error);
 };

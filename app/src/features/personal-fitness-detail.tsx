@@ -7,7 +7,10 @@ import {
 	formatFitnessValue,
 } from "../domain/fitness";
 import type { PersonalFitnessRow } from "../domain/personal-fitness";
-import { latestIsPersonalBest } from "../domain/personal-fitness";
+import {
+	fitnessHistoryLabel,
+	latestIsPersonalBest,
+} from "../domain/personal-fitness";
 import { FitnessChangeIndicator } from "./fitness-change-indicator";
 import { PersonalFitnessHistory } from "./personal-fitness-history";
 
@@ -68,7 +71,7 @@ export const PersonalFitnessDetail = ({
 			) : undefined}
 			{row.limited && row.test.unit !== "pass_fail" ? (
 				<Text variant="caption" tone="secondary">
-					Latest 100 results
+					{fitnessHistoryLabel}
 				</Text>
 			) : undefined}
 			<PersonalFitnessHistory row={row} personId={personId} />

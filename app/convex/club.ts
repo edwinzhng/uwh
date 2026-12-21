@@ -9,12 +9,11 @@ import { clubDate, clubTimestamp, signupState } from "../src/domain/event-time";
 import { endMemberEnrollments } from "../src/domain/member-lifecycle";
 import { clubPrograms } from "../src/domain/programs";
 import { defaultClubTimeZone } from "../src/domain/time-zones";
-import type { Doc, Id } from "./_generated/dataModel";
+import type { Id } from "./_generated/dataModel";
 import {
 	internalMutation,
 	type MutationCtx,
 	mutation,
-	type QueryCtx,
 	query,
 } from "./_generated/server";
 import { actionData } from "./action_data";
@@ -23,7 +22,12 @@ import { checkContent } from "./chat_policy";
 import { loadData, saveData } from "./data";
 import { ensureGeneralChat } from "./general_chat";
 import { revokeRemovedHouseholdLinks } from "./household_cleanup";
-import { accountFor, getAuthUserId, requireMember } from "./identity";
+import {
+	accountFor,
+	getAuthUserId,
+	memberFor,
+	requireMember,
+} from "./identity";
 import { rejectMergedAliasAction } from "./member_alias_guard";
 import { applyMessage } from "./message_commands";
 import { blockedIds } from "./moderation";
@@ -39,18 +43,6 @@ import { scheduleSignup } from "./signup";
 import { resolveStaffInvite } from "./staff_invites";
 import { requireAcceptedTerms } from "./terms_access";
 
-const membershipFor = async (
-	ctx: QueryCtx,
-): Promise<Doc<"memberships"> | undefined> => {
-	const userId = await getAuthUserId(ctx);
-	if (!userId) return undefined;
-	return (
-		(await ctx.db
-			.query("memberships")
-			.withIndex("by_user", (q) => q.eq("userId", userId))
-			.first()) ?? undefined
-	);
-};
 const inviteAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const randomInviteCode = (): string =>
 	Array.from(
@@ -82,7 +74,7 @@ type Workspace = {
 export const current = query({
 	args: { screen: v.optional(v.string()), id: v.optional(v.string()) },
 	handler: async (ctx, { screen, id }): Promise<Workspace | null> => {
-		const membership = await membershipFor(ctx);
+		const membership = await memberFor(ctx);
 		if (!membership) return null;
 		const account = accountFor(membership);
 		const [club, data, memberships, requests] = await Promise.all([
@@ -135,9 +127,7 @@ export const current = query({
 export const apply = mutation({
 	args: { action: appAction },
 	handler: async (ctx, { action }): Promise<string | null> => {
-		const membership = await membershipFor(ctx);
-		if (!membership) throw new Error("Sign in and join a club first.");
-		await requireAcceptedTerms(ctx, membership);
+		const membership = await requireMember(ctx);
 		const sharedText = submittedContentText(action).join("\n");
 		if (sharedText) await checkContent(ctx, membership, sharedText);
 		const account = accountFor(membership);
@@ -298,8 +288,7 @@ export const create = mutation({
 	handler: async (ctx, { name, samples }): Promise<Id<"clubs">> => {
 		const userId = await getAuthUserId(ctx);
 		if (!userId) throw new Error("Sign in first.");
-		if (await membershipFor(ctx))
-			throw new Error("You already belong to a club.");
+		if (await memberFor(ctx)) throw new Error("You already belong to a club.");
 		if (!name.trim()) throw new Error("Add a club name.");
 		const user = await ctx.db.get(userId);
 		const personName = user?.name ?? "Club owner";
@@ -414,8 +403,7 @@ export const requestToJoin = mutation({
 					.unique();
 		if (!club) throw new Error("Invite code not found.");
 		const clubId = club._id;
-		if (await membershipFor(ctx))
-			throw new Error("You already belong to a club.");
+		if (await memberFor(ctx)) throw new Error("You already belong to a club.");
 		const user = await ctx.db.get(userId);
 		const name = user?.name?.trim() || "Member";
 		const personId = `account-${userId}`;
@@ -496,7 +484,7 @@ export const setAccess = mutation({
 		admin: v.boolean(),
 	},
 	handler: async (ctx, args): Promise<null> => {
-		const actor = await membershipFor(ctx);
+		const actor = await memberFor(ctx);
 		if (!actor?.admin) throw new Error("Administrator access required.");
 		await requireAcceptedTerms(ctx, actor);
 		const memberships = await ctx.db
@@ -547,7 +535,7 @@ export const approveRequest = mutation({
 		admin: v.boolean(),
 	},
 	handler: async (ctx, args): Promise<null> => {
-		const membership = await membershipFor(ctx);
+		const membership = await memberFor(ctx);
 		const request = await ctx.db.get(args.requestId);
 		if (
 			!membership?.admin ||

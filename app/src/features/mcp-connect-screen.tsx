@@ -9,6 +9,7 @@ import {
 	callback,
 	digest,
 	issuer,
+	mcpLimits,
 	randomSecret,
 } from "../domain/mcp-oauth";
 import { ClubShell } from "./club-shell";
@@ -49,7 +50,10 @@ const LiveConnection = (): ReactElement => {
 			</Text>
 			{request ? (
 				<Stack>
-					<Text>Connect Claude to your UWH Club account for 30 days?</Text>
+					<Text>
+						Connect Claude to your UWH Club account for {mcpLimits.grantDays}{" "}
+						days?
+					</Text>
 					<Text>
 						Claude can request data and actions with your permissions. Review
 						each request here before sharing data or making changes.

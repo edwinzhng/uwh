@@ -9,12 +9,55 @@ import {
 	type FitnessResult,
 	type FitnessState,
 	type FitnessTest,
+	type FitnessTrend,
 	fitnessSummary,
 } from "./fitness-model";
 
+export const fitnessHistoryLimit = 100;
+export const fitnessHistoryLabel = `Latest ${fitnessHistoryLimit} results`;
+type HistoryResult = Pick<
+	FitnessResult,
+	"sessionId" | "date" | "value" | "notes"
+>;
+export const fitnessResultsFor = (
+	state: FitnessState,
+	testId: string,
+	personId: string,
+	seasonId?: string,
+): FitnessResult[] =>
+	state.results.filter(
+		(entry) =>
+			entry.personId === personId &&
+			entry.testId === testId &&
+			(!seasonId || entry.seasonId === seasonId),
+	);
+export const newestResultFirst = (a: FitnessResult, b: FitnessResult): number =>
+	b.date.localeCompare(a.date) || b.sessionId.localeCompare(a.sessionId);
+export const fitnessHistory = (
+	newestFirst: readonly HistoryResult[],
+): Pick<PersonalFitnessRow, "history" | "limited"> => ({
+	history: newestFirst
+		.slice(0, fitnessHistoryLimit)
+		.map(({ sessionId, date, value, notes }) => ({
+			sessionId,
+			date,
+			value,
+			notes,
+		})),
+	limited: newestFirst.length > fitnessHistoryLimit,
+});
+export const fitnessTrend = (
+	newestFirst: readonly Pick<FitnessResult, "date" | "value">[],
+): Pick<FitnessTrend, "points" | "limited"> => ({
+	points: newestFirst
+		.slice(0, fitnessHistoryLimit)
+		.reverse()
+		.map(({ date, value }) => ({ date, value })),
+	limited: newestFirst.length > fitnessHistoryLimit,
+});
 export type PersonalFitnessRow = {
 	test: FitnessTest;
-	history: Pick<FitnessResult, "sessionId" | "date" | "value" | "notes">[];
+	history: HistoryResult[];
 	stats?: FitnessSummary;
 	limited: boolean;
 };
@@ -28,24 +71,16 @@ export const personalFitnessRows = (
 	if (!canReadProgress(account, person)) return [];
 	return state.tests
 		.map((test) => {
-			const results = state.results
-				.filter(
-					(entry) =>
-						entry.personId === person.id &&
-						entry.testId === test._id &&
-						(!seasonId || entry.seasonId === seasonId),
-				)
-				.slice()
-				.sort(
-					(a, b) =>
-						b.date.localeCompare(a.date) ||
-						b.sessionId.localeCompare(a.sessionId),
-				);
+			const results = fitnessResultsFor(
+				state,
+				test._id,
+				person.id,
+				seasonId,
+			).sort(newestResultFirst);
 			return {
 				test,
-				history: results.slice(0, 100),
+				...fitnessHistory(results),
 				stats: fitnessSummary(test.unit, results, fitnessLowerIsBetter(test)),
-				limited: results.length > 100,
 			};
 		})
 		.filter((row) => row.history.length > 0);

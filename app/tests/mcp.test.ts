@@ -173,7 +173,12 @@ test("OAuth enforces member permissions and review for inventory and app operati
 	await decide(true);
 	assert.equal((await list()).length, 2);
 	const existing = (await list())[0];
-	await call("propose_inventory", { items: [{ ...existing, quantity: 1 }] });
+	await call("propose_inventory", {
+		items: [
+			{ ...first, size: "XL" },
+			{ ...existing, quantity: 1 },
+		],
+	});
 	await t.run(async (ctx) => {
 		for (const personId of ["a", "b"])
 			await ctx.db.insert("loans", {
@@ -188,6 +193,7 @@ test("OAuth enforces member permissions and review for inventory and app operati
 			});
 	});
 	await assert.rejects(decide(true), /Return borrowed/);
+	assert.equal((await list()).length, 2);
 	await decide(false);
 	await call("propose_inventory", { items: [{ ...existing, quantity: 6 }] });
 	await t.run(async (ctx) => {

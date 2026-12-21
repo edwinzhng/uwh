@@ -62,6 +62,7 @@ import type * as equipment_loan_returns from "../equipment_loan_returns.js";
 import type * as equipment_loans from "../equipment_loans.js";
 import type * as equipment_loans_cleanup from "../equipment_loans_cleanup.js";
 import type * as equipment_loans_schema from "../equipment_loans_schema.js";
+import type * as equipment_stock from "../equipment_stock.js";
 import type * as event_validator from "../event_validator.js";
 import type * as fitness from "../fitness.js";
 import type * as fitness_member_merge from "../fitness_member_merge.js";
@@ -283,6 +284,7 @@ declare const fullApi: ApiFromModules<{
   equipment_loans: typeof equipment_loans;
   equipment_loans_cleanup: typeof equipment_loans_cleanup;
   equipment_loans_schema: typeof equipment_loans_schema;
+  equipment_stock: typeof equipment_stock;
   event_validator: typeof event_validator;
   fitness: typeof fitness;
   fitness_member_merge: typeof fitness_member_merge;

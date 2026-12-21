@@ -18,6 +18,7 @@ import {
 } from "../design-system";
 import { fitnessAverage, formatFitnessValue } from "../domain/fitness";
 import type { FitnessTest } from "../domain/fitness-model";
+import { fitnessHistoryLabel } from "../domain/personal-fitness";
 export const FitnessProgress = ({
 	test,
 	seasonId,
@@ -73,7 +74,7 @@ export const FitnessProgress = ({
 									)}
 									{trends?.some((series) => series.limited) ? (
 										<Text variant="caption" tone="secondary">
-											Latest 100 results per player.
+											{fitnessHistoryLabel} per player
 										</Text>
 									) : undefined}
 									{trends?.map((series) => (

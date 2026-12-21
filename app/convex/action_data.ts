@@ -3,6 +3,7 @@ import type { AppAction } from "../src/domain/app-types";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
 import { type DataScope, loadData } from "./data";
+import { activeEquipmentLoans } from "./equipment_stock";
 import { rankingCoachIds, readPlayerCoaching } from "./player_coaching";
 
 export const eventRows = async (
@@ -168,15 +169,11 @@ export const actionData = async (
 				};
 			}
 			case "issue": {
-				const active = await ctx.db
-					.query("loans")
-					.withIndex("by_item_active", (q) =>
-						q
-							.eq("clubId", clubId)
-							.eq("value.itemId", action.loan.itemId)
-							.eq("value.returned", false),
-					)
-					.collect();
+				const active = await activeEquipmentLoans(
+					ctx,
+					clubId,
+					action.loan.itemId,
+				);
 				const duplicate = await ctx.db
 					.query("loans")
 					.withIndex("by_club_and_key", (q) =>
@@ -204,15 +201,7 @@ export const actionData = async (
 				return {
 					select: { equipment: [action.equipment.id] },
 					rows: {
-						loans: await ctx.db
-							.query("loans")
-							.withIndex("by_item_active", (q) =>
-								q
-									.eq("clubId", clubId)
-									.eq("value.itemId", action.equipment.id)
-									.eq("value.returned", false),
-							)
-							.collect(),
+						loans: await activeEquipmentLoans(ctx, clubId, action.equipment.id),
 					},
 				};
 			case "add-tracker":

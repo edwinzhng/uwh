@@ -14,6 +14,7 @@ import {
 	Text,
 } from "../design-system";
 import type { Member } from "../domain/app-types";
+import { practiceCount } from "../domain/attendance-metrics";
 import { attendanceSummary } from "../domain/attendance-summary";
 import { AttendanceRecords } from "./attendance-records";
 
@@ -62,8 +63,7 @@ const AttendanceContent = ({
 								</Text>
 								<Text variant="small">Practices attended</Text>
 								<Text variant="caption" tone="secondary">
-									{summary.attendedCount} of {summary.total}{" "}
-									{summary.total === 1 ? "practice" : "practices"}
+									{summary.attendedCount} of {practiceCount(summary.total)}
 								</Text>
 							</Stack>
 							<Stack gap="xxs">

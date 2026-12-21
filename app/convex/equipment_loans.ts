@@ -12,6 +12,7 @@ import {
 import { clubDate } from "../src/domain/event-time";
 import { mutation, query } from "./_generated/server";
 import { equipmentLoanRequestValue } from "./equipment_loans_schema";
+import { activeEquipmentLoans } from "./equipment_stock";
 import { memberFor, requireMember } from "./identity";
 
 const emptyPage = <T>(): PaginationResult<T> => ({
@@ -132,15 +133,12 @@ export const create = mutation({
 		const borrower = request.borrower;
 		const [loans, member, practice, guests, namedGuest, club] =
 			await Promise.all([
-				ctx.db
-					.query("loans")
-					.withIndex("by_item_active", (q) =>
-						q
-							.eq("clubId", actor.clubId)
-							.eq("value.itemId", request.itemId)
-							.eq("value.returned", false),
-					)
-					.take(Math.min(10001, (item?.value.quantity ?? 1) + 1)),
+				activeEquipmentLoans(
+					ctx,
+					actor.clubId,
+					request.itemId,
+					item?.value.quantity ?? 1,
+				),
 				borrower.kind === "member"
 					? ctx.db
 							.query("members")

@@ -13,6 +13,11 @@ import {
 	type FitnessTrend,
 	fitnessSummary,
 } from "../domain/fitness-model";
+import {
+	fitnessResultsFor,
+	fitnessTrend,
+	newestResultFirst,
+} from "../domain/personal-fitness";
 
 export type FitnessRequest =
 	| { type: "tests"; archived: boolean }
@@ -179,12 +184,7 @@ const PreviewFitnessData = ({ request, children }: Props): ReactElement => {
 		stats: test
 			? fitnessSummary(
 					test.unit,
-					state.results.filter(
-						(entry) =>
-							entry.testId === test._id &&
-							entry.seasonId === seasonId &&
-							entry.personId === person.id,
-					),
+					fitnessResultsFor(state, test._id, person.id, seasonId),
 					fitnessLowerIsBetter(test),
 				)
 			: undefined,
@@ -197,17 +197,14 @@ const PreviewFitnessData = ({ request, children }: Props): ReactElement => {
 						label:
 							data.members.find((person) => person.id === personId)?.name ??
 							"Player",
-						points: state.results
-							.filter(
-								(entry) =>
-									entry.testId === testId &&
-									entry.seasonId === seasonId &&
-									entry.personId === personId,
-							)
-							.slice()
-							.sort((a, b) => a.date.localeCompare(b.date))
-							.map(({ date, value }) => ({ date, value })),
-						limited: false,
+						...fitnessTrend(
+							fitnessResultsFor(
+								state,
+								request.testId,
+								personId,
+								request.seasonId,
+							).sort(newestResultFirst),
+						),
 					}),
 				)
 			: undefined;

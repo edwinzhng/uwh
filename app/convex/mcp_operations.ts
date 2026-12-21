@@ -1,5 +1,6 @@
 import { makeFunctionReference } from "convex/server";
 import type { Value } from "convex/values";
+import { mcpLimits } from "../src/domain/mcp-oauth";
 import type { MutationCtx } from "./_generated/server";
 import catalog from "./mcp_catalog.json";
 
@@ -36,7 +37,7 @@ export const executeOperation = async (
 				? undefined
 				: value,
 	);
-	if (output.length > 120000)
+	if (output.length > mcpLimits.resultCharacters)
 		throw Error("Result too large. Request a smaller page.");
 	return output;
 };
