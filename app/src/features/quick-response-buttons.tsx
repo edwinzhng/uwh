@@ -28,7 +28,7 @@ export const QuickResponseButtons = ({
 				variant={response === "waiting" ? "selection" : "rsvp-yes"}
 				isSelected={response === "going" || response === "waiting"}
 				isDisabled={disabled}
-				compact
+				density="compact"
 				onPress={(): void => onRespond(true)}
 			/>
 			<Button
@@ -38,7 +38,7 @@ export const QuickResponseButtons = ({
 				variant="rsvp-no"
 				isSelected={response === "unavailable"}
 				isDisabled={disabled}
-				compact
+				density="compact"
 				onPress={(): void => onRespond(false)}
 			/>
 		</Row>

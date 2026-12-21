@@ -61,8 +61,8 @@ export const MainTabs = ({ unread = 0 }: MainTabsProps): ReactElement => {
 			>
 				<NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon
-					sf={{ default: "house", selected: "house.fill" }}
-					md="home"
+					src={require("../../assets/tabs/home.png")}
+					renderingMode="template"
 				/>
 			</NativeTabs.Trigger>
 			<NativeTabs.Trigger
@@ -71,7 +71,10 @@ export const MainTabs = ({ unread = 0 }: MainTabsProps): ReactElement => {
 				contentStyle={{ backgroundColor: theme.background.canvas }}
 			>
 				<NativeTabs.Trigger.Label>Schedule</NativeTabs.Trigger.Label>
-				<NativeTabs.Trigger.Icon sf="calendar" md="calendar_today" />
+				<NativeTabs.Trigger.Icon
+					src={require("../../assets/tabs/calendar.png")}
+					renderingMode="template"
+				/>
 			</NativeTabs.Trigger>
 			<NativeTabs.Trigger
 				disableAutomaticContentInsets
@@ -80,11 +83,8 @@ export const MainTabs = ({ unread = 0 }: MainTabsProps): ReactElement => {
 			>
 				<NativeTabs.Trigger.Label>Chats</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon
-					sf={{
-						default: "message",
-						selected: "message.fill",
-					}}
-					md="chat_bubble_outline"
+					src={require("../../assets/tabs/chat-bubble.png")}
+					renderingMode="template"
 				/>
 				{unread > 0 ? (
 					<NativeTabs.Trigger.Badge>
@@ -99,8 +99,8 @@ export const MainTabs = ({ unread = 0 }: MainTabsProps): ReactElement => {
 			>
 				<NativeTabs.Trigger.Label>Club</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon
-					sf={{ default: "person.2", selected: "person.2.fill" }}
-					md="group"
+					src={require("../../assets/tabs/people.png")}
+					renderingMode="template"
 				/>
 			</NativeTabs.Trigger>
 		</NativeTabs>

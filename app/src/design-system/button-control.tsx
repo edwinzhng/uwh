@@ -37,7 +37,7 @@ export const ButtonControl = ({
 	isLoading = false,
 	isSelected,
 	testID,
-	compact = false,
+	compact = density === "compact",
 	round = false,
 }: ButtonProps): ReactElement => {
 	const theme = useTheme();
@@ -76,7 +76,7 @@ export const ButtonControl = ({
 	const inline = density === "inline";
 	const faceSize = inline
 		? typography.h4.lineHeight
-		: filter
+		: filter || density === "compact"
 			? geometry.compactControl
 			: controlSize;
 	const textStyle = filter || inline ? typography.small : control.typography;

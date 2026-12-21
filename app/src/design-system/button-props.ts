@@ -7,7 +7,7 @@ export type ButtonProps = {
 	label: string;
 	count?: number;
 	collapseLabelOnNarrow?: boolean;
-	density?: "standard" | "filter" | "inline";
+	density?: "standard" | "filter" | "inline" | "compact";
 	roleTone?: RoleTone;
 	validationError?: string;
 	onInvalid?: (message: string) => void;
