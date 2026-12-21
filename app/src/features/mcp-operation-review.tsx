@@ -32,7 +32,7 @@ export const McpOperationReview = ({
 	return (
 		<Stack>
 			<Text weight="semibold">
-				{operation.read ? "Share data with Claude?" : "Apply this change?"}
+				{operation.read ? "Share data with this agent?" : "Apply this change?"}
 			</Text>
 			<Text weight="semibold">
 				{labels[operation.name] ?? words(operation.name)}
@@ -46,7 +46,8 @@ export const McpOperationReview = ({
 				</Stack>
 			))}
 			<Text tone="secondary">
-				Claude receives the result. Only approve requests you recognize.
+				The connected agent receives the result. Only approve requests you
+				recognize.
 			</Text>
 		</Stack>
 	);

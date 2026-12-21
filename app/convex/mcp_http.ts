@@ -2,7 +2,6 @@ import type { HttpRouter } from "convex/server";
 import type { Equipment } from "../src/domain/app-types";
 import { maxEquipmentQuantity } from "../src/domain/equipment";
 import {
-	callback,
 	digest,
 	issuer,
 	mcpLimits,
@@ -12,6 +11,7 @@ import {
 	scope,
 	validClient,
 	validHash,
+	validRedirect,
 } from "../src/domain/mcp-oauth";
 import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
@@ -48,6 +48,7 @@ const discovery = httpAction(async () =>
 	json({
 		issuer,
 		authorization_endpoint: reviewUrl,
+		registration_endpoint: `${issuer}/oauth/register`,
 		token_endpoint: `${issuer}/oauth/token`,
 		response_types_supported: ["code"],
 		grant_types_supported: ["authorization_code", "refresh_token"],
@@ -56,6 +57,45 @@ const discovery = httpAction(async () =>
 		scopes_supported: [scope],
 	}),
 );
+const register = httpAction(async (ctx, req) => {
+	if (!req.headers.get("content-type")?.startsWith("application/json"))
+		return json({ error: "invalid_client_metadata" }, 400);
+	const raw = await req.text();
+	if (raw.length > 8192) return json({ error: "invalid_client_metadata" }, 400);
+	const body: unknown = await Promise.resolve()
+		.then(() => JSON.parse(raw))
+		.catch(() => undefined);
+	if (
+		!record(body) ||
+		(body.token_endpoint_auth_method !== undefined &&
+			body.token_endpoint_auth_method !== "none")
+	)
+		return json({ error: "invalid_client_metadata" }, 400);
+	const redirects = body.redirect_uris;
+	if (
+		!Array.isArray(redirects) ||
+		!redirects.length ||
+		redirects.length > 8 ||
+		!redirects.every((uri) => typeof uri === "string" && validRedirect(uri))
+	)
+		return json({ error: "invalid_redirect_uri" }, 400);
+	const client = randomSecret();
+	if (
+		!(await ctx.runMutation(internal.mcp.registerClient, { client, redirects }))
+	)
+		return json({ error: "temporarily_unavailable" }, 429);
+	return json(
+		{
+			client_id: client,
+			redirect_uris: redirects,
+			token_endpoint_auth_method: "none",
+			grant_types: ["authorization_code", "refresh_token"],
+			response_types: ["code"],
+			scope,
+		},
+		201,
+	);
+});
 const token = httpAction(async (ctx, req) => {
 	if (
 		!req.headers
@@ -73,7 +113,7 @@ const token = httpAction(async (ctx, req) => {
 	if (
 		!validHash(credential) ||
 		(code
-			? params.get("redirect_uri") !== callback ||
+			? !params.get("redirect_uri") ||
 				!/^[-A-Za-z0-9._~]{43,128}$/.test(verifier)
 			: params.get("grant_type") !== "refresh_token")
 	)
@@ -81,6 +121,8 @@ const token = httpAction(async (ctx, req) => {
 	const access = randomSecret();
 	const refresh = randomSecret();
 	const ok = await ctx.runMutation(internal.mcp.exchange, {
+		client: params.get("client_id") ?? "",
+		redirect: code ? (params.get("redirect_uri") ?? "") : undefined,
 		hash: await digest(credential),
 		challenge: code ? await digest(verifier) : undefined,
 		access: await digest(access),
@@ -179,8 +221,7 @@ const item = (x: unknown): x is Equipment =>
 	(x.condition === "ready" || x.condition === "repair");
 const mcp = httpAction(async (ctx, req) => {
 	const origin = req.headers.get("origin");
-	if (origin && ![issuer, "https://claude.ai"].includes(origin))
-		return json({ error: "Forbidden" }, 403);
+
 	const bearer = req.headers
 		.get("authorization")
 		?.match(/^Bearer ([\w-]{43})$/i)
@@ -189,6 +230,8 @@ const mcp = httpAction(async (ctx, req) => {
 	const access = await digest(bearer);
 	const actor = await ctx.runQuery(internal.mcp.authenticated, { access });
 	if (!actor) return unauthorized();
+	if (origin && origin !== issuer && origin !== actor.origin)
+		return json({ error: "Forbidden" }, 403);
 	const tools = actor.admin ? [...memberTools, ...adminTools] : memberTools;
 	if (req.method !== "POST")
 		return new Response(null, { status: 405, headers: { Allow: "POST" } });
@@ -334,6 +377,7 @@ export const registerMcp = (http: HttpRouter): void => {
 		method: "GET",
 		handler: discovery,
 	});
+	http.route({ path: "/oauth/register", method: "POST", handler: register });
 	http.route({ path: "/oauth/token", method: "POST", handler: token });
 	http.route({ path: "/mcp", method: "POST", handler: mcp });
 	http.route({ path: "/mcp", method: "GET", handler: mcp });

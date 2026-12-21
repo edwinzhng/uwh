@@ -6,7 +6,6 @@ import { Button, Row, Stack, Text } from "../design-system";
 import type { Equipment } from "../domain/app-types";
 import {
 	authorization,
-	callback,
 	digest,
 	issuer,
 	mcpLimits,
@@ -29,7 +28,11 @@ const LiveConnection = (): ReactElement => {
 	const task = useFormTask();
 	const params = new URLSearchParams(window.location.search);
 	const request = authorization(params);
-	const finish = (state: string, code?: string): void => {
+	const registered = useQuery(
+		api.mcp.registeredClient,
+		request ? { client: request.client, redirect: request.redirect } : "skip",
+	);
+	const finish = (callback: string, state: string, code?: string): void => {
 		const target = new URL(callback);
 		target.searchParams.set("state", state);
 		if (code) target.searchParams.set("code", code);
@@ -40,9 +43,12 @@ const LiveConnection = (): ReactElement => {
 		void task.submit(() => undefined, action);
 	};
 	const batch = status?.batch;
-	if (!status) return <Text>Checking connection…</Text>;
-	if (!request && params.size)
-		return <Text>Invalid connection request. Start again from Claude.</Text>;
+	if (!status || (request && registered === undefined))
+		return <Text>Checking connection…</Text>;
+	if (params.size && (!request || !registered))
+		return (
+			<Text>Invalid connection request. Start again from your agent.</Text>
+		);
 	return (
 		<Stack>
 			<Text weight="semibold">
@@ -51,17 +57,17 @@ const LiveConnection = (): ReactElement => {
 			{request ? (
 				<Stack>
 					<Text>
-						Connect Claude to your UWH Club account for {mcpLimits.grantDays}{" "}
-						days?
+						Connect {new URL(request.redirect).origin} to your UWH Club account
+						for {mcpLimits.grantDays} days?
 					</Text>
 					<Text>
-						Claude can request data and actions with your permissions. Review
-						each request here before sharing data or making changes.
+						This agent can request data and actions with your permissions.
+						Review each request here before sharing data or making changes.
 					</Text>
 					{account.admin ? (
 						<Text>
-							Claude can also read inventory, schedules and attendance totals
-							without further approval.
+							This agent can also read inventory, schedules and attendance
+							totals without further approval.
 						</Text>
 					) : undefined}
 					{status.connected ? (
@@ -75,10 +81,10 @@ const LiveConnection = (): ReactElement => {
 							label="Cancel"
 							variant="secondary"
 							isDisabled={task.busy}
-							onPress={() => finish(request.state)}
+							onPress={() => finish(request.redirect, request.state)}
 						/>
 						<Button
-							label="Connect Claude"
+							label="Connect agent"
 							isLoading={task.busy}
 							onPress={() =>
 								submit(async () => {
@@ -86,8 +92,10 @@ const LiveConnection = (): ReactElement => {
 									await authorize({
 										hash: await digest(code),
 										challenge: request.challenge,
+										client: request.client,
+										redirect: request.redirect,
 									});
-									finish(request.state, code);
+									finish(request.redirect, request.state, code);
 								})
 							}
 						/>
@@ -95,6 +103,9 @@ const LiveConnection = (): ReactElement => {
 				</Stack>
 			) : (
 				<>
+					{status.origin ? (
+						<Text>Connected to {status.origin}</Text>
+					) : undefined}
 					{batch ? (
 						<Stack>
 							{batch.operation ? (
@@ -135,13 +146,13 @@ const LiveConnection = (): ReactElement => {
 					) : (
 						<Text>
 							{status.connected
-								? "Claude is connected. No requests pending."
-								: "To connect, start from Claude’s connector settings."}
+								? "No requests pending."
+								: "To connect, start from your agent’s connector settings."}
 						</Text>
 					)}
 					{status.connected ? (
 						<Button
-							label="Disconnect Claude"
+							label="Disconnect agent"
 							variant="secondary"
 							isDisabled={task.busy}
 							onPress={() =>
@@ -160,7 +171,7 @@ const LiveConnection = (): ReactElement => {
 export const McpConnectScreen = (): ReactElement => {
 	const { source } = useApp();
 	return (
-		<ClubShell title="Claude">
+		<ClubShell title="Connected agent">
 			{source === "convex" &&
 			typeof window !== "undefined" &&
 			window.location?.origin === issuer &&

@@ -33,6 +33,10 @@
 			"destination": "https://brainy-albatross-874.convex.site/mcp"
 		},
 		{
+			"source": "/oauth/register",
+			"destination": "https://brainy-albatross-874.convex.site/oauth/register"
+		},
+		{
 			"source": "/oauth/token",
 			"destination": "https://brainy-albatross-874.convex.site/oauth/token"
 		},

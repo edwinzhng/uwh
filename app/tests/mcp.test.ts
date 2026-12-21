@@ -57,6 +57,8 @@ test("OAuth enforces member permissions and review for inventory and app operati
 	const code = randomSecret(),
 		verifier = randomSecret();
 	await actor.mutation(api.mcp.authorize, {
+		client: clientId,
+		redirect: callback,
 		hash: await digest(code),
 		challenge: await digest(verifier),
 	});
@@ -214,8 +216,68 @@ test("OAuth enforces member permissions and review for inventory and app operati
 	await t.run((ctx) => ctx.db.patch(member, { admin: false }));
 	assert.equal((await rpc(renewed.access_token, "ping")).status, 401);
 	await actor.mutation(api.mcp.revoke, {});
+	const register = (uri: string) =>
+		t.fetch("/oauth/register", {
+			method: "POST",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify({
+				redirect_uris: [uri],
+				token_endpoint_auth_method: "none",
+			}),
+		});
+	assert.equal((await register("http://example.org/callback")).status, 400);
+	for (const uri of [
+		"javascript:alert(1)",
+		"https://",
+		"https://user@agent.example/",
+		"https://agent.example/#fragment",
+		"https://agent.example/?state=x",
+	]) {
+		assert.equal((await register(uri)).status, 400);
+	}
+	assert.equal((await register("http://127.0.0.1:49152/oauth")).status, 201);
+	const redirect = "https://agent.example/callback";
+	const client = (await (await register(redirect)).json()).client_id;
+	assert(client);
+	assert.equal(
+		await actor.query(api.mcp.registeredClient, { client, redirect }),
+		true,
+	);
+	assert.equal(
+		await actor.query(api.mcp.registeredClient, { client, redirect: callback }),
+		false,
+	);
+	const dynamicCode = randomSecret();
+	await actor.mutation(api.mcp.authorize, {
+		client,
+		redirect,
+		hash: await digest(dynamicCode),
+		challenge: await digest(verifier),
+	});
+	const dynamic = {
+		...data,
+		code: dynamicCode,
+		redirect_uri: redirect,
+		client_id: client,
+	};
+	assert.equal((await post({ ...dynamic, client_id: clientId })).status, 400);
+	assert.equal(
+		(await post({ ...dynamic, redirect_uri: callback })).status,
+		400,
+	);
+	const agent = await (await post(dynamic)).json();
+	assert(agent.refresh_token);
+	const rotate = {
+		grant_type: "refresh_token",
+		refresh_token: agent.refresh_token,
+	};
+	assert.equal((await post(rotate)).status, 400);
+	assert.equal((await post({ ...rotate, client_id: client })).status, 200);
+	await actor.mutation(api.mcp.revoke, {});
 	const playerCode = randomSecret();
 	await actor.mutation(api.mcp.authorize, {
+		client: clientId,
+		redirect: callback,
 		hash: await digest(playerCode),
 		challenge: await digest(verifier),
 	});
@@ -292,6 +354,8 @@ test("consent requires an unambiguous Claude callback and S256 challenge", async
 	};
 	assert.deepEqual(authorization(new URLSearchParams(params)), {
 		challenge,
+		client: clientId,
+		redirect: callback,
 		state: "abc",
 	});
 	for (const bad of [

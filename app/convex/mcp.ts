@@ -1,6 +1,13 @@
 import { v } from "convex/values";
 import { validateEquipment } from "../src/domain/equipment";
-import { mcpLimits, reviewUrl, validHash } from "../src/domain/mcp-oauth";
+import {
+	callback,
+	clientId,
+	mcpLimits,
+	reviewUrl,
+	validHash,
+	validRedirect,
+} from "../src/domain/mcp-oauth";
 import { api, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
@@ -132,16 +139,52 @@ const disconnect = async (
 	if (batch) await rejectRequest(ctx, batch._id);
 	await ctx.db.delete(g._id);
 };
+const binding = { client: v.string(), redirect: v.string() };
+type Binding = { client: string; redirect: string };
+const registered = async (
+	ctx: QueryCtx,
+	{ client, redirect }: Binding,
+): Promise<boolean> => {
+	if (client === clientId) return redirect === callback;
+	if (!validHash(client) || !validRedirect(redirect)) return false;
+	const entry = await ctx.db
+		.query("mcpClients")
+		.withIndex("client", (q) => q.eq("client", client))
+		.unique();
+	return entry?.redirects.includes(redirect) ?? false;
+};
+export const registerClient = internalMutation({
+	args: { client: v.string(), redirects: v.array(v.string()) },
+	handler: async (ctx, args): Promise<boolean> => {
+		const recent = await ctx.db.query("mcpClients").order("desc").take(30);
+		if (
+			recent.length === 30 &&
+			(recent.at(-1)?._creationTime ?? 0) > Date.now() - 60000
+		)
+			return false;
+		await ctx.db.insert("mcpClients", args);
+		return true;
+	},
+});
 export const authorize = mutation({
-	args: { hash: v.string(), challenge: v.string() },
-	handler: async (ctx, { hash, challenge }): Promise<void> => {
+	args: { ...binding, hash: v.string(), challenge: v.string() },
+	handler: async (
+		ctx,
+		{ hash, challenge, client, redirect },
+	): Promise<void> => {
 		const actor = await requireMember(ctx);
-		if (!validHash(hash) || !validHash(challenge))
+		if (
+			!validHash(hash) ||
+			!validHash(challenge) ||
+			!(await registered(ctx, { client, redirect }))
+		)
 			throw new Error("Invalid authorization request.");
 		const old = await codeFor(ctx, actor._id);
 		if (old) await ctx.db.delete(old._id);
 		await ctx.db.insert("mcpCodes", {
 			...owner(actor),
+			client,
+			redirect,
 			hash,
 			challenge,
 			expires: Date.now() + mcpLimits.codeSeconds * 1000,
@@ -161,13 +204,15 @@ export const revoke = mutation({
 export const exchange = internalMutation({
 	args: {
 		hash: v.string(),
+		client: v.string(),
+		redirect: v.optional(v.string()),
 		challenge: v.optional(v.string()),
 		access: v.string(),
 		refresh: v.string(),
 	},
 	handler: async (
 		ctx,
-		{ hash, challenge, access, refresh },
+		{ hash, challenge, access, refresh, client, redirect },
 	): Promise<boolean> => {
 		const expires = Date.now() + mcpLimits.accessSeconds * 1000;
 		if (challenge) {
@@ -177,6 +222,8 @@ export const exchange = internalMutation({
 				.unique();
 			if (
 				!code ||
+				code.client !== client ||
+				code.redirect !== redirect ||
 				code.expires <= Date.now() ||
 				code.challenge !== challenge ||
 				!(await grantMember(ctx, code))
@@ -187,6 +234,8 @@ export const exchange = internalMutation({
 			const { member, userId, clubId, permissions } = code;
 			await ctx.db.delete(code._id);
 			await ctx.db.insert("mcpGrants", {
+				client,
+				redirect: code.redirect,
 				permissions,
 				member,
 				userId,
@@ -202,7 +251,12 @@ export const exchange = internalMutation({
 			.query("mcpGrants")
 			.withIndex("refresh", (q) => q.eq("refresh", hash))
 			.unique();
-		if (!g || g.until <= Date.now() || !(await grantMember(ctx, g)))
+		if (
+			!g ||
+			g.client !== client ||
+			g.until <= Date.now() ||
+			!(await grantMember(ctx, g))
+		)
 			return false;
 		await ctx.db.patch(g._id, { access, refresh, expires });
 		return true;
@@ -210,20 +264,40 @@ export const exchange = internalMutation({
 });
 export const authenticated = internalQuery({
 	args: { access: v.string() },
-	handler: async (ctx, { access }): Promise<{ admin: boolean } | null> => {
+	handler: async (
+		ctx,
+		{ access },
+	): Promise<{ admin: boolean; origin: string } | null> => {
 		const grant = await active(ctx, access);
-		return grant ? { admin: grant.admin } : null;
+		return grant
+			? { admin: grant.admin, origin: new URL(grant.redirect).origin }
+			: null;
+	},
+});
+export const registeredClient = query({
+	args: binding,
+	handler: async (ctx, args): Promise<boolean> => {
+		await requireMember(ctx);
+		return registered(ctx, args);
 	},
 });
 export const status = query({
 	args: {},
 	handler: async (
 		ctx,
-	): Promise<{ connected: boolean; batch?: Doc<"mcpBatches"> }> => {
+	): Promise<{
+		connected: boolean;
+		origin?: string;
+		batch?: Doc<"mcpBatches">;
+	}> => {
 		const actor = await requireMember(ctx);
 		const g = await grantFor(ctx, actor._id);
 		if (!matchesMember(g, actor)) return { connected: false };
-		return { connected: true, batch: (await pending(ctx, g._id)) ?? undefined };
+		return {
+			connected: true,
+			origin: new URL(g.redirect).origin,
+			batch: (await pending(ctx, g._id)) ?? undefined,
+		};
 	},
 });
 type Item = Doc<"equipment">["value"];

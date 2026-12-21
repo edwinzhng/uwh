@@ -32,23 +32,51 @@ export const digest = async (value: string): Promise<string> =>
 			await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
 		),
 	);
+export const validRedirect = (uri: string): boolean => {
+	if (uri.length > 1024 || /[\s\\#]/.test(uri) || !/^https?:\/\//.test(uri))
+		return false;
+	const parse = (): URL | undefined => {
+		try {
+			return new URL(uri);
+		} catch {
+			return undefined;
+		}
+	};
+	const url = parse();
+	if (!url) return false;
+	return (
+		!url.username &&
+		!url.password &&
+		!url.searchParams.has("code") &&
+		!url.searchParams.has("state") &&
+		!url.searchParams.has("error") &&
+		(url.protocol === "https:" ||
+			(url.protocol === "http:" &&
+				["127.0.0.1", "[::1]", "localhost"].includes(url.hostname)))
+	);
+};
 export const validClient = (params: URLSearchParams): boolean =>
 	Array.from(params.keys()).every((key) => params.getAll(key).length === 1) &&
-	params.get("client_id") === clientId &&
+	(params.get("client_id") === clientId ||
+		validHash(params.get("client_id") ?? "")) &&
 	(!params.has("resource") || params.get("resource") === resource) &&
 	(!params.has("scope") || params.get("scope") === scope);
 export const authorization = (
 	params: URLSearchParams,
-): { challenge: string; state: string } | undefined => {
+):
+	| { challenge: string; state: string; client: string; redirect: string }
+	| undefined => {
+	const client = params.get("client_id") ?? "";
+	const redirect = params.get("redirect_uri") ?? "";
 	const challenge = params.get("code_challenge") ?? "";
 	const state = params.get("state") ?? "";
 	return validClient(params) &&
-		params.get("redirect_uri") === callback &&
+		(client === clientId ? redirect === callback : validRedirect(redirect)) &&
 		params.get("response_type") === "code" &&
 		params.get("code_challenge_method") === "S256" &&
 		validHash(challenge) &&
 		state.length > 0 &&
 		state.length <= 2048
-		? { challenge, state }
+		? { challenge, state, client, redirect }
 		: undefined;
 };

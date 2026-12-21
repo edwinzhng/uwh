@@ -9,8 +9,14 @@ const owner = {
 	userId: v.id("users"),
 };
 export const mcpTables = {
+	mcpClients: defineTable({
+		client: v.string(),
+		redirects: v.array(v.string()),
+	}).index("client", ["client"]),
 	mcpCodes: defineTable({
 		...owner,
+		client: v.string(),
+		redirect: v.string(),
 		hash: v.string(),
 		challenge: v.string(),
 		expires: v.number(),
@@ -19,6 +25,8 @@ export const mcpTables = {
 		.index("member", ["member"]),
 	mcpGrants: defineTable({
 		...owner,
+		client: v.string(),
+		redirect: v.string(),
 		access: v.string(),
 		refresh: v.string(),
 		expires: v.number(),
