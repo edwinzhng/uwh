@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import type { NavigationFrameGeometry } from "./navigation-model";
 import { SelectionIndicator } from "./selection-indicator";
 import { useTheme } from "./theme";
-import { corners, space } from "./tokens";
+import { corners } from "./tokens";
 
 export const NavigationIndicator = ({
 	frame,
@@ -14,18 +14,18 @@ export const NavigationIndicator = ({
 	value: string;
 }): ReactElement => {
 	const theme = useTheme();
-	const width = Math.min(frame.width, space.lg);
+
 	return (
 		<SelectionIndicator
 			frame={{
-				x: frame.left + (frame.width - width) / 2,
+				x: frame.left,
 				y: 0,
-				width,
-				height: Math.min(height, space.xxs),
+				width: frame.width,
+				height,
 			}}
 			value={value}
 			radius={corners.pill}
-			color={theme.navigation.indicator}
+			color={theme.navigation.selected}
 		/>
 	);
 };

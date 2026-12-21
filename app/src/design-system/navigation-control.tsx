@@ -25,11 +25,13 @@ export const NavigationControl = ({
 	glass = false,
 	sharedHover = false,
 	onHoverChange,
+	onPressChange,
 }: {
 	item: NavigationItem;
 	vertical?: boolean;
 	glass?: boolean;
 	sharedHover?: boolean;
+	onPressChange?: (pressed: boolean) => void;
 	onHoverChange?: (hovered: boolean) => void;
 }): ReactElement => {
 	const theme = useTheme();
@@ -46,12 +48,14 @@ export const NavigationControl = ({
 				item.onPress();
 				haptic();
 			}}
+			onPressIn={onPressChange ? () => onPressChange(true) : undefined}
+			onPressOut={onPressChange ? () => onPressChange(false) : undefined}
 			onHoverIn={(): void => {
-				setHovered(true);
+				if (!onHoverChange) setHovered(true);
 				onHoverChange?.(true);
 			}}
 			onHoverOut={(): void => {
-				setHovered(false);
+				if (!onHoverChange) setHovered(false);
 				onHoverChange?.(false);
 			}}
 			onFocus={(): void => setFocused(true)}
@@ -81,7 +85,7 @@ export const NavigationControl = ({
 						: undefined;
 				return (
 					<>
-						{!item.selected ? (
+						{!item.selected && !onPressChange ? (
 							<InteractionHighlight
 								active={(!sharedHover && hovered) || focused || pressed}
 								color={theme.navigation.hover}

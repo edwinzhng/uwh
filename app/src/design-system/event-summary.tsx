@@ -130,9 +130,10 @@ export const EventSummary = ({
 							</Pressable>
 						</Link>
 					</View>
+					{actions}
 					{footer}
 				</View>
-				{status || actions ? (
+				{status ? (
 					<View
 						style={{
 							flexDirection: "row",
@@ -142,7 +143,6 @@ export const EventSummary = ({
 						}}
 					>
 						{status}
-						{actions}
 					</View>
 				) : undefined}
 				<View

@@ -94,10 +94,10 @@ export const HouseholdEventCard = ({
 				}
 				actions={
 					past ? (
-						<Row gap="xs" wrap>
+						<Stack gap="xxs">
 							<EventPreviewActions event={event} />
 							<SessionReflectionAction event={event} />
-						</Row>
+						</Stack>
 					) : !event.cancelled && signup !== "scheduled" ? (
 						<EventPreviewActions event={event} />
 					) : undefined

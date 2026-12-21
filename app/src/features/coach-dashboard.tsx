@@ -3,7 +3,9 @@ import type { ReactElement } from "react";
 import {
 	Button,
 	featureIdentity,
+	List,
 	ListItem,
+	RoleScope,
 	Row,
 	SectionHeading,
 	Stack,
@@ -16,24 +18,26 @@ export const CoachTools = (): ReactElement => {
 		<Stack gap="md">
 			<Stack gap="heading">
 				<SectionHeading icon="trophy">Coaching tools</SectionHeading>
-				<Surface>
-					<Stack gap="none">
-						<ListItem
-							title="Fitness tests"
-							icon={featureIdentity.fitness.icon}
-							onPress={(): void => router.push("/fitness")}
-						/>
-						<ListItem
-							title="Coaching hours"
-							icon="clock"
-							onPress={(): void => router.push("/coaching-hours")}
-						/>
-						<ListItem
-							title="Attendance"
-							icon="barChart"
-							onPress={(): void => router.push("/attendance-report")}
-						/>
-					</Stack>
+				<Surface density="compact">
+					<RoleScope>
+						<List separators="leading">
+							<ListItem
+								title="Fitness tests"
+								icon={featureIdentity.fitness.icon}
+								onPress={(): void => router.push("/fitness")}
+							/>
+							<ListItem
+								title="Coaching hours"
+								icon="clock"
+								onPress={(): void => router.push("/coaching-hours")}
+							/>
+							<ListItem
+								title="Attendance"
+								icon="attendance"
+								onPress={(): void => router.push("/attendance-report")}
+							/>
+						</List>
+					</RoleScope>
 				</Surface>
 			</Stack>
 			<Row justify="end">
