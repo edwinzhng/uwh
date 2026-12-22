@@ -27,6 +27,7 @@ export const InviteRow = ({ invite }: { invite: Invite }): ReactElement => {
 		invite.state === "pending"
 			? {
 					queued: "Sending",
+					roster: "Ready for sign-in",
 					sent: "Sent",
 					local: "Local preview",
 					failed: "Send failed",

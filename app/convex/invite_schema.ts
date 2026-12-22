@@ -3,6 +3,7 @@ import { v } from "convex/values";
 
 export const inviteDelivery = v.union(
 	v.literal("queued"),
+	v.literal("roster"),
 	v.literal("sent"),
 	v.literal("local"),
 	v.literal("failed"),
@@ -35,6 +36,7 @@ export const inviteTables = {
 		.index("by_club_key", ["clubId", "key"])
 		.index("by_key", ["key"]),
 	clubInvites: defineTable({
+		householdPersonIds: v.optional(v.array(v.string())),
 		clubId: v.id("clubs"),
 		email: v.string(),
 		personId: v.string(),

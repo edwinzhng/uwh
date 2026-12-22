@@ -2,6 +2,7 @@ import { type PaginationResult, paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import { reduceApp } from "../src/domain/app-reducer";
 import type { AppAction } from "../src/domain/app-types";
+import { householdLimits } from "../src/domain/household";
 import {
 	inviteEmail,
 	inviteLifetime,
@@ -63,12 +64,50 @@ const acceptInviteForUser = async (
 			"This account already belongs to a club. Sign in with a different account.",
 		);
 	const person = await unlinkedPerson(ctx, invite.clubId, invite.personId);
+	if (person.value.archived) throw new Error("This profile is archived.");
+	const children = invite.householdPersonIds ?? [];
+	if (
+		children.length > householdLimits.linked ||
+		new Set([invite.personId, ...children]).size !== children.length + 1
+	)
+		throw new Error("Invalid household assignment.");
+	const profiles = [person.value];
+	for (const personId of children) {
+		const child = await ctx.db
+			.query("members")
+			.withIndex("by_club_and_key", (q) =>
+				q.eq("clubId", invite.clubId).eq("value.id", personId),
+			)
+			.unique();
+		const prior = await ctx.db
+			.query("householdLinks")
+			.withIndex("by_club_user_person", (q) =>
+				q
+					.eq("clubId", invite.clubId)
+					.eq("userId", userId)
+					.eq("personId", personId),
+			)
+			.first();
+		if (!child || child.value.archived || child.value.mergedInto || prior)
+			throw new Error("Ask a club administrator to review this household.");
+		profiles.push(child.value);
+		await ctx.db.insert("householdLinks", {
+			clubId: invite.clubId,
+			userId,
+			personId,
+			origin: "administrator",
+			state: "accepted",
+			key: `${invite._id}:${personId}`,
+			payload: personId,
+			createdAt: Date.now(),
+		});
+	}
 	const membershipId = await ctx.db.insert("memberships", {
 		clubId: invite.clubId,
 		userId,
 		name: user?.name ?? person.value.name,
 		personId: invite.personId,
-		children: [],
+		children,
 		coachPrograms: [],
 		admin: false,
 	});
@@ -80,7 +119,8 @@ const acceptInviteForUser = async (
 	for (const channel of channels.filter(
 		(channel) =>
 			channel.value.id === "club" ||
-			(channel.value.id === "youth" && person.value.programs.includes("youth")),
+			(channel.value.id === "youth" &&
+				profiles.some((profile) => profile.programs.includes("youth"))),
 	))
 		await ctx.db.patch(channel._id, {
 			value: {
@@ -374,6 +414,11 @@ export const acceptPendingForCurrentUser = mutation({
 				(invite) => invite.state === "pending" && invite.expiresAt > Date.now(),
 			)
 			.sort((a, b) => b._creationTime - a._creationTime);
+		if (
+			invites.length > 1 &&
+			invites.some((i) => i.householdPersonIds !== undefined)
+		)
+			return null;
 		const invite = invites.at(0);
 		return invite
 			? acceptInviteForUser(ctx, invite, userId, invite.revision)
