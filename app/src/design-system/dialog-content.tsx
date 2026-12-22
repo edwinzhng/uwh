@@ -40,7 +40,6 @@ import {
 } from "./dialog-state";
 import { GlassBackdrop } from "./glass-backdrop";
 import { previewGlassColors, useGlassPreview } from "./glass-preview-context";
-import { HeaderBackdrop } from "./header-backdrop";
 import { IconButton } from "./icon-button";
 import { LoadingScope } from "./loading-scope";
 import { materialColors } from "./materials";
@@ -285,7 +284,6 @@ export const DialogContent = ({
 						dragTouchStyle,
 					]}
 				>
-					{scrollable && !hideHeader ? <HeaderBackdrop /> : undefined}
 					{isSheet && !fullScreen && !preview ? (
 						<View
 							accessible={false}
@@ -435,9 +433,9 @@ export const DialogContent = ({
 														alignSelf: "center",
 														zIndex: layer.modal,
 														borderColor: preview?.edge ?? theme.border,
-														backgroundColor: preview
-															? "transparent"
-															: theme.background.primary,
+														backgroundColor: fullScreen
+															? theme.background.primary
+															: theme.background.card,
 														borderWidth:
 															fullScreen || (isSheet && !preview)
 																? 0
@@ -454,11 +452,10 @@ export const DialogContent = ({
 												]}
 											>
 												<LoadingScope active={stack.isTop && isOpen}>
-													{preview || fullScreen ? (
+													{fullScreen ? (
 														<GlassBackdrop
 															material="floating"
-															radius={edgeToEdge ? undefined : corners.overlay}
-															showRim={!fullScreen}
+															showRim={false}
 														/>
 													) : undefined}
 													{header}
@@ -507,10 +504,6 @@ export const DialogContent = ({
 																),
 																paddingBottom: bottomPadding,
 																flexShrink: 0,
-																backgroundColor:
-																	intent === "lineup" || preview
-																		? "transparent"
-																		: theme.background.primary,
 															}}
 														>
 															<Row justify="end">{footer}</Row>

@@ -259,6 +259,12 @@ export const lightTheme: Theme = {
 		pressed: "#111811",
 		foreground: "#D8FF63",
 	},
+	primaryAction: {
+		background: "#0C6A5F",
+		hover: "#096055",
+		pressed: "#03534A",
+		foreground: palette.white,
+	},
 	navigation: {
 		selected: "#E2E8DF",
 		hover: "#ECEFE9",
@@ -331,6 +337,12 @@ export const darkTheme: Theme = {
 		hover: "#CBF05B",
 		pressed: "#BBDC50",
 		foreground: "#162010",
+	},
+	primaryAction: {
+		background: "#87D5C7",
+		hover: "#7CC9BC",
+		pressed: "#6CB9AC",
+		foreground: "#17332E",
 	},
 	navigation: {
 		selected: "#384436",
@@ -423,6 +435,7 @@ export type Theme = Record<
 	>;
 	text: Record<"primary" | "secondary" | "contrast", string>;
 	accent: ActionColors;
+	primaryAction: ActionColors;
 	navigation: Record<"selected" | "hover" | "indicator" | "unread", string>;
 	dangerAction: ActionColors;
 	highlight: Record<"background" | "foreground" | "text", string>;

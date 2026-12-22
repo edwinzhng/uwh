@@ -2,7 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { lazy, type ReactElement, Suspense, useState } from "react";
 import { StyleSheet, UIManager, View } from "react-native";
 import { nativeFeatureAvailable } from "../platform/native-feature";
-import { edgeFadeLocations } from "./edge-fade";
+import { edgeFadeLocations, headerBackdropInsets } from "./edge-fade";
 import { useReduceTransparency } from "./material-accessibility";
 import { useTheme } from "./theme";
 import { space } from "./tokens";
@@ -32,13 +32,7 @@ export const HeaderBackdrop = ({
 			pointerEvents="none"
 			accessibilityElementsHidden
 			importantForAccessibility="no-hide-descendants"
-			style={[
-				StyleSheet.absoluteFill,
-				{
-					top: edge === "top" ? -topInset : opaque ? 0 : -fadeInset,
-					bottom: edge === "top" ? (opaque ? 0 : -fadeInset) : -topInset,
-				},
-			]}
+			style={[StyleSheet.absoluteFill, headerBackdropInsets(topInset, edge)]}
 		>
 			{opaque ? (
 				<View

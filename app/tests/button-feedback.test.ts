@@ -28,9 +28,15 @@ test("utility selection is neutral and distinct from hover while primary and des
 		expect(buttonColors(theme, "selection", "disabled", true).background).toBe(
 			theme.background.secondary,
 		);
-		expect(buttonColors(theme, "solid", "rest").foreground).toBe(
-			theme.accent.foreground,
-		);
+		for (const state of ["rest", "hover", "pressed"] as const) {
+			const primary = buttonColors(theme, "solid", state);
+			expect(primary.foreground).toBe(theme.primaryAction.foreground);
+			expect(primary.background).toBe(
+				state === "rest"
+					? theme.primaryAction.background
+					: theme.primaryAction[state],
+			);
+		}
 		expect(buttonColors(theme, "danger", "rest").background).toBe(
 			theme.dangerAction.background,
 		);

@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { headerBackdropInsets } from "./edge-fade";
 import { useReduceTransparency } from "./material-accessibility";
 import { useTheme } from "./theme";
 import { space } from "./tokens";
@@ -19,9 +20,9 @@ export const HeaderBackdrop = ({
 			aria-hidden
 			style={{
 				position: "absolute",
-				inset: 0,
-				top: edge === "top" ? -topInset : opaque ? 0 : -fadeInset,
-				bottom: edge === "top" ? (opaque ? 0 : -fadeInset) : -topInset,
+				left: 0,
+				right: 0,
+				...headerBackdropInsets(topInset, edge),
 				pointerEvents: "none",
 				background: opaque
 					? theme.background.primary

@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "convex/react";
 import { atom, useAtom } from "jotai";
-import { type ReactElement, useRef, useState } from "react";
+import { type ReactElement, useMemo, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { useApp } from "../demo/app-state";
 import {
@@ -15,6 +15,7 @@ import {
 	TabContent,
 	Text,
 	ToolbarGroup,
+	useHomeCardReorder,
 	usePageLoading,
 } from "../design-system";
 import {
@@ -22,7 +23,6 @@ import {
 	type HomeCardId,
 	type HomeLayout,
 	type HomeWorkspace,
-	homeCardDropTarget,
 	homeCardRole,
 	homeCards,
 	resolveHomeLayout,
@@ -42,6 +42,7 @@ import { HomePractice } from "./home-practice";
 import { useFormTask } from "./use-form-task";
 
 const previewLayouts = atom<Record<string, HomeLayout>>({});
+const inactiveOrder: readonly HomeCardId[] = [];
 const cardIds = (ids: string[]): HomeCardId[] =>
 	ids.flatMap((id) => {
 		const card = homeCards.find((entry) => entry.id === id);
@@ -97,9 +98,9 @@ const Dashboard = ({
 	const { data, account } = useApp();
 	const [draft, setDraft] = useState<HomeLayout>();
 	const [adding, setAdding] = useState(false);
-	const heights = useRef<Partial<Record<HomeCardId, number>>>({});
 	const task = useFormTask();
-	const layout = resolveHomeLayout(availableHomeCards(account, view), saved);
+	const layout =
+		draft ?? resolveHomeLayout(availableHomeCards(account, view), saved);
 	const practice = homeNextPractice(data, account, now);
 	const pending = practice && homePendingResponse(data, account, now, practice);
 	const renderCard = (id: HomeCardId): ReactElement => {
@@ -130,9 +131,11 @@ const Dashboard = ({
 				return <CoachTools />;
 		}
 	};
-	const visible = (draft ?? layout).order.filter(
-		(id) => !(draft ?? layout).hidden.includes(id),
+	const visible = useMemo(
+		() => layout.order.filter((id) => !layout.hidden.includes(id)),
+		[layout],
 	);
+	const reorder = useHomeCardReorder(draft ? visible : inactiveOrder);
 	const begin = (): void => {
 		if (!loading && !draft) setDraft(layout);
 	};
@@ -154,6 +157,8 @@ const Dashboard = ({
 	const frame = (id: HomeCardId, index: number): ReactElement => (
 		<HomeCardFrame
 			key={id}
+			id={id}
+			reorder={reorder}
 			label={homeCards.find((card) => card.id === id)?.label ?? id}
 			editing={Boolean(draft)}
 			busy={task.busy}
@@ -169,18 +174,7 @@ const Dashboard = ({
 				const target = visible.at(index + direction);
 				if (target) moveTo(id, target);
 			}}
-			onHeight={(height): void => {
-				heights.current[id] = height;
-			}}
-			onDragEnd={(distance): void => {
-				const target = homeCardDropTarget(
-					visible,
-					heights.current,
-					id,
-					distance,
-				);
-				if (target) moveTo(id, target);
-			}}
+			onDrop={(target): void => moveTo(id, target)}
 		>
 			<RoleScope tone={homeCardRole(id, account)}>{renderCard(id)}</RoleScope>
 		</HomeCardFrame>

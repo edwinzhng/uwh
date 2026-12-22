@@ -40,7 +40,8 @@ export const buttonColors = (
 			border: variant === "secondary" ? theme.border : "transparent",
 		};
 	if (variant === "solid" || variant === "danger") {
-		const colors = variant === "danger" ? theme.dangerAction : theme.accent;
+		const colors =
+			variant === "danger" ? theme.dangerAction : theme.primaryAction;
 		return {
 			background:
 				interaction === "rest" ? colors.background : colors[interaction],

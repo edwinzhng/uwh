@@ -1,3 +1,11 @@
+export const headerBackdropInsets = (
+	safeInset: number,
+	edge: "top" | "bottom",
+): { top: number; bottom: number } =>
+	edge === "top"
+		? { top: -safeInset, bottom: 0 }
+		: { top: 0, bottom: -safeInset };
+
 export const edgeFadeLocations = (
 	height: number,
 	tail: number,

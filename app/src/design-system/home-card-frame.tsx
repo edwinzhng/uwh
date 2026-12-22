@@ -1,18 +1,8 @@
-import {
-	type ReactElement,
-	type ReactNode,
-	useCallback,
-	useMemo,
-	useRef,
-} from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, {
-	useAnimatedStyle,
-	useReducedMotion,
-	useSharedValue,
-} from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
+import { GestureDetector } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
+import type { HomeCardId } from "../domain/home-layout";
 import { Button } from "./button";
 import { GlassBackdrop } from "./glass-backdrop";
 import { HomeCardEditPreview } from "./home-card-edit-preview";
@@ -21,6 +11,7 @@ import { IconButton } from "./icon-button-base";
 import { Row } from "./row";
 import { Text } from "./text";
 import { corners, geometry, space } from "./tokens";
+import { type HomeCardReorder, useHomeCardDrag } from "./use-home-card-reorder";
 import { useNativeGlass } from "./use-native-glass";
 
 type Props = {
@@ -32,8 +23,9 @@ type Props = {
 	onEdit: () => void;
 	onRemove: () => void;
 	onMove: (direction: -1 | 1) => void;
-	onDragEnd: (distance: number) => void;
-	onHeight: (height: number) => void;
+	id: HomeCardId;
+	reorder: HomeCardReorder;
+	onDrop: (target: HomeCardId) => void;
 	children: ReactNode;
 };
 export const HomeCardFrame = (props: Props): ReactElement =>
@@ -57,47 +49,18 @@ const EditingHomeCard = ({
 	canMoveUp,
 	onRemove,
 	onMove,
-	onDragEnd,
-	onHeight,
+	id,
+	reorder,
+	onDrop,
 	children,
 }: Props): ReactElement => {
 	const glass = useNativeGlass();
-	const offset = useSharedValue(0);
-	const dragging = useSharedValue(false);
-	const reducedMotion = useReducedMotion();
 	const enabled = !busy && (canMoveUp || canMoveDown);
-	const latest = useRef({ enabled, onDragEnd });
-	latest.current = { enabled, onDragEnd };
-	const finishDrag = useCallback((distance: number): void => {
-		if (latest.current.enabled) latest.current.onDragEnd(distance);
-	}, []);
-	const pan = useMemo(
-		() =>
-			Gesture.Pan()
-				.enabled(enabled)
-				.maxPointers(1)
-				.activeOffsetY([-8, 8])
-				.activeCursor("grabbing")
-				.onStart((): void => dragging.set(true))
-				.onUpdate((event): void => offset.set(event.translationY))
-				.onEnd((event, success): void => {
-					if (success) scheduleOnRN(finishDrag, event.translationY);
-				})
-				.onFinalize((): void => {
-					offset.set(0);
-					dragging.set(false);
-				}),
-		[enabled, offset, dragging, finishDrag],
-	);
-	const dragStyle = useAnimatedStyle(() => ({
-		transform: [{ translateY: reducedMotion ? 0 : offset.get() }],
-		zIndex: dragging.get() ? 10 : 0,
-		paddingBottom: space.sm,
-	}));
+	const { pan, style, measure } = useHomeCardDrag(reorder, id, enabled, onDrop);
 	return (
 		<Animated.View
-			onLayout={(event): void => onHeight(event.nativeEvent.layout.height)}
-			style={dragStyle}
+			onLayout={(event): void => measure(event.nativeEvent.layout.height)}
+			style={[{ paddingBottom: space.sm }, style]}
 		>
 			<View style={{ paddingHorizontal: space.xs, paddingBottom: space.xxs }}>
 				<Row justify="between" gap="xs">

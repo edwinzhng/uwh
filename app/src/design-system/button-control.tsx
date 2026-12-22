@@ -203,7 +203,7 @@ export const ButtonControl = ({
 					) : glyph ? (
 						<Icon
 							name={glyph}
-							size={icon && icon !== "close" ? "md" : "sm"}
+							size={icon && icon !== "close" && icon !== "trash" ? "md" : "sm"}
 							color={colors.foreground}
 						/>
 					) : undefined}

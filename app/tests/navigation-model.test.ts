@@ -145,12 +145,12 @@ test("selected and hover tab fills fade from theme green to the same fully trans
 	}
 });
 
-test("monochrome primary actions retain contrast while outlined secondary buttons stay neutral", (): void => {
+test("primary actions retain contrast while outlined secondary buttons stay neutral", (): void => {
 	for (const theme of [lightTheme, darkTheme]) {
 		const primary = buttonColors(theme, "solid", "rest");
 		const secondary = buttonColors(theme, "secondary", "rest");
-		expect(primary.foreground).toBe(theme.accent.foreground);
-		expect(primary.background).toBe(theme.accent.background);
+		expect(primary.foreground).toBe(theme.primaryAction.foreground);
+		expect(primary.background).toBe(theme.primaryAction.background);
 		expect(secondary.background).toBe("transparent");
 		expect(secondary.background).not.toBe(primary.background);
 		expect(secondary.border).toBe(theme.controlBorder);

@@ -156,6 +156,7 @@ export { ToolbarGroup } from "./toolbar-group";
 export { TrendChart } from "./trend-chart";
 export { UnreadCount } from "./unread-count";
 export { useAppInactive } from "./use-app-inactive";
+export { useHomeCardReorder } from "./use-home-card-reorder";
 export { usePageLoading } from "./use-page-loading";
 export { useRouteSelection } from "./use-route-selection";
 export { useVoiceRecorder } from "./use-voice-recorder";

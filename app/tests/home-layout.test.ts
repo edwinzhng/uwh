@@ -3,6 +3,7 @@ import { countdownLabel, upcomingCountdowns } from "../src/domain/countdown";
 import {
 	availableHomeCards,
 	homeCardDropTarget,
+	homeCardOffsets,
 	homeLayoutError,
 	resolveHomeLayout,
 } from "../src/domain/home-layout";
@@ -69,6 +70,68 @@ describe("home layouts", () => {
 				4,
 			),
 		).toBeUndefined();
+	});
+
+	test("previews a multi-card jump and settles the dragged card into the exact gap", (): void => {
+		const order = ["practice", "announcement", "fitness", "messages"] as const;
+		const heights = {
+			practice: 180,
+			announcement: 40,
+			fitness: 90,
+			messages: 60,
+		};
+		const down = homeCardDropTarget(order, heights, "practice", 175);
+		expect(down).toBe("fitness");
+		expect(homeCardOffsets(order, heights, "practice", down)).toEqual({
+			practice: 130,
+			announcement: -180,
+			fitness: -180,
+		});
+		const up = homeCardDropTarget(order, heights, "fitness", -175);
+		expect(homeCardOffsets(order, heights, "fitness", up)).toEqual({
+			practice: 90,
+			announcement: 90,
+			fitness: -220,
+		});
+	});
+
+	test("closes the gap when the drag reverses or returns to its starting slot", (): void => {
+		const order = ["practice", "fitness", "messages"] as const;
+		const heights = {
+			practice: 180,
+			announcement: 40,
+			fitness: 90,
+			messages: 60,
+		};
+		const preview = (
+			distance: number,
+		): Partial<Record<(typeof order)[number], number>> =>
+			homeCardOffsets(
+				order,
+				heights,
+				"fitness",
+				homeCardDropTarget(order, heights, "fitness", distance),
+			);
+		expect(preview(80)).toEqual({ fitness: 60, messages: -90 });
+		expect(preview(12)).toEqual({});
+		expect(preview(-140)).toEqual({ fitness: -180, practice: 90 });
+		expect(preview(0)).toEqual({});
+	});
+
+	test("never opens a partial gap for a stale target or an unmeasured card", (): void => {
+		const order = ["practice", "fitness", "messages"] as const;
+		const measured = { practice: 180, fitness: 90, messages: 60 };
+		for (const fitness of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+			const heights = { ...measured, fitness };
+			expect(
+				homeCardDropTarget(order, heights, "practice", 300),
+			).toBeUndefined();
+			expect(homeCardOffsets(order, heights, "practice", "messages")).toEqual(
+				{},
+			);
+		}
+		expect(homeCardOffsets(order, measured, "practice", "season")).toEqual({});
+		expect(homeCardOffsets(order, measured, "practice")).toEqual({});
 	});
 });
 

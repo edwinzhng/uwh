@@ -98,27 +98,37 @@ export const homeLayoutError = (
 		: undefined;
 };
 
+export type HomeCardHeights = Partial<Record<HomeCardId, number>>;
+
+const measuredHeight = (height: number | undefined): height is number => {
+	"worklet";
+	return height !== undefined && Number.isFinite(height) && height > 0;
+};
+
 export const homeCardDropTarget = (
 	order: readonly HomeCardId[],
-	heights: Partial<Record<HomeCardId, number>>,
+	heights: HomeCardHeights,
 	dragged: HomeCardId,
 	distance: number,
 ): HomeCardId | undefined => {
-	if (Math.abs(distance) < 8) return undefined;
-	const centers = new Map<HomeCardId, number>();
+	"worklet";
+	if (Math.abs(distance) < 8 || !Number.isFinite(distance)) return undefined;
+	const centers: HomeCardHeights = {};
 	let top = 0;
 	for (const id of order) {
 		const height = heights[id];
-		if (!height) return undefined;
-		centers.set(id, top + height / 2);
+		if (!measuredHeight(height)) return undefined;
+		centers[id] = top + height / 2;
 		top += height;
 	}
-	const start = centers.get(dragged);
+	const start = centers[dragged];
 	if (start === undefined) return undefined;
 	const destination = start + distance;
 	let target = dragged;
 	let nearest = Math.abs(distance);
-	for (const [id, center] of centers) {
+	for (const id of order) {
+		const center = centers[id];
+		if (center === undefined) continue;
 		const delta = Math.abs(destination - center);
 		if (delta < nearest) {
 			target = id;
@@ -126,4 +136,30 @@ export const homeCardDropTarget = (
 		}
 	}
 	return target === dragged ? undefined : target;
+};
+
+export const homeCardOffsets = (
+	order: readonly HomeCardId[],
+	heights: HomeCardHeights,
+	dragged: HomeCardId,
+	target?: HomeCardId,
+): Partial<Record<HomeCardId, number>> => {
+	"worklet";
+	const height = heights[dragged];
+	if (!target || !measuredHeight(height) || target === dragged) return {};
+	const from = order.indexOf(dragged);
+	const to = order.indexOf(target);
+	if (from < 0 || to < 0) return {};
+	const down = from < to;
+	const crossed = down ? order.slice(from + 1, to + 1) : order.slice(to, from);
+	const offsets: Partial<Record<HomeCardId, number>> = {};
+	let distance = 0;
+	for (const id of crossed) {
+		const size = heights[id];
+		if (!measuredHeight(size)) return {};
+		distance += size;
+		offsets[id] = down ? -height : height;
+	}
+	offsets[dragged] = down ? distance : -distance;
+	return offsets;
 };
