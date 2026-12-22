@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
 import { useApp } from "../demo/app-state";
-import { ContentReveal, List, motion } from "../design-system";
+import { List } from "../design-system";
 import type { ClubEvent } from "../domain/app-types";
+import { attendingCount } from "../domain/response-index";
 import { HouseholdEventCard } from "./household-event-card";
 
 export const ScheduleEvents = ({
@@ -14,22 +15,13 @@ export const ScheduleEvents = ({
 	const { data } = useApp();
 	return (
 		<List gap="xs">
-			{events.map((event, index) => (
-				<ContentReveal
+			{events.map((event) => (
+				<HouseholdEventCard
 					key={event.id}
-					delay={(Math.min(index, 5) * motion.duration.fast) / 3}
-				>
-					<HouseholdEventCard
-						event={event}
-						past={past}
-						attendanceCount={
-							data.responses.filter(
-								(entry) =>
-									entry.eventId === event.id && entry.response === "going",
-							).length
-						}
-					/>
-				</ContentReveal>
+					event={event}
+					past={past}
+					attendanceCount={attendingCount(data.responses, event.id)}
+				/>
 			))}
 		</List>
 	);

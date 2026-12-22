@@ -1,5 +1,6 @@
 import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
+import { GlassBackdrop } from "./glass-backdrop";
 import type { RoleTone } from "./role-glow";
 import { ScrollArea, type ScrollAreaHandle } from "./scroll-area";
 import { SelectionIndicator } from "./selection-indicator";
@@ -83,6 +84,9 @@ export const Tabs = <T extends string>({
 				overflow: "hidden",
 			}}
 		>
+			{appearance === "glass" ? (
+				<GlassBackdrop material="floating" radius={treatment.radius} />
+			) : undefined}
 			<ScrollArea
 				revealRef={scroll}
 				horizontal

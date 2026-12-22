@@ -36,6 +36,7 @@ export const SegmentOption = ({
 				justifyContent: "center",
 				flexDirection: "row",
 				gap: space.xs,
+				minWidth: geometry.touch,
 				minHeight: height,
 				width: icon ? height : undefined,
 				padding: `${control.paddingY - control.segmentInset}px ${icon ? space.none : control.paddingX}px`,

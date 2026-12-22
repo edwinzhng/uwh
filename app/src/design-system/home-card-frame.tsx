@@ -13,26 +13,16 @@ import Animated, {
 	useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { GlassBackdrop } from "./glass-backdrop";
 import { HomeCardEditPreview } from "./home-card-edit-preview";
 import { Icon } from "./icon";
-import { IconButton } from "./icon-button";
+import { IconButton } from "./icon-button-base";
 import { Row } from "./row";
 import { Text } from "./text";
-import { geometry, space } from "./tokens";
+import { corners, geometry, space } from "./tokens";
+import { useNativeGlass } from "./use-native-glass";
 
-export const HomeCardFrame = ({
-	label,
-	editing,
-	busy,
-	canMoveUp,
-	canMoveDown,
-	onEdit,
-	onRemove,
-	onMove,
-	onDragEnd,
-	onHeight,
-	children,
-}: {
+type Props = {
 	label: string;
 	editing: boolean;
 	busy: boolean;
@@ -44,11 +34,37 @@ export const HomeCardFrame = ({
 	onDragEnd: (distance: number) => void;
 	onHeight: (height: number) => void;
 	children: ReactNode;
-}): ReactElement => {
+};
+export const HomeCardFrame = (props: Props): ReactElement =>
+	props.editing ? (
+		<EditingHomeCard {...props} />
+	) : (
+		<Pressable
+			accessible={false}
+			style={{ paddingBottom: space.sm }}
+			onLongPress={props.onEdit}
+			delayLongPress={550}
+		>
+			{props.children}
+		</Pressable>
+	);
+
+const EditingHomeCard = ({
+	label,
+	busy,
+	canMoveDown,
+	canMoveUp,
+	onRemove,
+	onMove,
+	onDragEnd,
+	onHeight,
+	children,
+}: Props): ReactElement => {
+	const glass = useNativeGlass();
 	const offset = useSharedValue(0);
 	const dragging = useSharedValue(false);
 	const reducedMotion = useReducedMotion();
-	const enabled = editing && !busy && (canMoveUp || canMoveDown);
+	const enabled = !busy && (canMoveUp || canMoveDown);
 	const latest = useRef({ enabled, onDragEnd });
 	latest.current = { enabled, onDragEnd };
 	const finishDrag = useCallback((distance: number): void => {
@@ -82,59 +98,52 @@ export const HomeCardFrame = ({
 			onLayout={(event): void => onHeight(event.nativeEvent.layout.height)}
 			style={dragStyle}
 		>
-			{editing ? (
-				<>
-					<View
-						style={{ paddingHorizontal: space.xs, paddingBottom: space.xxs }}
-					>
-						<Row justify="between" gap="xs">
-							<IconButton
-								label={`Remove ${label}`}
-								icon="minus"
-								isDisabled={busy}
-								onPress={onRemove}
-							/>
-							<Text variant="small" tone="secondary">
-								{label}
-							</Text>
-							<Row gap="none">
-								<IconButton
-									label={`Move ${label} up`}
-									icon="arrowUp"
-									isDisabled={busy || !canMoveUp}
-									onPress={(): void => onMove(-1)}
-								/>
-								<IconButton
-									label={`Move ${label} down`}
-									icon="arrowDown"
-									isDisabled={busy || !canMoveDown}
-									onPress={(): void => onMove(1)}
-								/>
-								<GestureDetector gesture={pan}>
-									<View
-										collapsable={false}
-										aria-hidden
-										style={{
-											width: geometry.touch,
-											height: geometry.touch,
-											alignItems: "center",
-											justifyContent: "center",
-											cursor: enabled ? "pointer" : "auto",
-										}}
-									>
-										<Icon name="menu" tone="secondary" />
-									</View>
-								</GestureDetector>
-							</Row>
-						</Row>
-					</View>
-					<HomeCardEditPreview>{children}</HomeCardEditPreview>
-				</>
-			) : (
-				<Pressable onLongPress={onEdit} delayLongPress={550}>
-					{children}
-				</Pressable>
-			)}
+			<View style={{ paddingHorizontal: space.xs, paddingBottom: space.xxs }}>
+				<Row justify="between" gap="xs">
+					<IconButton
+						label={`Remove ${label}`}
+						icon="trash"
+						isDisabled={busy}
+						onPress={onRemove}
+					/>
+					<Text variant="small" tone="secondary">
+						{label}
+					</Text>
+					<Row gap="none">
+						{glass ? (
+							<GlassBackdrop material="floating" radius={corners.pill} />
+						) : undefined}
+						<IconButton
+							label={`Move ${label} up`}
+							icon="arrowUp"
+							isDisabled={busy || !canMoveUp}
+							onPress={(): void => onMove(-1)}
+						/>
+						<IconButton
+							label={`Move ${label} down`}
+							icon="arrowDown"
+							isDisabled={busy || !canMoveDown}
+							onPress={(): void => onMove(1)}
+						/>
+						<GestureDetector gesture={pan}>
+							<View
+								collapsable={false}
+								aria-hidden
+								style={{
+									width: geometry.touch,
+									height: geometry.touch,
+									alignItems: "center",
+									justifyContent: "center",
+									cursor: enabled ? "pointer" : "auto",
+								}}
+							>
+								<Icon name="menu" tone="secondary" />
+							</View>
+						</GestureDetector>
+					</Row>
+				</Row>
+			</View>
+			<HomeCardEditPreview>{children}</HomeCardEditPreview>
 		</Animated.View>
 	);
 };

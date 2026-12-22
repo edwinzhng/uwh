@@ -1,8 +1,8 @@
-import { type ReactElement, useState } from "react";
-import { Pressable } from "react-native";
+import type { ReactElement } from "react";
+import { Platform, Switch, View } from "react-native";
 import type { SwitchProps } from "./switch-props";
-import { SwitchTrack } from "./switch-track";
-import { geometry } from "./tokens";
+import { useTheme } from "./theme";
+import { geometry, practiceColors } from "./tokens";
 
 export const SwitchControl = ({
 	label,
@@ -11,27 +11,20 @@ export const SwitchControl = ({
 	onValueChange,
 	isDisabled,
 }: SwitchProps): ReactElement => {
-	const [focused, setFocused] = useState(false);
+	const theme = useTheme();
 	return (
-		<Pressable
-			accessible
-			focusable={!isDisabled}
-			accessibilityRole="switch"
-			accessibilityLabel={label}
-			accessibilityHint={description}
-			accessibilityState={{ checked: value, disabled: isDisabled }}
-			disabled={isDisabled}
-			onPress={(): void => onValueChange(!value)}
-			onFocus={(): void => setFocused(true)}
-			onBlur={(): void => setFocused(false)}
-			style={{
-				minWidth: geometry.touch,
-				minHeight: geometry.touch,
-				alignItems: "center",
-				justifyContent: "center",
-			}}
-		>
-			<SwitchTrack value={value} isFocused={focused} isDisabled={isDisabled} />
-		</Pressable>
+		<View style={{ minHeight: geometry.touch, justifyContent: "center" }}>
+			<Switch
+				style={
+					Platform.OS === "android" ? { minHeight: geometry.touch } : undefined
+				}
+				accessibilityLabel={label}
+				accessibilityHint={description}
+				value={value}
+				disabled={isDisabled}
+				trackColor={{ true: practiceColors[theme.mode].yes }}
+				onValueChange={onValueChange}
+			/>
+		</View>
 	);
 };

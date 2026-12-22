@@ -12,21 +12,19 @@ export const AgendaEntries = ({
 	past?: boolean;
 }): ReactElement => {
 	const app = useApp();
+	const events = entries.map((entry) => entry.event);
 	return (
 		<RoleViewWorkspace
 			app={{
 				...app,
 				data: {
 					...app.data,
-					events: entries.map((entry) => entry.event),
+					events,
 					responses: entries.flatMap((entry) => entry.responses),
 				},
 			}}
 		>
-			<ScheduleEvents
-				events={entries.map((entry) => entry.event)}
-				past={past}
-			/>
+			<ScheduleEvents events={events} past={past} />
 		</RoleViewWorkspace>
 	);
 };

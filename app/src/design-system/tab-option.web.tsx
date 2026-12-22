@@ -62,6 +62,7 @@ export const TabOption = ({
 				next?.click();
 			}}
 			style={{
+				minWidth: geometry.touch,
 				minHeight: geometry.touch,
 				position: "relative",
 				display: "flex",
@@ -90,11 +91,11 @@ export const TabOption = ({
 			}}
 		>
 			{roleTone && treatment === "dot" ? (
-				<RoleTabMarker role={roleTone} treatment="dot" />
+				<RoleTabMarker tone={roleTone} treatment="dot" />
 			) : undefined}
 			{label}
 			{roleTone && (treatment === "underline" || treatment === "label") ? (
-				<RoleTabMarker role={roleTone} treatment={treatment} />
+				<RoleTabMarker tone={roleTone} treatment={treatment} />
 			) : undefined}
 		</button>
 	);

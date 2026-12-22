@@ -1,7 +1,7 @@
-export const loadAvailableMenu = <Menu>(
+export const loadNativeComponent = <Component>(
 	available: boolean,
-	load: () => Menu,
-): Menu | undefined => {
+	load: () => Component,
+): Component | undefined => {
 	if (!available) return undefined;
 	try {
 		return load();

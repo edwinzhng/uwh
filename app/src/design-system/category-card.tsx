@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Text as NativeText, Pressable, View } from "react-native";
+import { Text as NativeText, View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { CardAtmosphere } from "./card-atmosphere";
 import { CardBackground } from "./card-background";
 import { useButtonHaptics } from "./haptics";
@@ -55,7 +56,7 @@ export const CategoryCard = ({
 	) : undefined;
 
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={
 				stat
@@ -142,6 +143,6 @@ export const CategoryCard = ({
 				<Icon name="chevron" size="sm" tone="secondary" />
 			</View>
 			{!row ? metric : undefined}
-		</Pressable>
+		</ActionTarget>
 	);
 };

@@ -12,7 +12,9 @@ import {
 	RoleScope,
 	Row,
 	Stack,
+	TabContent,
 	Text,
+	ToolbarGroup,
 	usePageLoading,
 } from "../design-system";
 import {
@@ -26,6 +28,7 @@ import {
 	resolveHomeLayout,
 } from "../domain/home-layout";
 import { homeNextPractice, homePendingResponse } from "../domain/home-summary";
+import { ClubShell } from "./club-shell";
 import { CoachTools } from "./coach-dashboard";
 import { CoachHomeCards } from "./coach-home-cards";
 import { CoachingHomeTasks } from "./coaching-home-tasks";
@@ -193,101 +196,111 @@ const Dashboard = ({
 			setDraft(undefined);
 	};
 	return (
-		<Stack gap="xs">
-			<Row justify="end" gap="xs">
-				{draft ? (
-					<>
+		<ClubShell
+			title="Home"
+			contentLoading={loading}
+			toolbarLeading={
+				draft ? undefined : (
+					<ToolbarGroup label="Home actions">
 						<Button
+							label="Edit home"
 							variant="ghost"
+							prefix="edit"
 							compact
-							label="Cancel"
-							isDisabled={task.busy}
-							onPress={(): void => {
-								setDraft(undefined);
-								task.clear();
-							}}
+							isDisabled={loading}
+							onPress={begin}
 						/>
-						<Button
-							variant="ghost"
-							compact
-							label="Add cards"
-							isDisabled={task.busy}
-							onPress={(): void => setAdding(true)}
+					</ToolbarGroup>
+				)
+			}
+		>
+			<TabContent value={view}>
+				<Stack gap="xs">
+					{draft ? (
+						<Row wrap justify="end" gap="xs">
+							<Button
+								variant="ghost"
+								compact
+								label="Cancel"
+								isDisabled={task.busy}
+								onPress={(): void => {
+									setDraft(undefined);
+									task.clear();
+								}}
+							/>
+							<Button
+								variant="ghost"
+								compact
+								label="Add cards"
+								isDisabled={task.busy}
+								onPress={(): void => setAdding(true)}
+							/>
+							<Button
+								label="Done"
+								isLoading={task.busy}
+								onPress={(): void => {
+									void finish();
+								}}
+							/>
+						</Row>
+					) : undefined}
+					{draft ? (
+						<Text variant="small" tone="secondary">
+							Drag to reorder
+						</Text>
+					) : undefined}
+					{task.error ? (
+						<Text variant="small" tone="danger">
+							{task.error}
+						</Text>
+					) : undefined}
+					{loading ? (
+						<Text variant="small" tone="secondary">
+							Loading home…
+						</Text>
+					) : (
+						<Stack gap="none">
+							{visible.map((id, index) => {
+								if (index === pair)
+									return (
+										<Row key="metrics" gap="sm" align="start">
+											{visible.slice(index, index + 2).map((metric, offset) => (
+												<Stack key={metric} grow>
+													{frame(metric, index + offset)}
+												</Stack>
+											))}
+										</Row>
+									);
+								return pair >= 0 && index === pair + 1
+									? undefined
+									: frame(id, index);
+							})}
+						</Stack>
+					)}
+					{draft && visible.length === 0 ? (
+						<Text variant="small" tone="secondary">
+							No cards shown. Choose Add cards to restore them.
+						</Text>
+					) : undefined}
+					{adding && draft ? (
+						<AddCards
+							hidden={draft.hidden}
+							onAdd={(id): void =>
+								setDraft((current) =>
+									current
+										? {
+												...current,
+												hidden: current.hidden.filter((entry) => entry !== id),
+											}
+										: current,
+								)
+							}
+							onClose={(): void => setAdding(false)}
 						/>
-						<Button
-							label="Done"
-							isLoading={task.busy}
-							onPress={(): void => {
-								void finish();
-							}}
-						/>
-					</>
-				) : (
-					<Button
-						variant="ghost"
-						compact
-						label="Edit home"
-						prefix="edit"
-						isDisabled={loading}
-						onPress={begin}
-					/>
-				)}
-			</Row>
-			{draft ? (
-				<Text variant="small" tone="secondary">
-					Drag to reorder
-				</Text>
-			) : undefined}
-			{task.error ? (
-				<Text variant="small" tone="danger">
-					{task.error}
-				</Text>
-			) : undefined}
-			{loading ? (
-				<Text variant="small" tone="secondary">
-					Loading home…
-				</Text>
-			) : (
-				<Stack gap="none">
-					{visible.map((id, index) => {
-						if (index === pair)
-							return (
-								<Row key="metrics" gap="sm" align="start">
-									{visible.slice(index, index + 2).map((metric, offset) => (
-										<Stack key={metric} grow>
-											{frame(metric, index + offset)}
-										</Stack>
-									))}
-								</Row>
-							);
-						return pair >= 0 && index === pair + 1
-							? undefined
-							: frame(id, index);
-					})}
+					) : undefined}
 				</Stack>
-			)}
-			{draft && visible.length === 0 ? (
-				<Text variant="small" tone="secondary">
-					No cards shown. Choose Add cards to restore them.
-				</Text>
-			) : undefined}
-			{adding && draft ? (
-				<AddCards
-					hidden={draft.hidden}
-					onAdd={(id): void =>
-						setDraft((current) =>
-							current
-								? {
-										...current,
-										hidden: current.hidden.filter((entry) => entry !== id),
-									}
-								: current,
-						)
-					}
-					onClose={(): void => setAdding(false)}
-				/>
-			) : undefined}
-		</Stack>
+			</TabContent>
+		</ClubShell>
 	);
 };
 const LiveDashboard = ({

@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Avatar } from "./avatar";
 import { FeatureIcon } from "./feature-icon";
 import { Icon, type IconName } from "./icon";
@@ -133,7 +134,7 @@ export const ListItem = ({
 		</Row>
 	);
 	const item = onPress ? (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityState={{ selected }}
 			accessibilityLabel={accessibilityLabel ?? title}
@@ -161,7 +162,7 @@ export const ListItem = ({
 			})}
 		>
 			{content}
-		</Pressable>
+		</ActionTarget>
 	) : (
 		<View style={spacing}>{content}</View>
 	);

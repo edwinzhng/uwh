@@ -4,6 +4,7 @@ import { useApp, useAppStatus } from "../demo/app-state";
 import {
 	AudienceLabel,
 	Button,
+	IconButton,
 	LineupWorkspace,
 	PoolBoardColumns,
 	PoolBoardGroup,
@@ -43,9 +44,11 @@ import { useLineupDraft } from "./use-lineup-draft";
 export const LineupEditor = ({
 	plan,
 	resetRevision,
+	onClose,
 }: {
 	plan: TeamPlan;
 	resetRevision?: number;
+	onClose: () => void;
 }): ReactElement => {
 	const { data, account, workspaceId, source, dispatch } = useApp();
 	const { busy: appBusy } = useAppStatus();
@@ -80,9 +83,8 @@ export const LineupEditor = ({
 	const attendees = eventAttendees(data, plan.eventId, plan.partId).map(
 		(member) => member.id,
 	);
-	const unassigned = attendees.filter(
-		(id) => !lineupPeople(snapshot).includes(id),
-	);
+	const assigned = new Set(lineupPeople(snapshot));
+	const unassigned = attendees.filter((id) => !assigned.has(id));
 	const reviewAttendance = async (): Promise<TeamPlan | undefined> => {
 		const next = reconcileLineupAttendance(base, attendees, base.revision ?? 0);
 		if (
@@ -192,41 +194,31 @@ export const LineupEditor = ({
 				}
 				controls={
 					<Row justify="between" gap="xs" wrap>
-						{groups.length > 1 ? (
-							<Select
-								compact
-								hideLabel
-								label="Lineup group"
-								value={visibleGroup}
-								options={groups.map((group) => ({
-									value: group,
-									label:
-										group === "adult"
-											? "Adults"
-											: group === "youth"
-												? "Youth"
-												: "Teams",
-								}))}
-								onValueChange={(group): void => {
-									if (group) setActiveGroup(group);
-								}}
+						<Stack gap="xxs">
+							<Text variant="small" weight="semibold">
+								{conflicted
+									? "Draft conflict"
+									: task.error && changed
+										? "Save failed"
+										: changed || task.busy
+											? "Saving…"
+											: base.published && !base.draftLineup
+												? "Published"
+												: "Draft saved"}
+							</Text>
+							<AudienceLabel
+								audience={
+									base.published && !base.draftLineup && !changed
+										? "players"
+										: "coaches"
+								}
 							/>
-						) : (
-							<Text>Teams</Text>
-						)}
-						<Row gap="xs" wrap>
-							<Button
-								label="Regenerate"
-								accessibilityLabel="Regenerate teams"
-								variant="secondary"
-								compact
-								isDisabled={busy || changed || conflicted}
-								onPress={(): void => setGenerating(true)}
-							/>
+						</Stack>
+						<Row gap="xs" wrap justify="end">
 							{task.error && changed ? (
 								<Button
 									compact
-									variant="ghost"
+									variant="secondary"
 									label="Retry save"
 									onPress={(): void => {
 										task.clear();
@@ -234,28 +226,19 @@ export const LineupEditor = ({
 									}}
 								/>
 							) : (
-								<Text variant="caption" tone="secondary">
-									{changed || task.busy ? "Saving…" : "Saved"}
-								</Text>
-							)}
-							{base.published && !base.draftLineup && !changed ? (
-								<AudienceLabel audience="players" />
-							) : (
-								<AudienceLabel
-									audience="coaches"
-									label={
-										base.published
-											? "Changes: coaches only"
-											: "Draft: coaches only"
-									}
+								<Button
+									label="Rebuild"
+									accessibilityLabel="Regenerate teams"
+									variant="secondary"
+									compact
+									isDisabled={busy || changed || conflicted}
+									onPress={(): void => setGenerating(true)}
 								/>
 							)}
 							<Button
 								label={
-									base.published
-										? base.draftLineup || changed
-											? "Publish changes"
-											: "Published"
+									base.published && !base.draftLineup && !changed
+										? "Published"
 										: "Publish"
 								}
 								compact
@@ -271,10 +254,31 @@ export const LineupEditor = ({
 								}
 								onPress={(): void => setPublishRevision(base.revision ?? 0)}
 							/>
+							<IconButton icon="close" label="Close lineup" onPress={onClose} />
 						</Row>
 					</Row>
 				}
 			>
+				{groups.length > 1 ? (
+					<Select
+						compact
+						hideLabel
+						label="Lineup group"
+						value={visibleGroup}
+						options={groups.map((group) => ({
+							value: group,
+							label:
+								group === "adult"
+									? "Adults"
+									: group === "youth"
+										? "Youth"
+										: "Teams",
+						}))}
+						onValueChange={(group): void => {
+							if (group) setActiveGroup(group);
+						}}
+					/>
+				) : undefined}
 				{conflicted ? (
 					<Stack gap="xs">
 						<Text variant="small" tone="warning">

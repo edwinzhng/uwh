@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
+import { ActionTarget } from "./action-target";
 import { type RoleTone, roleGlow } from "./role-glow";
 import { useRoleTone } from "./role-scope";
 import { RoleTabMarker } from "./role-tab-marker";
@@ -32,7 +33,7 @@ export const TabOption = ({
 	const roleTone = useRoleTone(explicitRole);
 	const [focused, setFocused] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="tab"
 			accessibilityState={{ selected, disabled }}
 			accessibilityLabel={label}
@@ -49,6 +50,7 @@ export const TabOption = ({
 			}}
 			onBlur={(): void => setFocused(false)}
 			style={({ pressed }) => ({
+				minWidth: geometry.touch,
 				minHeight: geometry.touch,
 				position: "relative",
 				flexDirection: "row",
@@ -81,7 +83,7 @@ export const TabOption = ({
 			})}
 		>
 			{roleTone && treatment === "dot" ? (
-				<RoleTabMarker role={roleTone} treatment="dot" />
+				<RoleTabMarker tone={roleTone} treatment="dot" />
 			) : undefined}
 			<Text
 				style={{
@@ -94,8 +96,8 @@ export const TabOption = ({
 				{label}
 			</Text>
 			{roleTone && (treatment === "underline" || treatment === "label") ? (
-				<RoleTabMarker role={roleTone} treatment={treatment} />
+				<RoleTabMarker tone={roleTone} treatment={treatment} />
 			) : undefined}
-		</Pressable>
+		</ActionTarget>
 	);
 };

@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { CardAtmosphere } from "./card-atmosphere";
 import { CardBackground } from "./card-background";
 import { Icon, type IconName } from "./icon";
@@ -43,7 +44,7 @@ export const NavigationCard = ({
 		>
 			<CardBackground color={theme.background.card} />
 			<CardAtmosphere />
-			<Pressable
+			<ActionTarget
 				accessibilityRole="button"
 				accessibilityLabel={label}
 				onPress={onPress}
@@ -90,7 +91,7 @@ export const NavigationCard = ({
 						</View>
 					</>
 				)}
-			</Pressable>
+			</ActionTarget>
 			{accessory ? (
 				<View
 					style={{

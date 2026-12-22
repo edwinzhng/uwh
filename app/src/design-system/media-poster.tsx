@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Image, Pressable, View } from "react-native";
+import { Image, View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Icon, type IconName } from "./icon";
 import { Text } from "./text";
 import { useTheme } from "./theme";
@@ -26,7 +27,7 @@ export const MediaPoster = ({
 	const [failed, setFailed] = useState<string>();
 	const [focused, setFocused] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={
 				kind === "document" ? `Open document ${label}` : label
@@ -94,6 +95,6 @@ export const MediaPoster = ({
 					{label}
 				</Text>
 			) : undefined}
-		</Pressable>
+		</ActionTarget>
 	);
 };

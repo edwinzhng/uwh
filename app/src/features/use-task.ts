@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { friendlyError } from "../backend/errors";
 
 import {
@@ -23,23 +23,26 @@ export const useTask = (
 		busy,
 		error,
 		clear: (): void => setError(undefined),
-		run: async (action): Promise<boolean> => {
-			if (running.current) return false;
-			running.current = true;
-			setBusy(true);
-			setError(undefined);
-			try {
-				await action();
-				if (success) actionToast(success, "success", context);
-				return true;
-			} catch (error) {
-				setError(friendlyError(error));
-				actionToast("retryAction", "error");
-				return false;
-			} finally {
-				running.current = false;
-				setBusy(false);
-			}
-		},
+		run: useCallback(
+			async (action: () => Promise<void>): Promise<boolean> => {
+				if (running.current) return false;
+				running.current = true;
+				setBusy(true);
+				setError(undefined);
+				try {
+					await action();
+					if (success) actionToast(success, "success", context);
+					return true;
+				} catch (error) {
+					setError(friendlyError(error));
+					actionToast("retryAction", "error");
+					return false;
+				} finally {
+					running.current = false;
+					setBusy(false);
+				}
+			},
+			[success, context],
+		),
 	};
 };

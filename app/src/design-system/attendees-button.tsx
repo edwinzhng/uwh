@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, useWindowDimensions } from "react-native";
+import { useWindowDimensions } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Icon } from "./icon";
 import { Text } from "./text";
 import { useTheme } from "./theme";
@@ -20,7 +21,7 @@ export const AttendeesButton = ({
 	const color = practiceColors[theme.mode].link;
 	const label = count === undefined ? "Attendees" : `${count} attending`;
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={`${label} · ${title}. View participants`}
 			onPress={onPress}
@@ -44,6 +45,6 @@ export const AttendeesButton = ({
 				{width / fontScale >= geometry.wide ? label : count}
 			</Text>
 			<Icon name="chevron" size="sm" color={color} />
-		</Pressable>
+		</ActionTarget>
 	);
 };

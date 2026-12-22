@@ -10,8 +10,11 @@ import {
 	SectionHeading,
 	Stack,
 	Surface,
+	Text,
 } from "../design-system";
 
+import { nextSeasonDraft } from "../domain/seasons";
+import { useFormTask } from "./use-form-task";
 export const SeasonSettings = (): ReactElement => {
 	const { data, dispatch } = useApp();
 	const { busy } = useAppStatus();
@@ -19,28 +22,50 @@ export const SeasonSettings = (): ReactElement => {
 	const [name, setName] = useState("");
 	const [start, setStart] = useState<string>();
 	const [end, setEnd] = useState<string>();
+	const task = useFormTask();
+	const [id, setId] = useState(newId);
+	const begin = (): void => {
+		const draft = nextSeasonDraft(data.seasons);
+		task.clear();
+		setName(draft?.name ?? "");
+		setStart(draft?.start);
+		setEnd(draft?.end);
+		setId(newId());
+		setOpen(true);
+	};
 	const save = async (): Promise<void> => {
-		if (
-			start &&
-			end &&
-			(await dispatch({
-				type: "add-season",
-				season: { id: newId(), name, start, end },
-			}))
-		) {
-			setOpen(false);
-			setName("");
-		}
+		if (!start || !end || busy) return;
+		const season = { name: name.trim(), start, end, id };
+		await task.submit(
+			() => {
+				if (!season.name || end < start)
+					return "Check the season name and dates.";
+				if (
+					data.seasons.some(
+						(existing) =>
+							existing.id !== id &&
+							existing.start === start &&
+							existing.end === end,
+					)
+				)
+					return "A season with these dates already exists.";
+			},
+			async (): Promise<void> => {
+				if (!(await dispatch({ type: "add-season", season })))
+					throw new Error("Could not create the season. Try again.");
+				setOpen(false);
+			},
+		);
 	};
 	return (
 		<Stack gap="heading">
 			<SectionHeading
 				action={
 					<Button
-						label="Season"
+						label="Add season"
 						prefix="plus"
 						variant="secondary"
-						onPress={(): void => setOpen(true)}
+						onPress={begin}
 					/>
 				}
 			>
@@ -58,20 +83,18 @@ export const SeasonSettings = (): ReactElement => {
 				</List>
 				<Dialog
 					intent="form"
-					isDismissDisabled={busy}
+					isDismissDisabled={busy || task.busy}
 					title="New season"
 					isOpen={open}
 					onOpenChange={(value): void => {
-						if (!busy) setOpen(value);
+						if (!busy && !task.busy) setOpen(value);
 					}}
 					footer={
 						<Button
 							label="Create season"
-							isLoading={busy}
+							isLoading={busy || task.busy}
 							validationError={
-								!name.trim() || !start || !end || end < start
-									? "Check the required fields"
-									: undefined
+								!start || !end ? "Choose the start and end dates." : undefined
 							}
 							onPress={(): void => {
 								void save();
@@ -82,12 +105,30 @@ export const SeasonSettings = (): ReactElement => {
 					<Stack>
 						<Field
 							label="Name"
-							placeholder="2027–2028"
+							isDisabled={task.busy}
 							value={name}
 							onValueChange={setName}
 						/>
-						<DatePicker label="Starts" value={start} onValueChange={setStart} />
-						<DatePicker label="Ends" value={end} onValueChange={setEnd} />
+						<DatePicker
+							label="Starts"
+							value={start}
+							isDisabled={task.busy}
+							onValueChange={setStart}
+						/>
+						<DatePicker
+							label="Ends"
+							value={end}
+							isDisabled={task.busy}
+							onValueChange={setEnd}
+						/>
+						<Text variant="small" tone="secondary">
+							After creating the season, set practice dates in each program.
+						</Text>
+						{task.error ? (
+							<Text tone="danger" variant="small">
+								{task.error}
+							</Text>
+						) : undefined}
 					</Stack>
 				</Dialog>
 			</Surface>

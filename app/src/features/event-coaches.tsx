@@ -33,13 +33,20 @@ const EventCoachList = ({
 				<SectionHeading
 					action={
 						<Badge
-							label={`${controls.assignments.length} selected`}
+							label={
+								controls.usingWeekly ? "Program defaults" : "This practice only"
+							}
 							kind="neutral"
 						/>
 					}
 				>
-					Coaches
+					Practice coaches
 				</SectionHeading>
+				{controls.coaches.length === 0 ? (
+					<Text tone="secondary" variant="small">
+						No active coaches
+					</Text>
+				) : undefined}
 				<Row gap="xs" wrap>
 					{controls.coaches.map((coach) => {
 						const selected = controls.assignments.some(
@@ -56,8 +63,8 @@ const EventCoachList = ({
 								round
 								compact
 								isSelected={selected}
-								isLoading={controls.busy}
 								isDisabled={
+									controls.busy ||
 									event.cancelled ||
 									(!selected &&
 										controls.assignments.length >= maxPracticeCoaches)

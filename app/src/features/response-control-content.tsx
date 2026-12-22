@@ -71,18 +71,26 @@ export const ResponseControlContent = ({
 			!canRegister(person, event),
 	);
 	const full = eventAtCapacity(data.responses, event.id, event.capacity);
+	const allowChanges =
+		(quick || partId !== undefined) &&
+		event.kind !== "tournament" &&
+		!current.seriesExpected &&
+		!full &&
+		current.response !== "waiting";
+	const quickDisabled = locked || (busy && !allowChanges);
 	const respond = async (
 		value: Response,
 		partIds?: string[],
 		declinedPartIds?: string[],
 	): Promise<void> => {
-		if (locked || Boolean(store.get(request))) return;
+		const saving = Boolean(store.get(request));
+		if (locked || (saving && !allowChanges)) return;
 		const waiting =
 			value === "going" &&
 			full &&
 			confirmed.response !== "going" &&
 			!confirmed.seriesExpected;
-		await task.run(() =>
+		const submit = (): Promise<void> =>
 			store.set(
 				request,
 				{
@@ -100,8 +108,9 @@ export const ResponseControlContent = ({
 						partIds,
 						declinedPartIds,
 					}),
-			),
-		);
+			);
+		if (saving) await submit();
+		else await task.run(submit);
 	};
 	if (person.archived)
 		return (
@@ -132,8 +141,8 @@ export const ResponseControlContent = ({
 					hideLabel={hideLabel}
 					firstDivider={firstDivider}
 					compactRows={compactRows}
-					disabled={busy}
-					isPending={(): boolean => Boolean(store.get(request))}
+					disabled={quickDisabled}
+					getCurrent={() => store.get(request) ?? confirmed}
 					full={full && response !== "going" && !current.seriesExpected}
 					onRespond={respond}
 				/>
@@ -176,16 +185,19 @@ export const ResponseControlContent = ({
 					name={person.name}
 					response={response}
 					full={full}
-					disabled={locked || busy}
+					disabled={quickDisabled}
 					onRespond={(going): void => {
+						const latest = store.get(request) ?? confirmed;
 						if (
-							(going && (response === "going" || response === "waiting")) ||
-							(!going && response === "unavailable")
+							(going &&
+								(latest.response === "going" ||
+									latest.response === "waiting")) ||
+							(!going && latest.response === "unavailable")
 						)
 							return;
 						void respond(
 							going ? "going" : "unavailable",
-							going ? current.partIds : undefined,
+							going ? latest.partIds : undefined,
 						);
 					}}
 				/>

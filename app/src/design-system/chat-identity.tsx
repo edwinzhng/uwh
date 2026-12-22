@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useState } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Text } from "./text";
 import { useTheme } from "./theme";
 import { geometry, space } from "./tokens";
@@ -17,8 +18,9 @@ export const ChatIdentity = ({
 	const theme = useTheme();
 	const [focused, setFocused] = useState(false);
 	return (
-		<Pressable
-			onPress={onPress}
+		<ActionTarget
+			disabled={!onPress}
+			onPress={(): void => onPress?.()}
 			accessibilityRole="button"
 			accessibilityLabel={`Chat settings · ${title}`}
 			onFocus={(): void => setFocused(true)}
@@ -46,6 +48,6 @@ export const ChatIdentity = ({
 					{title}
 				</Text>
 			</View>
-		</Pressable>
+		</ActionTarget>
 	);
 };

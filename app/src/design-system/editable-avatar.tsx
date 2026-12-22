@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Avatar } from "./avatar";
 import { useButtonHaptics } from "./haptics";
 import { Icon, type IconName } from "./icon";
@@ -32,7 +33,7 @@ export const EditableAvatar = ({
 	const [hovered, setHovered] = useState(false);
 	const [pressed, setPressed] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={label}
 			accessibilityState={{ disabled: isDisabled }}
@@ -95,6 +96,6 @@ export const EditableAvatar = ({
 			>
 				<Icon name="image" size="sm" color={theme.accent.foreground} />
 			</View>
-		</Pressable>
+		</ActionTarget>
 	);
 };

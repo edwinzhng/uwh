@@ -1,6 +1,7 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import type { AttendanceDashboardRow } from "../domain/attendance-dashboard";
+import { ActionTarget } from "./action-target";
 import { Avatar } from "./avatar";
 import { Badge } from "./badge";
 import { Text } from "./text";
@@ -18,7 +19,7 @@ export const AttendancePlayerRow = ({
 	const [hovered, setHovered] = useState(false);
 	const [focused, setFocused] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={`${row.name}: ${row.attended ?? 0}% attendance, ${row.attendedCount} of ${row.total} available sessions, ${row.unmarked} unmarked${row.trend === undefined ? "" : `, ${row.trend} percentage points, last ${row.window} versus previous ${row.window} sessions`}`}
 			onPress={onPress}
@@ -100,6 +101,6 @@ export const AttendancePlayerRow = ({
 					/>
 				</View>
 			</View>
-		</Pressable>
+		</ActionTarget>
 	);
 };

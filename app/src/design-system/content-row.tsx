@@ -32,10 +32,13 @@ export const ContentRow = ({
 	titleLines = 2,
 	controlLayout = "inline",
 }: Props): ReactElement => {
-	const { fontScale } = useWindowDimensions();
+	const { width, fontScale } = useWindowDimensions();
 	const [contentWidth, setContentWidth] = useState(0);
+	const measure = controlLayout === "responsive" && width >= 600 * fontScale;
 	const separateActions =
-		controlLayout === "responsive" ? contentWidth < 600 * fontScale : false;
+		controlLayout === "responsive"
+			? !measure || contentWidth < 600 * fontScale
+			: false;
 	const identityBlock = (
 		<Stack gap="none" grow>
 			<Row gap="xs">
@@ -58,8 +61,10 @@ export const ContentRow = ({
 	);
 	return (
 		<View
-			onLayout={(event): void =>
-				setContentWidth(event.nativeEvent.layout.width)
+			onLayout={
+				measure
+					? (event): void => setContentWidth(event.nativeEvent.layout.width)
+					: undefined
 			}
 			style={{
 				flexDirection: separateActions ? "column" : "row",

@@ -5,10 +5,10 @@ import type { RoleTabTreatment } from "./role-tab-treatment";
 import { useTheme } from "./theme";
 import { font, radius, space, typography } from "./tokens";
 
-type Props = { role: RoleTone; treatment: Exclude<RoleTabTreatment, "glow"> };
-export const RoleTabMarker = ({ role, treatment }: Props): ReactElement => {
+type Props = { tone: RoleTone; treatment: Exclude<RoleTabTreatment, "glow"> };
+export const RoleTabMarker = ({ tone, treatment }: Props): ReactElement => {
 	const theme = useTheme();
-	const palette = rolePalette(role);
+	const palette = rolePalette(tone);
 	if (treatment === "dot")
 		return (
 			<View
@@ -54,7 +54,7 @@ export const RoleTabMarker = ({ role, treatment }: Props): ReactElement => {
 					color: palette[theme.mode === "dark" ? "light" : "dark"],
 				}}
 			>
-				{role === "coach" ? "Coach" : "Admin"}
+				{tone === "coach" ? "Coach" : "Admin"}
 			</Text>
 		</View>
 	);

@@ -9,7 +9,6 @@ import {
 	Tabs,
 	Text,
 } from "../design-system";
-import { addDays } from "../domain/app-rules";
 import { clubDate } from "../domain/event-time";
 import {
 	type ProgramCommand,
@@ -24,6 +23,7 @@ import {
 	validateProgram,
 	validateProgramRsvp,
 } from "../domain/programs";
+import { initialPracticeDates } from "../domain/seasons";
 import { ProgramRosterFields } from "./program-roster-fields";
 import { ProgramRsvpFields } from "./program-rsvp-fields";
 import { ProgramScheduleFields } from "./program-schedule-fields";
@@ -209,9 +209,10 @@ export const ProgramEditor = ({
 						<ProgramScheduleFields
 							value={draft.schedule}
 							initial={{
-								startDate: today,
-								endDate: addDays(today, 28),
-								weekday: new Date(`${today}T12:00:00Z`).getUTCDay() || 7,
+								...initialPracticeDates(
+									today,
+									data.seasons.find((season) => season.id === draft.seasonId),
+								),
 								start: "19:00",
 								end: "20:30",
 								venue: data.venues?.at(0) ?? "",

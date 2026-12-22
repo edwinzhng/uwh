@@ -68,9 +68,9 @@ export const PracticeOverview = ({
 			</Stack>
 			<TeamPanel
 				event={event}
-				readOnly
-				inline
-				playerPersonId={canCoach(account) ? undefined : person.id}
+				playerPersonId={
+					canCoach(account, event.program) ? undefined : person.id
+				}
 			/>
 			<SharedSessionPlan event={event} />
 		</Stack>

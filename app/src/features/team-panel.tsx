@@ -2,16 +2,13 @@ import { type ReactElement, useState } from "react";
 import { useApp, useAppStatus } from "../demo/app-state";
 import {
 	ActionMenu,
-	Badge,
 	Button,
-	EmptyState,
 	LineupDialog,
 	PoolBoardColumns,
 	PoolBoardGroup,
 	PoolBoardSection,
-	RoleScope,
-	Row,
 	SectionHeading,
+	SegmentedControl,
 	Stack,
 	Surface,
 	Text,
@@ -24,7 +21,9 @@ import {
 import type { ClubEvent } from "../domain/app-types";
 import {
 	canCreateEventLineup,
+	lineupParts,
 	practiceLineupPart,
+	supportsLineup,
 } from "../domain/event-lineups";
 import {
 	lineupVisibleGroups,
@@ -38,49 +37,77 @@ import { TeamOptions } from "./team-options";
 import { TeamPool } from "./team-pool";
 import { useReviewFlow } from "./use-review-flow";
 
+type Props = { event: ClubEvent; playerPersonId?: string };
+
 const TeamPanelContent = ({
 	event,
 	partId,
-	readOnly = false,
-	showHeading = true,
-	inline = false,
 	playerPersonId,
-}: {
-	event: ClubEvent;
-	partId?: string;
-	readOnly?: boolean;
-	showHeading?: boolean;
-	inline?: boolean;
-	playerPersonId?: string;
-}): ReactElement | undefined => {
+}: Props & { partId?: string }): ReactElement | undefined => {
 	const { data, account } = useApp();
 	const { busy } = useAppStatus();
-	const reviewFlow = useReviewFlow();
-	const [options, setOptions] = useState(reviewFlow === "teams");
-	const [generated, setGenerated] = useState<{
-		eventId: string;
-		partId?: string;
-		revision: number;
-	}>();
+	const editable =
+		canCoach(account, event.program) && !event.cancelled && !playerPersonId;
+	const canGenerate = editable && canCreateEventLineup(event, partId);
+	const [options, setOptions] = useState(useReviewFlow() === "teams");
+	const [generated, setGenerated] = useState<number>();
 	const [copyState, setCopyState] = useState<"ready" | "copied" | "failed">(
 		"ready",
 	);
-	const canGenerate =
-		!readOnly &&
-		canCoach(account, event.program) &&
-		canCreateEventLineup(event, partId);
-	const editable =
-		!readOnly && canCoach(account, event.program) && !event.cancelled;
 	const plan = data.teams.find(
 		(entry) =>
 			entry.eventId === event.id &&
 			entry.partId === partId &&
-			(!readOnly || entry.published),
+			(editable || entry.published),
 	);
-	const visibleSides = plan ? lineupVisibleSides(plan, playerPersonId) : [];
-	const stale =
-		plan && canCoach(account) ? lineupNeedsReview(data, plan) : false;
-	const groups = plan ? lineupVisibleGroups(plan, data, playerPersonId) : [];
+	if (!plan && !canCreateEventLineup(event, partId)) return undefined;
+	if (!editable) {
+		const visibleSides = plan ? lineupVisibleSides(plan, playerPersonId) : [];
+		const groups = plan ? lineupVisibleGroups(plan, data, playerPersonId) : [];
+		return (
+			<Stack gap="heading">
+				<SectionHeading>Lineup</SectionHeading>
+				{!plan ? (
+					<Text variant="small" tone="secondary">
+						Lineup not published yet
+					</Text>
+				) : visibleSides.length === 0 ? (
+					<Text variant="small" tone="secondary">
+						You’re not assigned to a team.
+					</Text>
+				) : (
+					<Stack>
+						{groups.map((group) => (
+							<PoolBoardSection
+								key={group}
+								label={
+									group === "combined"
+										? undefined
+										: group === "adult"
+											? "Adults"
+											: "Youth"
+								}
+							>
+								<PoolBoardGroup>
+									<PoolBoardColumns>
+										{visibleSides.map((side) => (
+											<TeamPool
+												key={side}
+												plan={plan}
+												side={side}
+												group={group}
+											/>
+										))}
+									</PoolBoardColumns>
+								</PoolBoardGroup>
+							</PoolBoardSection>
+						))}
+					</Stack>
+				)}
+			</Stack>
+		);
+	}
+	const stale = plan && lineupNeedsReview(data, plan);
 	const copy = async (): Promise<void> => {
 		if (!plan) return;
 		try {
@@ -90,184 +117,25 @@ const TeamPanelContent = ({
 			setCopyState("failed");
 		}
 	};
-	const generationDialog =
-		options && canGenerate ? (
-			<TeamOptions
-				key={JSON.stringify([event.id, partId])}
-				eventId={event.id}
-				partId={partId}
-				plan={plan}
-				onGenerated={(revision): void =>
-					setGenerated({ eventId: event.id, partId, revision })
-				}
-				onClose={(): void => {
-					setOptions(false);
-					setCopyState("ready");
-				}}
-			/>
-		) : undefined;
-	if (!plan && !canGenerate)
-		return (
-			<Stack gap="heading">
-				<SectionHeading>Teams</SectionHeading>
-				<Surface>
-					<EmptyState title="Teams not published" />
-				</Surface>
-			</Stack>
-		);
-	if (!plan && editable)
-		return (
-			<>
-				<SectionHeading
-					action={
-						<Button
-							label="Generate teams"
-							variant="secondary"
-							onPress={(): void => setOptions(true)}
-						/>
-					}
-				>
-					Teams
-				</SectionHeading>
-				<Surface>
-					<EmptyState title="Teams not published" />
-				</Surface>
-				{generationDialog}
-			</>
-		);
-
-	const content = (
-		<Stack gap="heading" grow={editable && Boolean(plan)}>
-			{editable && plan ? (
-				<LineupEditor
-					key={JSON.stringify([event.id, partId])}
+	const attending = eventAttendees(data, event.id, partId).length;
+	const part = event.parts?.find((part) => part.id === partId);
+	return (
+		<Stack gap="heading">
+			{options && canGenerate ? (
+				<TeamOptions
+					eventId={event.id}
+					partId={partId}
 					plan={plan}
-					resetRevision={
-						generated?.eventId === event.id && generated.partId === partId
-							? generated.revision
-							: undefined
-					}
+					onGenerated={setGenerated}
+					onClose={(): void => {
+						setOptions(false);
+						setCopyState("ready");
+					}}
 				/>
-			) : (
-				<>
-					{showHeading ? (
-						<SectionHeading
-							action={
-								!readOnly && canCoach(account) ? (
-									<RoleScope tone="coach">
-										<Row wrap>
-											{editable ? (
-												<Button
-													label="Generate teams"
-													prefix="users"
-													variant="secondary"
-													isDisabled={
-														busy ||
-														eventAttendees(data, event.id, partId).length < 2
-													}
-													onPress={(): void => setOptions(true)}
-												/>
-											) : undefined}
-										</Row>
-									</RoleScope>
-								) : undefined
-							}
-						>
-							{inline && readOnly ? "Lineup" : "Teams"}
-						</SectionHeading>
-					) : undefined}
-					{plan ? (
-						<>
-							{!inline || !readOnly ? (
-								<Row justify="between" wrap>
-									<Badge
-										label={plan.published ? "Published" : "Draft"}
-										kind={plan.published ? "success" : "neutral"}
-									/>
-									<Button
-										label={
-											copyState === "copied"
-												? "Copied"
-												: copyState === "failed"
-													? "Retry copy"
-													: "Copy teams"
-										}
-										prefix="copy"
-										variant="secondary"
-										isDisabled={stale}
-										onPress={(): void => {
-											void copy();
-										}}
-									/>
-								</Row>
-							) : undefined}
-							{playerPersonId && visibleSides.length === 0 ? (
-								<Text variant="small" tone="secondary">
-									You are not assigned to a team for this practice.
-								</Text>
-							) : undefined}
-							<Stack>
-								{groups.map((group) => (
-									<PoolBoardSection
-										key={group}
-										label={
-											group === "combined"
-												? undefined
-												: group === "adult"
-													? "Adults"
-													: "Youth"
-										}
-									>
-										<PoolBoardGroup>
-											<PoolBoardColumns>
-												{visibleSides.map((side) => (
-													<TeamPool
-														key={side}
-														plan={plan}
-														side={side}
-														group={group}
-													/>
-												))}
-											</PoolBoardColumns>
-										</PoolBoardGroup>
-									</PoolBoardSection>
-								))}
-							</Stack>
-						</>
-					) : (
-						<Surface>
-							<EmptyState
-								title={editable ? "No teams" : "Teams not published"}
-								description={
-									editable
-										? "Generate teams once at least two players are attending."
-										: undefined
-								}
-							/>
-						</Surface>
-					)}
-				</>
-			)}
-		</Stack>
-	);
-	return inline && readOnly ? (
-		content
-	) : (
-		<>
-			{generationDialog}
-			{copyState !== "ready" ? (
-				<Text
-					variant="caption"
-					tone={copyState === "failed" ? "danger" : "secondary"}
-				>
-					{copyState === "copied"
-						? "Teams copied"
-						: "Couldn’t copy teams. Try again."}
-				</Text>
 			) : undefined}
-			<LineupDialog
-				actions={
-					editable && plan ? (
+			{plan ? (
+				<LineupDialog
+					actions={
 						<ActionMenu
 							label="Team options"
 							icon="more"
@@ -287,65 +155,98 @@ const TeamPanelContent = ({
 										},
 										{
 											id: "regenerate",
-											label: "Regenerate teams",
+											label: "Rebuild lineup",
 											icon: "users",
-											isDisabled:
-												!canGenerate ||
-												eventAttendees(data, event.id, partId).length < 2,
+											isDisabled: !canGenerate,
 											onSelect: (): void => setOptions(true),
 										},
 									],
 								},
 							]}
 						/>
-					) : undefined
-				}
-				immersive={editable && Boolean(plan)}
-				preview={
-					plan?.published ? (
-						<TeamLineupPreview plan={plan} playerPersonId={playerPersonId} />
-					) : (
-						<Surface>
-							<EmptyState title="Teams not published" />
-						</Surface>
-					)
-				}
-				openRequest={generated?.revision}
-				label={plan ? "Edit" : editable ? "Generate teams" : "View team status"}
-			>
-				{content}
-			</LineupDialog>
-		</>
+					}
+					label="Edit lineup"
+					openRequest={generated}
+					preview={
+						plan.published ? (
+							<TeamLineupPreview plan={plan} />
+						) : (
+							<Text variant="small" tone="secondary">
+								Draft · Only coaches can see this lineup.
+							</Text>
+						)
+					}
+				>
+					{(onClose) => (
+						<LineupEditor
+							plan={plan}
+							resetRevision={generated}
+							onClose={onClose}
+						/>
+					)}
+				</LineupDialog>
+			) : (
+				<Surface padding="sm">
+					<SectionHeading
+						action={
+							<Button
+								label="Set lineup"
+								prefix="users"
+								isDisabled={busy}
+								onPress={(): void => setOptions(true)}
+							/>
+						}
+					>
+						{part?.title ?? "Lineup"}
+					</SectionHeading>
+					<Text variant="small" tone="secondary">
+						{attending} attending
+					</Text>
+				</Surface>
+			)}
+			{copyState !== "ready" ? (
+				<Text
+					variant="caption"
+					tone={copyState === "failed" ? "danger" : "secondary"}
+				>
+					{copyState === "copied"
+						? "Teams copied"
+						: "Couldn’t copy teams. Try again."}
+				</Text>
+			) : undefined}
+		</Stack>
 	);
 };
 
 export const TeamPanel = ({
 	event,
-	partId,
-	readOnly = false,
-	showHeading = true,
-	inline = false,
 	playerPersonId,
-}: {
-	event: ClubEvent;
-	partId?: string;
-	readOnly?: boolean;
-	showHeading?: boolean;
-	inline?: boolean;
-	playerPersonId?: string;
-}): ReactElement => {
+}: Props): ReactElement | undefined => {
 	const { data } = useApp();
-	const selectedPart =
-		partId ?? practiceLineupPart(event, data.teams, readOnly);
+	const [selection, setSelection] = useState<string>();
+	if (
+		!supportsLineup(event) &&
+		!data.teams.some((plan) => plan.eventId === event.id)
+	)
+		return undefined;
+	const parts = lineupParts(event);
+	const partId =
+		parts.find((part) => part.id === selection)?.id ??
+		practiceLineupPart(event, data.teams, Boolean(playerPersonId));
 	return (
 		<Stack gap="sm">
+			{parts.length > 1 ? (
+				<SegmentedControl
+					label="Game"
+					value={partId ?? ""}
+					options={parts.map((part) => ({ value: part.id, label: part.title }))}
+					onValueChange={setSelection}
+				/>
+			) : undefined}
 			<TeamPanelContent
-				key={JSON.stringify([event.id, selectedPart])}
+				key={JSON.stringify([event.id, partId])}
 				event={event}
-				partId={selectedPart}
-				readOnly={readOnly}
-				showHeading={showHeading}
-				inline={inline}
+				partId={partId}
 				playerPersonId={playerPersonId}
 			/>
 		</Stack>

@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Avatar } from "./avatar";
 import { useButtonHaptics } from "./haptics";
 import { Icon } from "./icon";
@@ -26,7 +27,7 @@ export const ContextTrigger = ({
 	const haptic = useButtonHaptics();
 	const [focused, setFocused] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={`${label}, ${value}`}
 			aria-expanded={isOpen}
@@ -74,6 +75,6 @@ export const ContextTrigger = ({
 				</Text>
 				<Icon name="chevronDown" size="sm" tone="secondary" />
 			</View>
-		</Pressable>
+		</ActionTarget>
 	);
 };

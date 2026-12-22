@@ -1,16 +1,7 @@
 import { type ReactElement, useState } from "react";
-import { useApp } from "../demo/app-state";
-import {
-	Button,
-	Checkbox,
-	Dialog,
-	List,
-	Stack,
-	Text,
-	Toggle,
-} from "../design-system";
-import { clubPrograms } from "../domain/programs";
+import { Button, Dialog, Stack, Text, Toggle } from "../design-system";
 import * as Clipboard from "../platform/clipboard";
+import { CoachProgramChoices } from "./coach-program-choices";
 import { useFormTask } from "./use-form-task";
 
 export const StaffInviteForm = ({
@@ -25,7 +16,6 @@ export const StaffInviteForm = ({
 	}) => Promise<string>;
 	onClose: () => void;
 }): ReactElement => {
-	const { data } = useApp();
 	const task = useFormTask();
 	const [admin, setAdmin] = useState(false);
 	const [programs, setPrograms] = useState<string[]>([]);
@@ -102,30 +92,14 @@ export const StaffInviteForm = ({
 								}}
 							/>
 						) : undefined}
-						<Text variant="label">Coaching access</Text>
-						<List>
-							{clubPrograms(data)
-								.filter(
-									(program) =>
-										!program.archived && program.status !== "completed",
-								)
-								.map((program) => (
-									<Checkbox
-										key={program.id}
-										label={program.name}
-										checked={programs.includes(program.id)}
-										isDisabled={task.busy}
-										onChange={(checked): void => {
-											setPrograms((current) =>
-												checked
-													? [...current, program.id]
-													: current.filter((id) => id !== program.id),
-											);
-											setVerified(false);
-										}}
-									/>
-								))}
-						</List>
+						<CoachProgramChoices
+							selected={programs}
+							disabled={task.busy}
+							onChange={(value): void => {
+								setPrograms(value);
+								setVerified(false);
+							}}
+						/>
 						<Toggle
 							label="I will share this invite only with trusted staff"
 							value={verified}

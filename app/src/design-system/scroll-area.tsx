@@ -89,6 +89,10 @@ export const ScrollArea = ({
 	const viewportContent = (
 		<Animated.ScrollView
 			ref={scroll}
+			keyboardShouldPersistTaps="handled"
+			keyboardDismissMode={
+				horizontal ? "none" : Platform.OS === "ios" ? "interactive" : "on-drag"
+			}
 			{...props}
 			horizontal={horizontal}
 			style={scrollStyle}

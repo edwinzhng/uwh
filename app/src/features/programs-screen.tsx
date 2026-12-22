@@ -12,6 +12,7 @@ import {
 	Stack,
 	Tabs,
 	Text,
+	useRouteSelection,
 } from "../design-system";
 import { eventTimeRange } from "../domain/event-card-presentation";
 import {
@@ -24,8 +25,10 @@ import {
 	programDraft,
 } from "../domain/programs";
 import { ClubShell } from "./club-shell";
+import { ProgramCoachingRoster } from "./program-coaching-roster";
 import { ProgramDetails } from "./program-details";
 import { ProgramEditor } from "./program-editor";
+import { SeasonSettings } from "./season-settings";
 import { useFormTask } from "./use-form-task";
 import { useOperationKey } from "./use-operation-key";
 import { useReviewFlow } from "./use-review-flow";
@@ -34,7 +37,7 @@ export const ProgramsScreen = (): ReactElement => {
 	const { data, account, dispatch } = useApp();
 	const review = useReviewFlow();
 	const router = useRouter();
-	const { id } = useLocalSearchParams<{ id?: string }>();
+	const { id, tab } = useLocalSearchParams<{ id?: string; tab?: string }>();
 	const selected = clubPrograms(data).find((program) => program.id === id);
 	const [editing, setEditing] = useState<ClubProgram | "new" | undefined>(() =>
 		review === "program-create"
@@ -43,7 +46,18 @@ export const ProgramsScreen = (): ReactElement => {
 				? clubPrograms(data).at(0)
 				: undefined,
 	);
-	const [filter, setFilter] = useState<"active" | "archived">("active");
+	const selection = useRouteSelection(tab ?? "active", (next): void =>
+		router.setParams({ tab: next }),
+	);
+	const staff = account.admin || account.coachPrograms.length > 0;
+	const filter =
+		selection.value === "seasons" && account.admin
+			? "seasons"
+			: selection.value === "coaches" && staff
+				? "coaches"
+				: selection.value === "archived"
+					? "archived"
+					: "active";
 	const [deleting, setDeleting] = useState<ClubProgram>();
 	const task = useFormTask();
 	const operationKey = useOperationKey();
@@ -87,11 +101,11 @@ export const ProgramsScreen = (): ReactElement => {
 			}
 			actionPlacement="inline"
 			action={
-				account.admin ? (
+				account.admin && (selected || filter === "active") ? (
 					<Button
 						label={selected ? "Edit program" : "New program"}
 						roleTone="admin"
-						prefix="plus"
+						prefix={selected ? "edit" : "plus"}
 						onPress={(): void => setEditing(selected ?? "new")}
 					/>
 				) : undefined
@@ -106,86 +120,105 @@ export const ProgramsScreen = (): ReactElement => {
 						value={filter}
 						options={[
 							{ value: "active", label: "Active" },
+							...(staff
+								? [{ value: "coaches" as const, label: "Coaches" }]
+								: []),
+							...(account.admin
+								? [{ value: "seasons" as const, label: "Seasons" }]
+								: []),
 							{ value: "archived", label: "Archived" },
 						]}
-						onValueChange={setFilter}
+						onValueChange={selection.select}
+						hideLabel
 					/>
-					{programs.map((program) => (
-						<NavigationCard
-							key={program.id}
-							title={program.name}
-							icon="layers"
-							label={`View ${program.name}`}
-							description={[
-								`${data.members.filter((member) => !member.archived && !member.mergedInto && member.programs.includes(program.id)).length} members`,
-								program.schedule
-									? `${eventTimeRange(program.schedule.start, program.schedule.end)} · ${program.schedule.venue}`
-									: undefined,
-							]
-								.filter(Boolean)
-								.join(" · ")}
-							onPress={(): void =>
-								router.push({
-									pathname: "/programs",
-									params: { id: program.id },
-								})
-							}
-							trailing={
-								program.archived ? <Badge label="Archived" /> : undefined
-							}
-							accessory={
-								account.admin ? (
-									<RoleScope tone="admin">
-										<ActionMenu
-											label={`Actions for ${program.name}`}
-											icon="more"
-											groups={[
-												{
-													id: "program",
-													items: [
+					{filter === "coaches" ? (
+						<ProgramCoachingRoster />
+					) : filter === "seasons" && account.admin ? (
+						<SeasonSettings />
+					) : (
+						<>
+							{programs.map((program) => (
+								<NavigationCard
+									key={program.id}
+									title={program.name}
+									icon="layers"
+									label={`View ${program.name}`}
+									description={[
+										`${data.members.filter((member) => !member.archived && !member.mergedInto && member.programs.includes(program.id)).length} members`,
+										program.schedule
+											? `${eventTimeRange(program.schedule.start, program.schedule.end)} · ${program.schedule.venue}`
+											: undefined,
+									]
+										.filter(Boolean)
+										.join(" · ")}
+									onPress={(): void =>
+										router.push({
+											pathname: "/programs",
+											params: { id: program.id },
+										})
+									}
+									trailing={
+										program.archived ? <Badge label="Archived" /> : undefined
+									}
+									accessory={
+										account.admin ? (
+											<RoleScope tone="admin">
+												<ActionMenu
+													label={`Actions for ${program.name}`}
+													icon="more"
+													groups={[
 														{
-															id: "edit",
-															label: "Edit",
-															icon: "edit",
-															onSelect: (): void => setEditing(program),
+															id: "program",
+															items: [
+																{
+																	id: "edit",
+																	label: "Edit",
+																	icon: "edit",
+																	onSelect: (): void => setEditing(program),
+																},
+																{
+																	id: "archive",
+																	label: program.archived
+																		? "Restore"
+																		: "Archive",
+																	icon: program.archived ? "reply" : "archive",
+																	onSelect: (): void => {
+																		void archive(program);
+																	},
+																	isDisabled: task.busy,
+																},
+																{
+																	id: "delete",
+																	label: "Delete unused program",
+																	icon: "trash",
+																	tone: "danger",
+																	onSelect: (): void => {
+																		task.clear();
+																		setDeleting(program);
+																	},
+																	isDisabled: task.busy,
+																},
+															],
 														},
-														{
-															id: "archive",
-															label: program.archived ? "Restore" : "Archive",
-															icon: program.archived ? "reply" : "archive",
-															onSelect: (): void => {
-																void archive(program);
-															},
-															isDisabled: task.busy,
-														},
-														{
-															id: "delete",
-															label: "Delete unused program",
-															icon: "trash",
-															tone: "danger",
-															onSelect: (): void => {
-																task.clear();
-																setDeleting(program);
-															},
-															isDisabled: task.busy,
-														},
-													],
-												},
-											]}
-										/>
-									</RoleScope>
-								) : undefined
-							}
-						/>
-					))}
-					{!programs.length ? (
-						<EmptyState
-							title={
-								filter === "archived" ? "No archived programs" : "No programs"
-							}
-						/>
-					) : undefined}
-					{task.error ? <Text tone="danger">{task.error}</Text> : undefined}
+													]}
+												/>
+											</RoleScope>
+										) : undefined
+									}
+								/>
+							))}
+							{!programs.length ? (
+								<EmptyState
+									title={
+										filter === "archived"
+											? "No archived programs"
+											: "No programs"
+									}
+								/>
+							) : undefined}
+							{task.error ? <Text tone="danger">{task.error}</Text> : undefined}
+						</>
+					)}
 				</Stack>
 			)}
 

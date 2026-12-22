@@ -1,10 +1,11 @@
 import { type ReactElement, useContext, useState } from "react";
 import {
 	Text as NativeText,
-	Pressable,
+	Platform,
 	View,
 	type ViewStyle,
 } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Badge } from "./badge";
 import { buttonColors } from "./button-colors";
 import { activateButton } from "./button-feedback";
@@ -13,12 +14,15 @@ import { ButtonSpinner } from "./button-spinner";
 import { FloatingControlContext } from "./floating-control-context";
 import { useButtonHaptics } from "./haptics";
 import { Icon } from "./icon";
+import { buttonGlassStyle } from "./native-control-policy";
 import { roleGlow } from "./role-glow";
 import { useRoleTone } from "./role-scope";
 import { useTheme } from "./theme";
 import { control, corners, font, geometry, space, typography } from "./tokens";
 import { ToolbarHighlight } from "./toolbar-highlight";
 import { useControlSize } from "./use-control-size";
+import { useMotion } from "./use-motion";
+import { useNativeGlass } from "./use-native-glass";
 
 export const ButtonControl = ({
 	label,
@@ -42,7 +46,10 @@ export const ButtonControl = ({
 }: ButtonProps): ReactElement => {
 	const theme = useTheme();
 	const roleTone = useRoleTone(explicitRole);
-	const floating = useContext(FloatingControlContext) && variant === "ghost";
+	const inToolbar = useContext(FloatingControlContext);
+	const floating = inToolbar && variant === "ghost";
+	const Glass = useNativeGlass();
+	const motion = useMotion();
 	const [attempted, setAttempted] = useState(false);
 	const haptic = useButtonHaptics();
 	const defaultSize = useControlSize();
@@ -74,12 +81,26 @@ export const ButtonControl = ({
 	const glyph = icon ?? prefix;
 	const filter = density === "filter";
 	const inline = density === "inline";
+	const ripple = Platform.OS === "android" && motion && !blocked && !inline;
 	const faceSize = inline
 		? typography.h4.lineHeight
 		: filter || density === "compact"
 			? geometry.compactControl
 			: controlSize;
 	const textStyle = filter || inline ? typography.small : control.typography;
+	const glassStyle =
+		Glass && buttonGlassStyle(variant, density, inToolbar, isSelected);
+	const glass = Glass && glassStyle !== undefined && !isDisabled;
+	const filled = glassStyle === "tinted";
+	const Face = glass ? Glass : View;
+	const surface = glass
+		? {
+				glassEffectStyle: "regular" as const,
+				isInteractive: motion && !blocked,
+				colorScheme: theme.mode,
+				tintColor: filled ? colors.background : undefined,
+			}
+		: undefined;
 	const faceStyle: ViewStyle = {
 		flexDirection: "row",
 		alignItems: "center",
@@ -102,20 +123,26 @@ export const ButtonControl = ({
 			: compact || filter
 				? space.xxs
 				: control.paddingY,
-		borderRadius: round ? faceSize / 2 : corners.button,
+		borderRadius:
+			glassStyle || floating
+				? corners.pill
+				: round
+					? faceSize / 2
+					: corners.button,
 		boxShadow:
 			roleTone && !blocked ? roleGlow(roleTone, theme.mode) : undefined,
 		borderWidth: geometry.border,
-		borderColor: colors.border,
+		borderColor: glass ? "transparent" : colors.border,
 		outlineWidth: focused ? geometry.focus : 0,
 		outlineOffset: geometry.focus,
 		outlineColor: theme.focus,
-		backgroundColor: colors.background,
+		backgroundColor: glass && !filled ? "transparent" : colors.background,
 	};
 	return (
 		<>
-			<Pressable
+			<ActionTarget
 				testID={testID}
+				android_ripple={ripple ? { foreground: true } : undefined}
 				hitSlop={
 					inline
 						? { top: space.xxs, bottom: space.xxs, left: 0, right: 0 }
@@ -131,8 +158,11 @@ export const ButtonControl = ({
 					selected: isSelected,
 				}}
 				style={{
+					borderRadius: ripple ? faceStyle.borderRadius : undefined,
+					overflow: ripple ? "hidden" : undefined,
 					alignSelf: icon ? "center" : undefined,
-					minHeight: inline ? faceSize : controlSize,
+					minHeight:
+						inline && controlSize < geometry.touch ? faceSize : controlSize,
 					minWidth: icon || compact ? controlSize : undefined,
 					maxWidth: "100%",
 					justifyContent: "center",
@@ -163,7 +193,7 @@ export const ButtonControl = ({
 				onHoverIn={(): void => setHovered(true)}
 				onHoverOut={(): void => setHovered(false)}
 			>
-				<View style={faceStyle}>
+				<Face {...surface} style={faceStyle}>
 					{floating ? (
 						<ToolbarHighlight active={!blocked && (hovered || pressed)} />
 					) : undefined}
@@ -173,7 +203,7 @@ export const ButtonControl = ({
 					) : glyph ? (
 						<Icon
 							name={glyph}
-							size={icon ? "md" : "sm"}
+							size={icon && icon !== "close" ? "md" : "sm"}
 							color={colors.foreground}
 						/>
 					) : undefined}
@@ -196,8 +226,8 @@ export const ButtonControl = ({
 					{count !== undefined ? (
 						<Badge label={String(count)} compact />
 					) : undefined}
-				</View>
-			</Pressable>
+				</Face>
+			</ActionTarget>
 			{attempted && validationError && !blocked ? (
 				<NativeText
 					accessibilityRole="alert"

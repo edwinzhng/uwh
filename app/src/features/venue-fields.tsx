@@ -24,18 +24,20 @@ export const VenueFields = ({
 			<Surface key={venue.id} variant="subtle">
 				<Stack gap="sm">
 					<Row justify="between">
-						<Field
-							label={`Venue ${index + 1} name`}
-							value={venue.name}
-							onValueChange={(name): void =>
-								onChange(
-									venues.map((entry) =>
-										entry.id === venue.id ? { ...entry, name } : entry,
-									),
-								)
-							}
-							isDisabled={isDisabled}
-						/>
+						<Stack grow>
+							<Field
+								label={`Venue ${index + 1} name`}
+								value={venue.name}
+								onValueChange={(name): void =>
+									onChange(
+										venues.map((entry) =>
+											entry.id === venue.id ? { ...entry, name } : entry,
+										),
+									)
+								}
+								isDisabled={isDisabled}
+							/>
+						</Stack>
 						<IconButton
 							icon="close"
 							label={`Remove ${venue.name || `venue ${index + 1}`}`}

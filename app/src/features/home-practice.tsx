@@ -20,6 +20,7 @@ import {
 import { scheduleCardTone } from "../domain/event-response-presentation";
 import { signupState } from "../domain/event-time";
 import { householdMembers } from "../domain/home";
+import { attendingCount } from "../domain/response-index";
 import { venueName } from "../domain/venue";
 import { EventAttendeesPreview } from "./event-attendees-preview";
 import { HomePracticeLineup } from "./home-practice-lineup";
@@ -75,11 +76,7 @@ export const HomePractice = ({
 						!event.cancelled ? (
 							<EventAttendeesPreview
 								event={event}
-								attendanceCount={
-									data.responses.filter(
-										(r) => r.eventId === event.id && r.response === "going",
-									).length
-								}
+								attendanceCount={attendingCount(data.responses, event.id)}
 							/>
 						) : undefined
 					}

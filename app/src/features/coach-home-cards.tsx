@@ -67,14 +67,16 @@ const CoachCards = ({
 					<Text variant="small">
 						{value.players.youth} youth (U19) · {value.players.women} women
 					</Text>
-					{value.players.divisions.map((division) => (
-						<Row key={division.label} justify="between" gap="xs">
-							<Text variant="caption">{division.label}</Text>
-							<Text variant="caption" weight="semibold">
-								{division.count}
-							</Text>
-						</Row>
-					))}
+					{value.players.divisions
+						.filter((division) => division.count > 0)
+						.map((division) => (
+							<Row key={division.label} justify="between" gap="xs">
+								<Text variant="caption">{division.label}</Text>
+								<Text variant="caption" weight="semibold">
+									{division.count}
+								</Text>
+							</Row>
+						))}
 					{value.players.unknownDivisions ? (
 						<Text variant="caption" tone="secondary">
 							{value.players.unknownDivisions} without a division

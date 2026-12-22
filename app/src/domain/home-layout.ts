@@ -38,10 +38,10 @@ export const availableHomeCards = (
 	const staff = coach || account.admin;
 	return view === "coaching" && coach
 		? [
-				"club_stats",
-				"practice_progress",
-				"next_coaching",
 				...personal,
+				"next_coaching",
+				"practice_progress",
+				"club_stats",
 				"coach_tasks",
 				"coach_tools",
 			]

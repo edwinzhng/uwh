@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Avatar } from "./avatar";
 import { Icon, type IconName } from "./icon";
 import { type PickerLayoutKind, pickerTriggerWidth } from "./picker-layout";
@@ -37,7 +38,7 @@ export const PickerTrigger = ({
 	const inDialog = usePickerSizing();
 	const [focused, setFocused] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={`${label}, ${value}`}
 			accessibilityState={{ expanded: isOpen, disabled: isDisabled }}
@@ -91,6 +92,6 @@ export const PickerTrigger = ({
 				</Text>
 				<Icon name={icon} size="sm" tone={tone ?? "secondary"} />
 			</View>
-		</Pressable>
+		</ActionTarget>
 	);
 };

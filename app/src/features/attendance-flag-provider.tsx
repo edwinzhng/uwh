@@ -1,5 +1,11 @@
 import { useMutation, useQuery } from "convex/react";
-import { type ReactElement, type ReactNode, useState } from "react";
+import {
+	type ContextType,
+	type ReactElement,
+	type ReactNode,
+	useMemo,
+	useState,
+} from "react";
 import { api } from "../../convex/_generated/api";
 import { useApp } from "../demo/app-state";
 import { Stack, Text } from "../design-system";
@@ -11,23 +17,25 @@ type Props = { eventId: string; children: ReactNode };
 const LiveFlags = ({ eventId, children }: Props): ReactElement => {
 	const flags = useQuery(api.attendance_reports.eventFlags, { eventId });
 	const save = useMutation(api.attendance_reports.setFlag);
-	const task = useTask();
+	const { busy, error, run } = useTask();
+	const value = useMemo<ContextType<typeof AttendanceFlagContext>>(
+		() => ({
+			flags: flags ?? [],
+			busy: busy || !flags,
+			set: (personId, kind, partId): void => {
+				void run(async (): Promise<void> => {
+					await save({ eventId, personId, kind, partId });
+				});
+			},
+		}),
+		[flags, busy, run, eventId, save],
+	);
 	return (
-		<AttendanceFlagContext.Provider
-			value={{
-				flags: flags ?? [],
-				busy: task.busy || !flags,
-				set: (personId, kind, partId): void => {
-					void task.run(async (): Promise<void> => {
-						await save({ eventId, personId, kind, partId });
-					});
-				},
-			}}
-		>
+		<AttendanceFlagContext.Provider value={value}>
 			<Stack>
-				{task.error ? (
+				{error ? (
 					<Text tone="danger" variant="small">
-						{task.error}
+						{error}
 					</Text>
 				) : undefined}
 				{children}
@@ -37,35 +45,37 @@ const LiveFlags = ({ eventId, children }: Props): ReactElement => {
 };
 const PreviewFlags = ({ children, eventId }: Props): ReactElement => {
 	const { dispatch } = useApp();
-	const task = useTask();
+	const { busy, run } = useTask();
 	const [flags, setFlags] = useState<ReportFlag[]>([]);
+	const value = useMemo<ContextType<typeof AttendanceFlagContext>>(
+		() => ({
+			flags,
+			busy,
+			set: (personId, kind, partId): void => {
+				void run(async (): Promise<void> => {
+					if (
+						kind === "addition" &&
+						!(await dispatch({
+							type: "attendance",
+							eventId,
+							personId,
+							partId,
+							attendance: "present",
+							lateAddition: true,
+						}))
+					)
+						throw new Error("Couldn’t add player. Try again.");
+					setFlags((current) => [
+						...current.filter((flag) => flag.personId !== personId),
+						...(kind ? [{ eventId, personId, kind }] : []),
+					]);
+				});
+			},
+		}),
+		[flags, busy, run, eventId, dispatch],
+	);
 	return (
-		<AttendanceFlagContext.Provider
-			value={{
-				flags,
-				busy: task.busy,
-				set: (personId, kind, partId): void => {
-					void task.run(async (): Promise<void> => {
-						if (
-							kind === "addition" &&
-							!(await dispatch({
-								type: "attendance",
-								eventId,
-								personId,
-								partId,
-								attendance: "present",
-								lateAddition: true,
-							}))
-						)
-							throw new Error("Couldn’t add player. Try again.");
-						setFlags((current) => [
-							...current.filter((flag) => flag.personId !== personId),
-							...(kind ? [{ eventId, personId, kind }] : []),
-						]);
-					});
-				},
-			}}
-		>
+		<AttendanceFlagContext.Provider value={value}>
 			{children}
 		</AttendanceFlagContext.Provider>
 	);

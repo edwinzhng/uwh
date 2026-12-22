@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { type ReactElement, useState } from "react";
 import { newId, useApp, useAppStatus } from "../demo/app-state";
 import {
@@ -31,6 +31,7 @@ export const SettingsScreen = (): ReactElement => {
 	const { data, account, dispatch, source } = useApp();
 	const { busy } = useAppStatus();
 	const router = useRouter();
+	const { section } = useLocalSearchParams<{ section?: string }>();
 	const [venues, setVenues] = useState(
 		(data.venues ?? []).map((venue, index) => parseVenue(venue, String(index))),
 	);
@@ -59,6 +60,12 @@ export const SettingsScreen = (): ReactElement => {
 			setTrackerName("");
 		}
 	};
+	if (section === "access" && account.admin)
+		return (
+			<ClubShell title="Coach access">
+				<AccessPanel />
+			</ClubShell>
+		);
 	return (
 		<ClubShell
 			title="Club settings"

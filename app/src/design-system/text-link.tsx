@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable } from "react-native";
+import { ActionTarget } from "./action-target";
+
 import { Text } from "./text";
 import { useTheme } from "./theme";
 import { corners, geometry, space } from "./tokens";
@@ -27,7 +28,7 @@ export const TextLink = ({
 	const [hovered, setHovered] = useState(false);
 	const [focused, setFocused] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole={role}
 			accessibilityLabel={accessibilityLabel ?? label}
 			accessibilityState={{ disabled: isDisabled }}
@@ -58,6 +59,6 @@ export const TextLink = ({
 			<Text variant="small" tone="secondary" underline>
 				{label}
 			</Text>
-		</Pressable>
+		</ActionTarget>
 	);
 };

@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Badge } from "./badge";
 import { Icon } from "./icon";
 import type { SegmentOptionProps } from "./segment-option-props";
@@ -22,7 +23,7 @@ export const SegmentOption = ({
 	const selectedBackground = theme.background.selected;
 	const foreground = isSelected ? theme.text.primary : theme.text.secondary;
 	return (
-		<Pressable
+		<ActionTarget
 			accessible
 			focusable={!isDisabled}
 			accessibilityRole="radio"
@@ -37,6 +38,7 @@ export const SegmentOption = ({
 			onHoverIn={(): void => setHovered(true)}
 			onHoverOut={(): void => setHovered(false)}
 			style={({ pressed }) => ({
+				minWidth: geometry.touch,
 				minHeight: height,
 				width: icon ? height : undefined,
 				paddingHorizontal: icon ? space.none : control.paddingX,
@@ -88,6 +90,6 @@ export const SegmentOption = ({
 			{count !== undefined ? (
 				<Badge label={String(count)} compact />
 			) : undefined}
-		</Pressable>
+		</ActionTarget>
 	);
 };

@@ -5,6 +5,8 @@ import { previewGlassColors, useGlassPreview } from "./glass-preview-context";
 import { materialColors } from "./materials";
 import { useTheme } from "./theme";
 import { corners, geometry, type SpaceToken, space } from "./tokens";
+import { useMotion } from "./use-motion";
+import { useNativeGlass } from "./use-native-glass";
 
 type Props = {
 	children: ReactNode;
@@ -30,6 +32,19 @@ export const GlassPanel = ({
 		? previewGlassColors(theme.mode === "dark", treatment)
 		: undefined;
 	const seamlessEdges = seamless && Platform.OS === "ios";
+	const Glass = useNativeGlass();
+	const motion = useMotion();
+	if (Glass && seamlessEdges)
+		return (
+			<Glass
+				glassEffectStyle="regular"
+				colorScheme={theme.mode}
+				isInteractive={interactive && motion}
+				style={{ borderRadius: corners[shape], padding: space[padding] }}
+			>
+				{children}
+			</Glass>
+		);
 	return (
 		<View
 			nativeID={interactive ? `floating-control-${id}` : undefined}

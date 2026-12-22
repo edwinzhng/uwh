@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { ContentReveal } from "./content-reveal";
 import { Icon } from "./icon";
 import { useTheme } from "./theme";
@@ -89,7 +90,7 @@ export const ToastCard = ({
 					</Text>
 				) : undefined}
 			</View>
-			<Pressable
+			<ActionTarget
 				accessibilityRole="button"
 				accessibilityLabel="Dismiss notification"
 				onPress={onExpire}
@@ -107,7 +108,7 @@ export const ToastCard = ({
 				})}
 			>
 				<Icon name="close" size="sm" tone="secondary" />
-			</Pressable>
+			</ActionTarget>
 		</View>
 	);
 };

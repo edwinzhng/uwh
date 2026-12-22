@@ -63,10 +63,7 @@ export const EventSummary = ({
 					<View
 						style={{
 							minWidth: geometry.touch,
-							paddingHorizontal: space.xxs,
-							paddingVertical: space.xxs,
-							borderRadius: corners.control,
-							backgroundColor: theme.background.tertiary,
+							padding: space.xxs,
 						}}
 					>
 						{dateLayout === "rail" ? (

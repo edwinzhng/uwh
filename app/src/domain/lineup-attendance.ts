@@ -12,8 +12,8 @@ export const reconcileLineupAttendance = (
 		throw new Error("This lineup changed. Reopen it before saving or undoing.");
 	const present = new Set(attendees);
 	const previous = plan.draftLineup ?? lineupSnapshot(plan);
-	const included = lineupPeople(previous).filter((id) => present.has(id));
-	const excluded = attendees.filter((id) => !included.includes(id));
+	const included = new Set(lineupPeople(previous));
+	const excluded = attendees.filter((id) => !included.has(id));
 	const groupFor = (personId: string): string =>
 		plan.separateYouth
 			? (previous.positions.find((entry) => entry.personId === personId)
@@ -41,35 +41,31 @@ export const reconcileLineupAttendance = (
 		captains: previous.captains?.filter((entry) => present.has(entry.personId)),
 		referees: previous.referees?.filter((entry) => present.has(entry.personId)),
 	};
-	const snapshot = (previous.fieldSlots ?? [])
-		.filter((entry) => !present.has(entry.personId))
-		.reduce((current, departed) => {
-			const side = previous.black.includes(departed.personId)
-				? "black"
-				: "white";
-			const bench = side === "black" ? "blackBench" : "whiteBench";
-			const group = groupFor(departed.personId);
-			const replacement = current.rotationSlots?.find(
-				(entry) =>
-					entry.slot === departed.slot &&
-					current[bench].includes(entry.personId) &&
-					groupFor(entry.personId) === group,
-			);
-			return replacement
-				? {
-						...current,
-						[side]: [...current[side], replacement.personId],
-						[bench]: current[bench].filter((id) => id !== replacement.personId),
-						fieldSlots: [...(current.fieldSlots ?? []), replacement],
-						rotationSlots: current.rotationSlots?.filter(
-							(entry) => entry.personId !== replacement.personId,
-						),
-					}
-				: current;
-		}, retained);
+	const black = new Set(previous.black);
+	for (const departed of previous.fieldSlots ?? []) {
+		if (present.has(departed.personId)) continue;
+		const side = black.has(departed.personId) ? "black" : "white";
+		const bench = side === "black" ? "blackBench" : "whiteBench";
+		const group = groupFor(departed.personId);
+		const replacement = retained.rotationSlots?.find(
+			(entry) =>
+				entry.slot === departed.slot &&
+				retained[bench].includes(entry.personId) &&
+				groupFor(entry.personId) === group,
+		);
+		if (!replacement) continue;
+		retained[side].push(replacement.personId);
+		retained[bench] = retained[bench].filter(
+			(id) => id !== replacement.personId,
+		);
+		retained.fieldSlots?.push(replacement);
+		retained.rotationSlots = retained.rotationSlots?.filter(
+			(entry) => entry.personId !== replacement.personId,
+		);
+	}
 	return saveLineupDraft(
 		{ ...plan, attendees, excludedPersonIds: excluded },
-		snapshot,
+		retained,
 		expectedRevision,
 	);
 };

@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Avatar } from "./avatar";
 import { Icon } from "./icon";
 import { InteractionHighlight } from "./interaction-highlight";
@@ -22,7 +23,7 @@ export const PopupRow = ({
 	const [focused, setFocused] = useState(false);
 	const [hovered, setHovered] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole={
 				isChecked !== undefined
 					? "checkbox"
@@ -109,6 +110,6 @@ export const PopupRow = ({
 					) : undefined}
 				</>
 			)}
-		</Pressable>
+		</ActionTarget>
 	);
 };

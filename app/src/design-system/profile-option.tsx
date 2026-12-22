@@ -1,5 +1,5 @@
 import { type ReactElement, useState } from "react";
-import { Pressable } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Avatar } from "./avatar";
 import { Icon } from "./icon";
 import { interactiveRow } from "./interactive-row-layout";
@@ -26,7 +26,7 @@ export const ProfileOption = ({
 	const [focused, setFocused] = useState(false);
 	const [hovered, setHovered] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={`View ${name}'s profile`}
 			accessibilityState={{ selected: isSelected }}
@@ -64,6 +64,6 @@ export const ProfileOption = ({
 				</Stack>
 				{isSelected ? <Icon name="check" /> : undefined}
 			</Row>
-		</Pressable>
+		</ActionTarget>
 	);
 };

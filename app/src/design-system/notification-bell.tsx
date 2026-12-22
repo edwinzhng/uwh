@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Icon } from "./icon";
 import { NotificationMotion } from "./notification-motion";
 import { Text } from "./text";
@@ -25,7 +26,7 @@ export const NotificationBell = ({
 	const [pressed, setPressed] = useState(false);
 	const total = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={
 				countIsLimited
@@ -86,6 +87,6 @@ export const NotificationBell = ({
 					{label}
 				</Text>
 			) : undefined}
-		</Pressable>
+		</ActionTarget>
 	);
 };

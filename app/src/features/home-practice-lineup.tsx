@@ -10,7 +10,7 @@ import {
 } from "../design-system";
 import { eventResponse } from "../domain/app-rules";
 import type { ClubEvent } from "../domain/app-types";
-import { canCreateEventLineup } from "../domain/event-lineups";
+import { canCreateEventLineup, supportsLineup } from "../domain/event-lineups";
 import {
 	type HomeLineupAssignment,
 	homeLineupAssignments,
@@ -76,8 +76,9 @@ export const HomePracticeLineup = ({
 }: {
 	event: ClubEvent;
 	personId: string;
-}): ReactElement => {
+}): ReactElement | undefined => {
 	const { data, source } = useApp();
+	if (!supportsLineup(event)) return undefined;
 	return source === "convex" ? (
 		<LiveLineup eventId={event.id} personId={personId} />
 	) : (

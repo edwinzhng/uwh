@@ -39,6 +39,9 @@ export const canCreateEventLineup = (
 		? lineupParts(event).some((part) => part.id === partId)
 		: !partId && (event.kind === "hockey" || event.kind === "program"));
 
+export const supportsLineup = (event: ClubEvent): boolean =>
+	canCreateEventLineup(event, practiceLineupPart(event, []));
+
 export const publishedEventLineups = (
 	event: ClubEvent,
 	plans: readonly TeamPlan[],

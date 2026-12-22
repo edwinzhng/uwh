@@ -16,7 +16,7 @@ export const PartResponseControls = ({
 	hideLabel = false,
 	firstDivider = true,
 	compactRows = false,
-	isPending,
+	getCurrent,
 	onRespond,
 }: {
 	event: ClubEvent;
@@ -28,7 +28,7 @@ export const PartResponseControls = ({
 	hideLabel?: boolean;
 	firstDivider?: boolean;
 	compactRows?: boolean;
-	isPending: () => boolean;
+	getCurrent: () => EventResponse;
 	onRespond: (
 		response: "going" | "unavailable" | "unanswered",
 		partIds?: string[],
@@ -52,20 +52,16 @@ export const PartResponseControls = ({
 							full={full}
 							disabled={disabled}
 							onRespond={(going): void => {
+								const latest = getCurrent();
+								const saved = partResponse(latest, part.id);
 								if (
 									disabled ||
-									isPending() ||
-									(going && (response === "going" || response === "waiting")) ||
-									(!going && response === "unavailable")
+									(going && (saved === "going" || saved === "waiting")) ||
+									(!going && saved === "unavailable")
 								)
 									return;
-								const next = changedPartResponse(
-									event,
-									current,
-									part.id,
-									going,
-								);
-								if (current.seriesExpected && next.response === "unavailable")
+								const next = changedPartResponse(event, latest, part.id, going);
+								if (latest.seriesExpected && next.response === "unavailable")
 									setAbsence(true);
 								else
 									void onRespond(

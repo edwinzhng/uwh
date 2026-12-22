@@ -21,6 +21,18 @@ export const indexedEventResponse = (
 	personId: string,
 ): EventResponse | undefined =>
 	responseIndex(responses).get(eventId)?.get(personId);
+export const attendingCount = (
+	responses: readonly EventResponse[],
+	eventId: string,
+): number => {
+	const people = responseIndex(responses).get(eventId);
+	if (!people) return 0;
+	let count = 0;
+	for (const person of people.values()) {
+		if (person.response === "going") count++;
+	}
+	return count;
+};
 export const eventAtCapacity = (
 	responses: readonly EventResponse[],
 	eventId: string,

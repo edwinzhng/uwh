@@ -1,6 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { type ReactElement, useState } from "react";
-import { Text as NativeText, Pressable, View } from "react-native";
+import { Text as NativeText, View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Icon } from "./icon";
 import { Text } from "./text";
 import { useTheme } from "./theme";
@@ -30,7 +31,7 @@ export const PracticeBanner = ({
 	const [focused, setFocused] = useState(false);
 	const colors = practiceBannerColors[theme.mode];
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={`${label}: ${title}. ${detail}. ${attendance}. Open practice`}
 			onPress={onPress}
@@ -81,6 +82,6 @@ export const PracticeBanner = ({
 				{attendance}
 			</Text>
 			<Icon name="chevron" size="sm" tone="secondary" />
-		</Pressable>
+		</ActionTarget>
 	);
 };

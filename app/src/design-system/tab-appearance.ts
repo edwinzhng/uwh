@@ -1,10 +1,19 @@
 import { createContext, useContext } from "react";
 import { corners, space, type Theme } from "./tokens";
+import { useNativeGlass } from "./use-native-glass";
 
-export type TabAppearance = "current" | "inset" | "outline" | "underline";
+export type TabAppearance =
+	| "current"
+	| "inset"
+	| "outline"
+	| "underline"
+	| "glass";
 export const TabAppearanceContext = createContext<TabAppearance>("outline");
-export const useTabAppearance = (): TabAppearance =>
-	useContext(TabAppearanceContext);
+export const useTabAppearance = (): TabAppearance => {
+	const appearance = useContext(TabAppearanceContext);
+	const glass = useNativeGlass();
+	return glass && appearance === "outline" ? "glass" : appearance;
+};
 export const tabAppearance = (
 	appearance: TabAppearance,
 	theme: Theme,
@@ -33,6 +42,7 @@ export const tabAppearance = (
 				: "transparent",
 	selected:
 		appearance === "underline" ? theme.text.primary : theme.background.selected,
-	selectedBorder: appearance === "inset" ? theme.border : undefined,
+	selectedBorder:
+		appearance === "inset" || appearance === "glass" ? theme.border : undefined,
 	optionPadding: appearance === "current" ? space.xs : space.sm,
 });

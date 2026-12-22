@@ -64,8 +64,7 @@ export const LineupWorkspace = ({
 						padding: space.sm,
 						paddingTop: insets.top + space.sm,
 						paddingLeft: Math.max(space.sm, insets.left),
-						paddingRight:
-							Math.max(space.sm, insets.right) + geometry.touch + space.xs,
+						paddingRight: Math.max(space.sm, insets.right),
 					}}
 				>
 					<HeaderBackdrop />

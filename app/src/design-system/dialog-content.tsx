@@ -93,7 +93,7 @@ export const DialogContent = ({
 	const theme = useTheme();
 	const treatment = useGlassPreview();
 	const preview =
-		treatment && intent !== "lineup"
+		treatment && intent !== "lineup" && Platform.OS !== "android"
 			? previewGlassColors(theme.mode === "dark", treatment)
 			: undefined;
 	const insets = useSafeAreaInsets();

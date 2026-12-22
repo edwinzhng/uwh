@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
+import { motionEffects } from "../../packages/design-system/src/motion";
 import { createLoadingHold } from "../src/design-system/loading-hold";
 
+const minimum = motionEffects.loadingMinimum;
 const setup = (): {
 	changes: boolean[];
 	hold: ReturnType<typeof createLoadingHold>;
@@ -11,7 +13,7 @@ const setup = (): {
 	const changes: boolean[] = [];
 	const pending = new Map<number, { due: number; callback: () => void }>();
 	const hold = createLoadingHold({
-		minimum: 2000,
+		minimum,
 		onChange: (visible): void => {
 			changes.push(visible);
 		},
@@ -41,12 +43,12 @@ const setup = (): {
 	};
 };
 
-test("fast loading stays visible for two seconds, then disappears immediately", (): void => {
+test("fast loading hands off after the shared minimum", (): void => {
 	const { hold, changes, advance } = setup();
 	hold.setLoading(true);
-	advance(100);
+	advance(minimum / 2);
 	hold.setLoading(false);
-	advance(1899);
+	advance(minimum / 2 - 1);
 	expect(changes).toEqual([true]);
 	advance(1);
 	expect(changes).toEqual([true, false]);
@@ -66,14 +68,14 @@ test("new work cancels a pending dismissal and a new visible period gets its own
 	const { hold, changes, advance } = setup();
 	hold.setLoading(true);
 	hold.setLoading(false);
-	advance(1000);
+	advance(minimum / 2);
 	hold.setLoading(true);
-	advance(2000);
+	advance(minimum);
 	expect(changes).toEqual([true]);
 	hold.setLoading(false);
 	hold.setLoading(true);
 	hold.setLoading(false);
-	advance(1999);
+	advance(minimum - 1);
 	expect(changes).toEqual([true, false, true]);
 	advance(1);
 	expect(changes).toEqual([true, false, true, false]);

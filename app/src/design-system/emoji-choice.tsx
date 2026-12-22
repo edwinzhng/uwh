@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
+import { ActionTarget } from "./action-target";
 import { emojiBrowserMetrics } from "./emoji-browser-model";
 import { useButtonHaptics } from "./haptics";
 import { useTheme } from "./theme";
@@ -22,7 +23,7 @@ export const EmojiChoice = ({
 	const [focused, setFocused] = useState(false);
 	const haptic = useButtonHaptics();
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={label}
 			accessibilityState={{ disabled: isDisabled, selected: isSelected }}
@@ -62,6 +63,6 @@ export const EmojiChoice = ({
 			>
 				{emoji}
 			</Text>
-		</Pressable>
+		</ActionTarget>
 	);
 };

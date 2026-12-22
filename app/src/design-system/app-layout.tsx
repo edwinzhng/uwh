@@ -391,12 +391,14 @@ export const AppLayout = ({
 									contentInsetAdjustmentBehavior="never"
 									automaticallyAdjustContentInsets={false}
 									keyboardShouldPersistTaps="handled"
-									keyboardDismissMode="on-drag"
+									keyboardDismissMode={
+										Platform.OS === "ios" ? "interactive" : "on-drag"
+									}
 									contentContainerStyle={{
 										paddingHorizontal: wide ? space.lg : space.md,
 										paddingTop:
 											(workspace && heading ? 0 : toolbarClearance) +
-											(denseHeader
+											(denseHeader || compactRoot
 												? space.xs
 												: workspace
 													? space.sm

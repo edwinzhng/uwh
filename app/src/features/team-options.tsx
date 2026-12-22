@@ -32,8 +32,11 @@ export const TeamOptions = ({
 	const task = useFormTask();
 	const busy = appBusy || task.busy;
 	const [expectedRevision] = useState(plan?.revision ?? 0);
-	const [mode, setMode] = useState<"balanced" | "manual">("balanced");
+
 	const attendees = eventAttendees(data, eventId, partId);
+	const [mode, setMode] = useState<"balanced" | "manual">(
+		attendees.length < 2 ? "manual" : "balanced",
+	);
 	const [separateYouth, setSeparateYouth] = useState(
 		plan?.separateYouth ?? true,
 	);
@@ -42,11 +45,14 @@ export const TeamOptions = ({
 			attendees.some((member) => member.id === id),
 		),
 	);
+	const included = attendees.filter(
+		(person) => !excluded.includes(person.id),
+	).length;
 	const generate = async (): Promise<void> => {
 		if (
 			await task.submit(
 				(): string | undefined =>
-					mode === "balanced" && attendees.length - excluded.length < 2
+					mode === "balanced" && included < 2
 						? "Include at least two players."
 						: undefined,
 				async (): Promise<void> => {
@@ -58,7 +64,12 @@ export const TeamOptions = ({
 							partId,
 							separateYouth,
 							manual: mode === "manual",
-							excludedPersonIds: excluded,
+							excludedPersonIds:
+								mode === "manual"
+									? []
+									: attendees
+											.filter((person) => excluded.includes(person.id))
+											.map((person) => person.id),
 						}))
 					)
 						throw new Error(
@@ -75,18 +86,16 @@ export const TeamOptions = ({
 		<Dialog
 			intent="form"
 			isDismissDisabled={busy}
-			title="Generate teams"
+			title={plan ? "Rebuild lineup" : "Set lineup"}
 			isOpen
 			onOpenChange={(open): void => {
 				if (!open && !busy) onClose();
 			}}
 			footer={
 				<Button
-					label={mode === "manual" ? "Start with empty teams" : "Generate"}
+					label={mode === "manual" ? "Start empty" : "Create draft"}
 					isLoading={busy}
-					isDisabled={
-						mode === "balanced" && attendees.length - excluded.length < 2
-					}
+					isDisabled={mode === "balanced" && included < 2}
 					onPress={(): void => {
 						void generate();
 					}}
@@ -96,10 +105,15 @@ export const TeamOptions = ({
 			<Stack>
 				<SegmentedControl
 					label="Starting lineup"
+					hideLabel
 					value={mode}
 					options={[
-						{ value: "balanced", label: "Balanced teams" },
-						{ value: "manual", label: "Start empty" },
+						{
+							value: "balanced",
+							label: "Balanced",
+							isDisabled: busy || attendees.length < 2,
+						},
+						{ value: "manual", label: "Manual", isDisabled: busy },
 					]}
 					onValueChange={setMode}
 				/>
@@ -121,7 +135,9 @@ export const TeamOptions = ({
 						<Divider />
 						<Stack gap="xs">
 							<Text variant="caption" tone="secondary">
-								Players · {attendees.length - excluded.length}
+								{included < 2
+									? "Select at least two players."
+									: `Players · ${included}`}
 							</Text>
 							<Stack gap="none">
 								{attendees.map((member) => (
@@ -145,7 +161,9 @@ export const TeamOptions = ({
 					</>
 				) : (
 					<Text variant="small" tone="secondary">
-						Start with empty positions and place attending players yourself.
+						{attendees.length < 2
+							? "You can start empty. Balancing needs two players."
+							: "Tap a position to assign a player. Players see the lineup once published."}
 					</Text>
 				)}
 				{task.error ? (

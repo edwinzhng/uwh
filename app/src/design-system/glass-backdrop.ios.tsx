@@ -1,16 +1,32 @@
-import { lazy, type ReactElement, Suspense } from "react";
+import type { ReactElement } from "react";
 import { StyleSheet, View } from "react-native";
-import { nativeFeatureAvailable } from "../platform/native-feature";
 import type { GlassBackdropProps } from "./glass-backdrop-props";
 import { useTheme } from "./theme";
+import { useNativeGlass } from "./use-native-glass";
 
-const OpaqueBackdrop = ({ material }: GlassBackdropProps): ReactElement => {
+export const GlassBackdrop = ({
+	material,
+	radius,
+	uniform,
+}: GlassBackdropProps): ReactElement => {
 	const theme = useTheme();
+	const Glass = useNativeGlass();
+	if (uniform) return <View pointerEvents="none" />;
+	const style = [StyleSheet.absoluteFill, { borderRadius: radius }];
+	if (material === "floating" && Glass)
+		return (
+			<Glass
+				pointerEvents="none"
+				glassEffectStyle="regular"
+				colorScheme={theme.mode}
+				style={style}
+			/>
+		);
 	return (
 		<View
 			pointerEvents="none"
 			style={[
-				StyleSheet.absoluteFill,
+				style,
 				{
 					backgroundColor:
 						material === "selection"
@@ -21,24 +37,3 @@ const OpaqueBackdrop = ({ material }: GlassBackdropProps): ReactElement => {
 		/>
 	);
 };
-
-const AvailableGlass = lazy(() =>
-	import("./glass-backdrop-available.ios")
-		.then((module) => ({ default: module.AvailableGlassBackdrop }))
-		.catch(() => ({ default: OpaqueBackdrop })),
-);
-
-export const GlassBackdrop = ({
-	material,
-	radius,
-	uniform,
-}: GlassBackdropProps): ReactElement =>
-	uniform ? (
-		<View pointerEvents="none" />
-	) : material === "floating" && nativeFeatureAvailable("ExpoGlassEffect") ? (
-		<Suspense fallback={<OpaqueBackdrop material={material} />}>
-			<AvailableGlass material={material} radius={radius} />
-		</Suspense>
-	) : (
-		<OpaqueBackdrop material={material} />
-	);

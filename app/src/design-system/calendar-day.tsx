@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { ActionTarget } from "./action-target";
 import type { CalendarDayProps } from "./calendar-day-props";
 import { useTheme } from "./theme";
 import { corners, font, geometry, space, typography } from "./tokens";
@@ -21,7 +22,7 @@ export const CalendarDay = ({
 			? theme.text.secondary
 			: theme.text.primary;
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={label}
 			accessibilityState={{ selected }}
@@ -81,6 +82,6 @@ export const CalendarDay = ({
 						: "transparent",
 				}}
 			/>
-		</Pressable>
+		</ActionTarget>
 	);
 };

@@ -1,5 +1,6 @@
 import { type ReactElement, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { GlassBackdrop } from "./glass-backdrop";
 import { Icon } from "./icon";
 import { Text } from "./text";
@@ -21,7 +22,7 @@ export const PinnedMessageStrip = ({
 	const [focused, setFocused] = useState(false);
 	const [hovered, setHovered] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={`View ${count} pinned ${count === 1 ? "message" : "messages"}`}
 			accessibilityState={{ disabled: isDisabled }}
@@ -65,6 +66,6 @@ export const PinnedMessageStrip = ({
 				{count}
 			</Text>
 			<Icon name="chevron" size="sm" tone="secondary" />
-		</Pressable>
+		</ActionTarget>
 	);
 };

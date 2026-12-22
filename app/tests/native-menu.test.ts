@@ -1,20 +1,20 @@
 import { expect, test } from "bun:test";
-import { loadAvailableMenu } from "../src/design-system/native-menu-policy";
+import { loadNativeComponent } from "../src/platform/load-native-component";
 
 test("missing native menu modules never execute their throwing import and use the shared fallback", (): void => {
 	const calls: string[] = [];
 	expect(
-		loadAvailableMenu(false, () => {
+		loadNativeComponent(false, () => {
 			calls.push("loaded");
 			throw new Error("Cannot find native module ExpoUI");
 		}),
 	).toBeUndefined();
 	expect(calls).toEqual([]);
 	expect(
-		loadAvailableMenu(true, () => {
+		loadNativeComponent(true, () => {
 			throw new Error("Native menu incompatible");
 		}),
 	).toBeUndefined();
 	const component = { name: "NativeMenu" };
-	expect(loadAvailableMenu(true, () => component)).toBe(component);
+	expect(loadNativeComponent(true, () => component)).toBe(component);
 });

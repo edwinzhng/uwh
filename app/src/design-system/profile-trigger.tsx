@@ -1,5 +1,5 @@
 import { type ReactElement, useState } from "react";
-import { Pressable } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Avatar } from "./avatar";
 import { useButtonHaptics } from "./haptics";
 import { useTheme } from "./theme";
@@ -22,7 +22,7 @@ export const ProfileTrigger = ({
 	const [hovered, setHovered] = useState(false);
 	const [pressed, setPressed] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={label}
 			onHoverIn={(): void => setHovered(true)}
@@ -48,6 +48,6 @@ export const ProfileTrigger = ({
 		>
 			<Avatar name={name} personId={personId} />
 			<ToolbarHighlight active={hovered || pressed} />
-		</Pressable>
+		</ActionTarget>
 	);
 };

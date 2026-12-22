@@ -1,5 +1,5 @@
 import { type ReactElement, useState } from "react";
-import { Pressable } from "react-native";
+import { ActionTarget } from "./action-target";
 import { useButtonHaptics } from "./haptics";
 import { Text } from "./text";
 import { useTheme } from "./theme";
@@ -23,7 +23,7 @@ export const ReactionPill = ({
 	const [focused, setFocused] = useState(false);
 	const [hovered, setHovered] = useState(false);
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={accessibilityLabel}
 			accessibilityState={{ selected: isSelected, disabled: isDisabled }}
@@ -63,6 +63,6 @@ export const ReactionPill = ({
 			<Text variant="small" weight="semibold">
 				{label}
 			</Text>
-		</Pressable>
+		</ActionTarget>
 	);
 };

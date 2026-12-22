@@ -1,5 +1,5 @@
 import { type ReactElement, useState } from "react";
-import { Pressable } from "react-native";
+import { ActionTarget } from "./action-target";
 import { Dialog } from "./dialog";
 import { IconButton } from "./icon-button";
 import { MenuAvatar } from "./menu-avatar";
@@ -24,7 +24,7 @@ export const ActionMenu = ({
 	return (
 		<>
 			{avatar ? (
-				<Pressable
+				<ActionTarget
 					accessibilityRole="button"
 					accessibilityLabel={accessibilityLabel ?? label}
 					disabled={isDisabled}
@@ -37,7 +37,7 @@ export const ActionMenu = ({
 					}}
 				>
 					<MenuAvatar person={avatar} diameter={avatarDiameter} />
-				</Pressable>
+				</ActionTarget>
 			) : add ? (
 				<PoolAddButton
 					label={accessibilityLabel ?? label}

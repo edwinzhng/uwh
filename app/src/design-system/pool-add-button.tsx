@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
-import { Pressable } from "react-native";
+import { ActionTarget } from "./action-target";
+
 import { Icon } from "./icon";
 import { useTheme } from "./theme";
 import { corners, geometry, space } from "./tokens";
@@ -12,11 +13,11 @@ export const PoolAddButton = ({
 }): ReactElement => {
 	const theme = useTheme();
 	return (
-		<Pressable
+		<ActionTarget
 			accessibilityRole="button"
 			accessibilityLabel={label}
 			disabled={!onPress}
-			onPress={onPress}
+			onPress={(): void => onPress?.()}
 			hitSlop={space.sm}
 			style={({ pressed }) => ({
 				width: geometry.icon,
@@ -31,6 +32,6 @@ export const PoolAddButton = ({
 			})}
 		>
 			<Icon name="plus" size="sm" />
-		</Pressable>
+		</ActionTarget>
 	);
 };

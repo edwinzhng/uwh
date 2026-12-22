@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useContext, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { ActionTarget } from "./action-target";
 import { CardAtmosphere } from "./card-atmosphere";
 import { CardContentContext } from "./card-content-context";
 import { DashedBorder } from "./dashed-border";
@@ -192,7 +193,7 @@ const SummaryCardContent = ({
 					/>
 				) : undefined}
 				{onPress ? (
-					<Pressable
+					<ActionTarget
 						accessibilityRole="button"
 						accessibilityLabel={accessibilityLabel ?? title}
 						onPress={(): void => {
@@ -222,7 +223,7 @@ const SummaryCardContent = ({
 							<CardAtmosphere />
 						) : undefined}
 						{content}
-					</Pressable>
+					</ActionTarget>
 				) : (
 					<View
 						style={{
