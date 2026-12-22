@@ -1,6 +1,51 @@
 import type { Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
+import { invitesForEmail } from "./account_emails";
 import { reserveAuthEmail } from "./auth_mail";
+
+const pairedRosterUser = async (
+	ctx: MutationCtx,
+	email: string,
+	existing?: Id<"users">,
+): Promise<Id<"users"> | undefined> => {
+	const pairs = (await invitesForEmail(ctx, email)).filter(
+		(i) =>
+			i.alternateEmail &&
+			i.householdPersonIds !== undefined &&
+			i.state !== "revoked",
+	);
+	if (!pairs.length) return undefined;
+	const pair = pairs.at(0);
+	if (!pair?.alternateEmail || pairs.length !== 1)
+		throw Error("Ask an administrator to check this email.");
+	const other = email === pair.email ? pair.alternateEmail : pair.email;
+	const verified = await ctx.db
+		.query("users")
+		.withIndex("email", (q) => q.eq("email", other))
+		.filter((q) => q.neq(q.field("emailVerificationTime"), undefined))
+		.take(2);
+	const id = pair.acceptedBy ?? verified.at(0)?._id;
+	if (!id) return undefined;
+	const account = await ctx.db.get(id);
+	const prior = existing ? await ctx.db.get(existing) : undefined;
+	const memberships = await ctx.db
+		.query("memberships")
+		.withIndex("by_user", (q) => q.eq("userId", id))
+		.collect();
+	if (
+		!account?.emailVerificationTime ||
+		![email, other].includes(account.email ?? "") ||
+		verified.length > 1 ||
+		verified.some((u) => u._id !== id) ||
+		(prior?.emailVerificationTime && existing !== id) ||
+		memberships.some(
+			(m) => m.clubId !== pair.clubId || m.personId !== pair.personId,
+		) ||
+		(pair.state === "accepted" && memberships.length !== 1)
+	)
+		throw Error("Ask an administrator to check this login.");
+	return id;
+};
 
 export const saveAuthUser = async (
 	ctx: MutationCtx,
@@ -28,6 +73,13 @@ export const saveAuthUser = async (
 			"Sign in to your existing account to connect this provider.",
 		);
 	const existingId = args.existingUserId ?? matches.at(0)?._id;
+	if (
+		args.profile.emailVerified === true &&
+		(args.type === "verification" || args.type === "oauth")
+	) {
+		const paired = await pairedRosterUser(ctx, email, existingId);
+		if (paired) return paired;
+	}
 	if (existingId) {
 		const user = await ctx.db.get(existingId);
 		if (!user) throw new Error("Account unavailable.");

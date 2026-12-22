@@ -1,5 +1,22 @@
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
+
+export const invitesForEmail = async (
+	ctx: QueryCtx,
+	email: string,
+): Promise<Doc<"clubInvites">[]> => {
+	const [direct, alternate] = await Promise.all([
+		ctx.db
+			.query("clubInvites")
+			.withIndex("by_email", (q) => q.eq("email", email))
+			.collect(),
+		ctx.db
+			.query("clubInvites")
+			.withIndex("by_alternate_email", (q) => q.eq("alternateEmail", email))
+			.collect(),
+	]);
+	return [...direct, ...alternate];
+};
 
 export const ownsVerifiedEmail = async (
 	ctx: QueryCtx,

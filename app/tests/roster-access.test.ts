@@ -83,3 +83,87 @@ for (const scenario of [
 		});
 	});
 }
+
+import { saveAuthUser } from "../convex/auth_users";
+
+for (const first of ["primary@example.org", "alternate@example.org"]) {
+	test(`Both approved addresses resolve to one account starting with ${first}`, async () => {
+		const t = convexTest(schema, {
+			"./_generated/api.js": () => import("../convex/_generated/api"),
+			"./invites.ts": () => import("../convex/invites"),
+		});
+		const primary = "primary@example.org",
+			alternate = "alternate@example.org";
+		const second = first === primary ? alternate : primary;
+		const { subject, clubId, userId, other } = await t.run(async (ctx) => {
+			const userId = await ctx.db.insert("users", { email: first });
+			const other = await ctx.db.insert("users", { email: second });
+			const session = await ctx.db.insert("authSessions", {
+				userId,
+				expirationTime: Date.now() + 60000,
+			});
+			const clubId = await ctx.db.insert("clubs", {
+				ownerId: userId,
+				name: "Test",
+				reminders: false,
+			});
+			await ctx.db.insert("members", {
+				clubId,
+				value: {
+					id: "player",
+					name: "Player",
+					programs: ["club"],
+					position: "",
+					rating: 3,
+					registration: "submitted",
+					goal: "",
+					steps: 0,
+				},
+			});
+			await ctx.db.insert("clubInvites", {
+				clubId,
+				email: primary,
+				alternateEmail: alternate,
+				personId: "player",
+				householdPersonIds: [],
+				revision: 1,
+				lastSentAt: 0,
+				state: "pending",
+				delivery: "roster",
+				siteUrl: "https://example.org",
+			});
+			await saveAuthUser(ctx, {
+				existingUserId: userId,
+				type: "verification",
+				profile: { email: first, emailVerified: true },
+			});
+			return { subject: `${userId}|${session}`, clubId, userId, other };
+		});
+		assert.equal(
+			await t
+				.withIdentity({ subject })
+				.mutation(api.invites.acceptPendingForCurrentUser, {}),
+			clubId,
+		);
+		await t.run(async (ctx) => {
+			assert.equal(
+				await saveAuthUser(ctx, {
+					existingUserId: other,
+					type: "verification",
+					profile: { email: second, emailVerified: false },
+				}),
+				other,
+			);
+			assert.equal(
+				await saveAuthUser(ctx, {
+					existingUserId: other,
+					type: "verification",
+					profile: { email: second, emailVerified: true },
+				}),
+				userId,
+			);
+			assert.equal((await ctx.db.query("memberships").collect()).length, 1);
+			assert.equal((await ctx.db.get(other))?.emailVerificationTime, undefined);
+		});
+	});
+}

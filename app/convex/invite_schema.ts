@@ -36,6 +36,7 @@ export const inviteTables = {
 		.index("by_club_key", ["clubId", "key"])
 		.index("by_key", ["key"]),
 	clubInvites: defineTable({
+		alternateEmail: v.optional(v.string()),
 		householdPersonIds: v.optional(v.array(v.string())),
 		clubId: v.id("clubs"),
 		email: v.string(),
@@ -57,5 +58,6 @@ export const inviteTables = {
 		.index("by_club_email", ["clubId", "email"])
 		.index("by_person", ["clubId", "personId"])
 		.index("by_email", ["email"])
+		.index("by_alternate_email", ["alternateEmail"])
 		.index("by_sender", ["createdBy"]),
 };

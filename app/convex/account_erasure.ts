@@ -592,6 +592,11 @@ export const eraseAccount = async (
 			.withIndex("by_key", (q) => q.eq("key", `email:${email}`))
 			.collect())
 			await ctx.db.delete(limit._id);
+		for (const row of await ctx.db
+			.query("clubInvites")
+			.withIndex("by_alternate_email", (q) => q.eq("alternateEmail", email))
+			.collect())
+			if (row.acceptedBy === userId) await ctx.db.delete(row._id);
 		for (const identifier of new Set([email, user.email]))
 			await removeSignInLimit(ctx, identifier);
 		for (const table of ["mailLimits", "localEmails", "clubInvites"] as const)

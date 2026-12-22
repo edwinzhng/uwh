@@ -12,7 +12,7 @@ import {
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, query } from "./_generated/server";
-import { ownsVerifiedEmail } from "./account_emails";
+import { invitesForEmail, ownsVerifiedEmail } from "./account_emails";
 import { actionData } from "./action_data";
 import { saveData } from "./data";
 import { accountFor, getAuthUserId, memberFor } from "./identity";
@@ -174,6 +174,12 @@ export const create = mutation({
 			)
 				throw new Error("This email already belongs to a club account.");
 		}
+		if (
+			(await invitesForEmail(ctx, email)).some(
+				(i) => i.alternateEmail && i.state !== "revoked",
+			)
+		)
+			throw new Error("This email is already assigned to a roster profile.");
 		const personId = "personId" in profile ? profile.personId : profile.id;
 		const previous = await ctx.db
 			.query("clubInvites")
@@ -405,15 +411,9 @@ export const acceptPendingForCurrentUser = mutation({
 				account.emailVerified ? [account.emailVerified] : [],
 			),
 		].map((email) => email.trim().toLowerCase());
-		const invites = (
+		const matches = (
 			await Promise.all(
-				[...new Set(emails)].map((email) =>
-					ctx.db
-						.query("clubInvites")
-						.withIndex("by_email", (q) => q.eq("email", email))
-						.order("desc")
-						.collect(),
-				),
+				[...new Set(emails)].map((email) => invitesForEmail(ctx, email)),
 			)
 		)
 			.flat()
@@ -422,6 +422,7 @@ export const acceptPendingForCurrentUser = mutation({
 					inviteState(invite, invite.revision, Date.now()) === "pending",
 			)
 			.sort((a, b) => b._creationTime - a._creationTime);
+		const invites = [...new Map(matches.map((i) => [i._id, i])).values()];
 		if (
 			invites.length > 1 &&
 			invites.some((i) => i.householdPersonIds !== undefined)
