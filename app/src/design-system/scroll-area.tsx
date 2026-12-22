@@ -1,5 +1,10 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { type ReactElement, type Ref, useImperativeHandle } from "react";
+import {
+	type ReactElement,
+	type Ref,
+	useImperativeHandle,
+	useRef,
+} from "react";
 import {
 	Platform,
 	type ScrollView,
@@ -49,11 +54,13 @@ export const ScrollArea = ({
 	const offset = useSharedValue(0);
 	const viewport = useSharedValue(0);
 	const content = useSharedValue(0);
+	const measured = useRef({ viewportSize: 0, contentSize: 0 });
 	const { reveal, interrupt, onScroll } = useScrollReveal({
 		scroll,
 		enabled: revealRef !== undefined && revealRef !== null,
 		horizontal: horizontal === true,
 		offset,
+		measured,
 		viewport,
 		content,
 	});
@@ -103,15 +110,14 @@ export const ScrollArea = ({
 			}}
 			scrollEventThrottle={16}
 			onLayout={(event): void => {
-				viewport.set(
-					horizontal
-						? event.nativeEvent.layout.width
-						: event.nativeEvent.layout.height,
-				);
+				const { width, height } = event.nativeEvent.layout;
+				measured.current.viewportSize = horizontal ? width : height;
+				viewport.set(measured.current.viewportSize);
 				onLayout?.(event);
 			}}
 			onContentSizeChange={(width, height): void => {
-				content.set(horizontal ? width : height);
+				measured.current.contentSize = horizontal ? width : height;
+				content.set(measured.current.contentSize);
 				onContentSizeChange?.(width, height);
 			}}
 		>

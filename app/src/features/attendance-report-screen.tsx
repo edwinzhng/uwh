@@ -133,6 +133,7 @@ export const AttendanceReportScreen = (): ReactElement => {
 							}
 						/>
 						<Field
+							inputMode="search"
 							label="Player"
 							placeholder="Search players"
 							value={search}

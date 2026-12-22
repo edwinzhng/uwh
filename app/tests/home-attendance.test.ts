@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { initialAppData } from "../src/demo/app-data";
 import type { ClubEvent, EventResponse } from "../src/domain/app-types";
+import { attendanceSummary } from "../src/domain/attendance-summary";
 import { formatPoolTime, homeAttendance } from "../src/domain/home-attendance";
 
 test("pool time displays hours and minutes without decimal rounding", (): void => {
@@ -108,4 +109,45 @@ test("excludes future, cancelled, other-season, ineligible, non-practice and abs
 			now,
 		),
 	).toEqual({ practices: 0, minutes: 0 });
+});
+
+test("season history adds up to the Home card including split practices, late arrivals and RSVP credit", (): void => {
+	const events: ClubEvent[] = [
+		event,
+		{ ...event, id: "split" },
+		{ ...event, id: "absent" },
+		{ ...event, id: "next", date: "2026-10-02" },
+		{ ...event, id: "tournament", kind: "tournament", parts: undefined },
+	];
+	const data = {
+		...initialAppData,
+		events,
+		responses: events.map(
+			(entry): EventResponse => ({
+				...response,
+				eventId: entry.id,
+				attendance: entry.id === "absent" ? "absent" : "unmarked",
+				partAttendance:
+					entry.id === "split"
+						? [
+								{ partId: "training", attendance: "late" },
+								{ partId: "hockey", attendance: "absent" },
+							]
+						: undefined,
+			}),
+		),
+	};
+	const summary = attendanceSummary(data, member, "2026-2027", now);
+	expect(summary.practice).toEqual({ practices: 2, minutes: 135 });
+	expect(summary.practice).toEqual(
+		homeAttendance(data, member, "2026-2027", now),
+	);
+	expect(
+		summary.records.map((record) => [record.id, record.practiceMinutes]),
+	).toEqual([
+		["practice", 90],
+		["split", 45],
+		["absent", undefined],
+		["tournament", undefined],
+	]);
 });

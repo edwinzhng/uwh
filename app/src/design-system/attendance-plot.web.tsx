@@ -17,9 +17,9 @@ import {
 	attendanceChartLabel,
 	attendanceChartPoints,
 	attendanceStackOrder,
+	attendanceSegments as segments,
 } from "./attendance-plot-model";
 import { chartEasing } from "./chart-animation";
-import { chartColors } from "./rainbow-palette";
 import { useTheme } from "./theme";
 import { corners, font, geometry, motion, space, typography } from "./tokens";
 import { useMotion } from "./use-motion";
@@ -33,11 +33,6 @@ export const AttendanceChart = ({
 	const animate = useMotion();
 	const gradientId = useId();
 	const points = attendanceChartPoints(data);
-	const segments = {
-		onTime: { label: "On time", color: chartColors.green },
-		late: { label: "Late", color: chartColors.amber },
-		absent: { label: "No-show", color: chartColors.red },
-	};
 	return (
 		<figure
 			aria-label={attendanceChartLabel(points)}

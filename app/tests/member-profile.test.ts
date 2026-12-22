@@ -20,6 +20,7 @@ import {
 	defaultPhotoCrop,
 	movePhotoCrop,
 	photoCropRectangle,
+	zoomPhotoCrop,
 } from "../src/domain/photo-crop";
 
 const input: MemberProfileInput = {
@@ -401,4 +402,38 @@ test("households can save ordered position preferences but cannot alter coach-se
 	expect(
 		memberProfileError({ ...input, positionPreferences: ["CENTER", "CENTER"] }),
 	).toBeDefined();
+});
+
+test("pinching keeps the touched point under the same fingertip and limits movement to the photo", (): void => {
+	const source = { width: 600, height: 600 };
+	const zoomed = zoomPhotoCrop(source, defaultPhotoCrop, 2, 0.25, 0.75);
+	expect(photoCropRectangle(source, zoomed)).toEqual({
+		originX: 75,
+		originY: 225,
+		width: 300,
+		height: 300,
+	});
+	expect(movePhotoCrop(source, zoomed, 45, -45, 180)).toEqual({
+		x: 0,
+		y: 1,
+		zoom: 2,
+	});
+	expect(zoomPhotoCrop(source, zoomed, 0.5)).toEqual(defaultPhotoCrop);
+	expect(zoomPhotoCrop(source, zoomed, 9).zoom).toBe(3);
+	expect(zoomPhotoCrop(source, zoomed, Number.NaN)).toEqual(zoomed);
+});
+test("drag distance stays in viewport units on landscape and portrait photos", (): void => {
+	for (const source of [
+		{ width: 1200, height: 600 },
+		{ width: 600, height: 1200 },
+	]) {
+		const zoomed = zoomPhotoCrop(source, defaultPhotoCrop, 2);
+		const original = photoCropRectangle(source, zoomed);
+		const moved = photoCropRectangle(
+			source,
+			movePhotoCrop(source, zoomed, -24, 12, 120),
+		);
+		expect(moved.originX - original.originX).toBe(60);
+		expect(moved.originY - original.originY).toBe(-30);
+	}
 });

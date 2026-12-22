@@ -134,12 +134,13 @@ const ResourceWorkspace = ({
 					<Grid gap="sm">
 						<Stack>
 							<Field
+								inputMode="search"
+								hideLabel
 								label="Search files"
 								value={filters.search}
 								onValueChange={(search): void =>
 									onFiltersChange({ ...filters, search })
 								}
-								placeholder="Search files"
 								maxLength={120}
 							/>
 						</Stack>

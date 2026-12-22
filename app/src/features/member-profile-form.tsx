@@ -1,7 +1,15 @@
 import { type ReactElement, useEffect, useState } from "react";
 import type { MemberProfileState } from "../backend/use-member-profile";
 import { reviewProfilePhotoSource } from "../demo/profile-photo";
-import { Avatar, Button, Dialog, Row, Stack, Text } from "../design-system";
+import {
+	Avatar,
+	Button,
+	Dialog,
+	PhotoCropView,
+	Row,
+	Stack,
+	Text,
+} from "../design-system";
 import {
 	type MemberProfile,
 	type MemberProfileInput,
@@ -17,7 +25,6 @@ import { cropProfilePhoto } from "./crop-profile-photo";
 import { MemberProfileFields } from "./member-profile-fields";
 import { releasePhotoUri } from "./photo-uri";
 import { pickPhotoSource } from "./pick-photo-source";
-import { ProfilePhotoCropper } from "./profile-photo-cropper";
 import { profilePhotoSource } from "./profile-photo-source";
 import { useFormTask } from "./use-form-task";
 import { useOperationKey } from "./use-operation-key";
@@ -161,7 +168,8 @@ export const MemberProfileForm = ({
 								Sample image · club logo
 							</Text>
 						) : undefined}
-						<ProfilePhotoCropper
+						<PhotoCropView
+							key={source.uri}
 							source={source}
 							crop={crop}
 							onChange={setCrop}

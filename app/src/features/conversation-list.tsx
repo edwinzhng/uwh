@@ -45,10 +45,9 @@ export const ConversationList = ({
 			<Row gap="xs">
 				<Stack grow>
 					<Field
-						label="Search"
-						hideLabel
 						inputMode="search"
-						placeholder="Search chats"
+						hideLabel
+						label="Search chats"
 						value={search}
 						onValueChange={setSearch}
 					/>

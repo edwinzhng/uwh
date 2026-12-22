@@ -1,7 +1,8 @@
-import type { AppData, Member } from "./app-types";
+import type { AppData, ClubEvent, EventResponse, Member } from "./app-types";
 import { availableAttendanceEvent } from "./attendance-metrics";
 import { effectiveAttendance } from "./effective-attendance";
 import { clubTimestamp } from "./event-time";
+import { practiceEvent } from "./event-types";
 import { defaultSeasonId } from "./seasons";
 
 export const formatPoolTime = (minutes: number): string => {
@@ -10,12 +11,54 @@ export const formatPoolTime = (minutes: number): string => {
 	return remainder ? `${hours}h ${remainder}m` : `${hours}h`;
 };
 
-export const homeAttendance = (
+const attendedPracticeMinutes = (
+	event: ClubEvent,
+	response: EventResponse | undefined,
+	now: number,
+): number | undefined => {
+	if (!practiceEvent(event)) return undefined;
+	const intervals = event.parts?.length
+		? event.parts
+		: [{ start: event.start, end: event.end, id: undefined }];
+	const attended = intervals.filter((part) => {
+		const mark = effectiveAttendance(event, response, part.id, now);
+		return mark === "present" || mark === "late";
+	});
+	if (!attended.length) return undefined;
+	return attended.reduce(
+		(total, part) =>
+			total +
+			Math.max(
+				0,
+				(clubTimestamp(event.endDate ?? event.date, part.end, event.timeZone) -
+					clubTimestamp(event.date, part.start, event.timeZone)) /
+					60000,
+			),
+		0,
+	);
+};
+
+export const practiceTotals = (
+	entries: readonly { practiceMinutes?: number }[],
+): { practices: number; minutes: number } =>
+	entries.reduce<{ practices: number; minutes: number }>(
+		(total, { practiceMinutes: value }) =>
+			value === undefined
+				? total
+				: { practices: total.practices + 1, minutes: total.minutes + value },
+		{ practices: 0, minutes: 0 },
+	);
+
+export const seasonAttendanceEntries = (
 	data: AppData,
 	member: Member,
 	seasonId: string,
 	now: number,
-): { practices: number; minutes: number } => {
+): {
+	event: ClubEvent;
+	response?: EventResponse;
+	practiceMinutes?: number;
+}[] => {
 	const responses = new Map(
 		data.responses
 			.filter((response) => response.personId === member.id)
@@ -24,42 +67,23 @@ export const homeAttendance = (
 	return data.events
 		.filter(
 			(event) =>
-				(event.kind === "training" ||
-					event.kind === "hockey" ||
-					event.kind === "program") &&
 				(event.seasonId ?? defaultSeasonId) === seasonId &&
 				availableAttendanceEvent(member, event, now),
 		)
-		.reduce(
-			(total, event) => {
-				const response = responses.get(event.id);
-				const intervals = event.parts?.length
-					? event.parts
-					: [{ start: event.start, end: event.end, id: undefined }];
-				const attended = intervals.filter((part) => {
-					const attendance = effectiveAttendance(event, response, part.id, now);
-					return attendance === "present" || attendance === "late";
-				});
-				const minutes = attended.reduce(
-					(sum, part) =>
-						sum +
-						Math.max(
-							0,
-							(clubTimestamp(
-								event.endDate ?? event.date,
-								part.end,
-								event.timeZone,
-							) -
-								clubTimestamp(event.date, part.start, event.timeZone)) /
-								60000,
-						),
-					0,
-				);
-				return {
-					practices: total.practices + (attended.length ? 1 : 0),
-					minutes: total.minutes + minutes,
-				};
-			},
-			{ practices: 0, minutes: 0 },
-		);
+		.map((event) => {
+			const response = responses.get(event.id);
+			return {
+				event,
+				response,
+				practiceMinutes: attendedPracticeMinutes(event, response, now),
+			};
+		});
 };
+
+export const homeAttendance = (
+	data: AppData,
+	member: Member,
+	seasonId: string,
+	now: number,
+): ReturnType<typeof practiceTotals> =>
+	practiceTotals(seasonAttendanceEntries(data, member, seasonId, now));

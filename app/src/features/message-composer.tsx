@@ -195,8 +195,9 @@ export const MessageComposer = ({
 			>
 				<Stack gap="sm">
 					<Field
-						label="Find emoji"
-						placeholder="Search emoji"
+						inputMode="search"
+						hideLabel
+						label="Search emojis"
 						value={emojiSearch}
 						onValueChange={setEmojiSearch}
 					/>

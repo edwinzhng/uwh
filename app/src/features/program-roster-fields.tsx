@@ -33,6 +33,8 @@ export const ProgramRosterFields = ({
 				family links, or coaching access.
 			</Text>
 			<Field
+				inputMode="search"
+				hideLabel
 				label="Search members"
 				value={search}
 				onValueChange={setSearch}

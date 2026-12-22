@@ -14,6 +14,8 @@ export const MenuAvatar = ({
 	diameter?: number;
 }): ReactElement => {
 	const theme = useTheme();
+	if (!diameter && person.name)
+		return <Avatar name={person.name} personId={person.id} />;
 	if (diameter && person.name)
 		return (
 			<Avatar

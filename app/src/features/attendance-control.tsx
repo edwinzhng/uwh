@@ -57,7 +57,7 @@ export const AttendanceControl = ({
 				options={[
 					{ value: "present", label: "Here", tone: "success" },
 					{ value: "late", label: "Late", tone: "warning" },
-					{ value: "absent", label: "Absent", tone: "danger" },
+					{ value: "absent", label: "Absent", tone: "warning" },
 					{ value: "unmarked", label: "No reply" },
 					...(onLateAddition
 						? [{ value: "addition" as const, label: "Late addition" }]

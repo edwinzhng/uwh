@@ -170,16 +170,19 @@ const QuickLog = ({
 									label: entry.name,
 								}))}
 								listFooter={
-									<InfiniteScroll
-										loadMore={
-											tests.status === "CanLoadMore"
-												? (): void => tests.loadMore(30)
-												: undefined
-										}
-										loading={tests.status === "LoadingMore"}
-										revision={tests.results.length}
-										disabled={task.busy}
-									/>
+									(tests.status === "CanLoadMore" ||
+										tests.status === "LoadingMore") && (
+										<InfiniteScroll
+											loadMore={
+												tests.status === "CanLoadMore"
+													? (): void => tests.loadMore(30)
+													: undefined
+											}
+											loading={tests.status === "LoadingMore"}
+											revision={tests.results.length}
+											disabled={task.busy}
+										/>
+									)
 								}
 								onValueChange={(id): void => {
 									setTestId(id ?? "");

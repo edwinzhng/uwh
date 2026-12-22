@@ -24,9 +24,7 @@ test("attendance plot excludes unrecorded counts and unknown-only months without
 	expect(points.map(recordedAttendance)).toEqual([4]);
 	expect(input.at(0)?.unmarked).toBe(100);
 	expect(input.at(1)?.unmarked).toBe(200);
-	expect(attendanceChartLabel(points)).toBe(
-		"Sep: 2 on time, 1 late, 1 no-show",
-	);
+	expect(attendanceChartLabel(points)).toBe("Sep: 2 on time, 1 late, 1 absent");
 	const unknown = input.at(1);
 	if (!unknown) throw new Error("Unknown month fixture missing");
 	expect(attendanceChartLabel(attendanceChartPoints([unknown]))).toBe(

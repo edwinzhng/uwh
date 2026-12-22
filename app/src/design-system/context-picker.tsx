@@ -1,10 +1,7 @@
 import type { ReactElement } from "react";
-import { Platform, useWindowDimensions } from "react-native";
-import { contextPickerPresentation } from "./context-picker-model";
 import { NativePicker } from "./native-picker";
 import type { ChoiceOption } from "./picker-props";
 import { Select } from "./select";
-import { geometry } from "./tokens";
 
 export const ContextPicker = <T extends string>({
 	label,
@@ -19,16 +16,7 @@ export const ContextPicker = <T extends string>({
 	onValueChange: (value: T) => void;
 	presentation?: "automatic" | "sheet" | "menu";
 }): ReactElement => {
-	const { width } = useWindowDimensions();
-	const Picker =
-		contextPickerPresentation({
-			platform: Platform.OS,
-			width,
-			breakpoint: geometry.wide,
-			requested: presentation,
-		}) === "sheet"
-			? NativePicker
-			: Select;
+	const Picker = presentation === "sheet" ? NativePicker : Select;
 	return (
 		<Picker
 			label={label}

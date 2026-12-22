@@ -1,5 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { Fragment, type ReactElement } from "react";
+import { ChoiceMenu } from "./choice-menu.web";
 import { HoverSurface } from "./hover-surface.web";
 import { Icon } from "./icon";
 import type { MenuGroup } from "./picker-props";
@@ -23,41 +24,45 @@ export const MenuItems = ({
 							{group.label}
 						</Menu.GroupLabel>
 					) : undefined}
-					{group.items.map((item) =>
-						item.checked !== undefined ? (
-							<Menu.CheckboxItem
-								key={item.id}
-								checked={item.checked}
-								disabled={isDisabled || item.isDisabled}
-								className="club-popup-item"
-								label={item.label}
-								onCheckedChange={(): void => {
-									if (!isDisabled && !item.isDisabled) item.onSelect();
-								}}
-							>
-								<Icon
-									name={item.checked ? "checkboxChecked" : "stop"}
-									size="sm"
-								/>
-								<span className="club-popup-item-label">{item.label}</span>
-							</Menu.CheckboxItem>
-						) : (
-							<Menu.Item
-								key={item.id}
-								label={item.label}
-								disabled={isDisabled || item.isDisabled}
-								className="club-popup-item"
-								data-tone={item.tone}
-								onClick={(): void => {
-									if (!isDisabled && !item.isDisabled) item.onSelect();
-								}}
-							>
-								{item.icon ? (
-									<Icon name={item.icon} tone="secondary" />
-								) : undefined}
-								<span className="club-popup-item-label">{item.label}</span>
-							</Menu.Item>
-						),
+					{group.exclusive ? (
+						<ChoiceMenu group={group} isDisabled={isDisabled} />
+					) : (
+						group.items.map((item) =>
+							item.checked !== undefined ? (
+								<Menu.CheckboxItem
+									key={item.id}
+									checked={item.checked}
+									disabled={isDisabled || item.isDisabled}
+									className="club-popup-item"
+									label={item.label}
+									onCheckedChange={(): void => {
+										if (!isDisabled && !item.isDisabled) item.onSelect();
+									}}
+								>
+									<Icon
+										name={item.checked ? "checkboxChecked" : "stop"}
+										size="sm"
+									/>
+									<span className="club-popup-item-label">{item.label}</span>
+								</Menu.CheckboxItem>
+							) : (
+								<Menu.Item
+									key={item.id}
+									label={item.label}
+									disabled={isDisabled || item.isDisabled}
+									className="club-popup-item"
+									data-tone={item.tone}
+									onClick={(): void => {
+										if (!isDisabled && !item.isDisabled) item.onSelect();
+									}}
+								>
+									{item.icon ? (
+										<Icon name={item.icon} tone="secondary" />
+									) : undefined}
+									<span className="club-popup-item-label">{item.label}</span>
+								</Menu.Item>
+							),
+						)
 					)}
 				</Menu.Group>
 			</Fragment>

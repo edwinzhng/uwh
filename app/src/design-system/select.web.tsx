@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { Avatar } from "./avatar";
 import { HoverSurface } from "./hover-surface.web";
 import { Icon } from "./icon";
-import { NativePicker } from "./native-picker";
 import type { PickerProps } from "./picker-props";
 import { usePopupContainer } from "./popup-container";
 import { space } from "./tokens";
@@ -22,18 +21,6 @@ export const Select = <T extends string>({
 }: PickerProps<T>): ReactElement => {
 	const container = usePopupContainer();
 	const selected = options.find((option) => option.value === value);
-	if (listFooter)
-		return (
-			<NativePicker
-				label={label}
-				value={value}
-				options={options}
-				onValueChange={onValueChange}
-				placeholder={placeholder}
-				isDisabled={isDisabled}
-				listFooter={listFooter}
-			/>
-		);
 	return (
 		<BaseSelect.Root<T>
 			value={value ?? null}
@@ -128,6 +115,7 @@ export const Select = <T extends string>({
 										</BaseSelect.Item>
 									))
 								)}
+								{listFooter}
 							</BaseSelect.List>
 						</HoverSurface>
 					</BaseSelect.Popup>

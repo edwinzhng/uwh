@@ -1,16 +1,16 @@
 import { type ReactElement, useState } from "react";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
 import { Button } from "./button";
 import { ContextTrigger } from "./context-trigger";
 import { Dialog } from "./dialog";
+import { Field } from "./field";
 import { matchesQuery } from "./matches-query";
+import { needsPickerSearch } from "./picker-menu";
 import type { PickerProps } from "./picker-props";
 import { PickerTrigger } from "./picker-trigger";
 import { PopupRow } from "./popup-row";
 import { Stack } from "./stack";
 import { Text } from "./text";
-import { useTheme } from "./theme";
-import { control, corners, font, geometry } from "./tokens";
 
 export const NativePicker = <T extends string>({
 	appearance = "field",
@@ -25,13 +25,13 @@ export const NativePicker = <T extends string>({
 	compact = false,
 	listFooter,
 }: PickerProps<T> & { searchable?: boolean }): ReactElement => {
-	const theme = useTheme();
+	const filterable = searchable || needsPickerSearch(options.length);
 	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState("");
 	const selected = options.find((option) => option.value === value);
 	const Trigger = appearance === "context" ? ContextTrigger : PickerTrigger;
 	const visible = options.filter(
-		(option) => !searchable || matchesQuery(option.label, query),
+		(option) => !filterable || matchesQuery(option.label, query),
 	);
 	const changeOpen = (next: boolean): void => {
 		setOpen(next);
@@ -60,27 +60,15 @@ export const NativePicker = <T extends string>({
 				onOpenChange={changeOpen}
 				footer={false}
 			>
-				{searchable ? (
-					<TextInput
-						autoFocus
-						accessibilityLabel={`Search ${label.toLowerCase()}`}
+				{filterable ? (
+					<Field
+						label={`Search ${label.toLowerCase()}`}
+						hideLabel
+						inputMode="search"
 						placeholder="Search…"
-						placeholderTextColor={theme.text.secondary}
 						value={query}
-						onChangeText={setQuery}
-						autoCorrect={false}
-						style={{
-							minHeight: geometry.touch,
-							borderWidth: geometry.border,
-							borderColor: theme.controlBorder,
-							borderRadius: corners.control,
-							paddingHorizontal: control.paddingX,
-							paddingVertical: control.paddingY,
-							color: theme.text.primary,
-							fontFamily: font.regular,
-							fontSize: control.typography.fontSize,
-							lineHeight: control.typography.lineHeight,
-						}}
+						onValueChange={setQuery}
+						focusKey={open && searchable ? label : undefined}
 					/>
 				) : undefined}
 				{searchable && selected ? (
@@ -113,7 +101,7 @@ export const NativePicker = <T extends string>({
 					))}
 					{visible.length === 0 ? (
 						<Text variant="small" tone="secondary">
-							{searchable ? "No results" : "No options"}
+							{filterable ? "No results" : "No options"}
 						</Text>
 					) : undefined}
 				</View>

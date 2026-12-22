@@ -141,10 +141,11 @@ export const MembersScreen = (): ReactElement => {
 							<Row justify="between" wrap>
 								<Stack grow>
 									<Field
-										label="Search"
+										inputMode="search"
+										hideLabel
+										label="Search members"
 										value={search}
 										onValueChange={setSearch}
-										placeholder="Find a member"
 									/>
 								</Stack>
 							</Row>

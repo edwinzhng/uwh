@@ -1,9 +1,16 @@
 import type { AttendancePoint } from "../domain/attendance-summary";
+import { chartColors } from "./rainbow-palette";
 import { corners } from "./tokens";
 
 export type RecordedAttendancePoint = Omit<AttendancePoint, "unmarked">;
 export const attendanceStackOrder = ["onTime", "late", "absent"] as const;
 export type AttendanceSegment = (typeof attendanceStackOrder)[number];
+
+export const attendanceSegments = {
+	onTime: { label: "On time", color: chartColors.green },
+	late: { label: "Late", color: chartColors.amber },
+	absent: { label: "Absent", color: chartColors.orange },
+} satisfies Record<AttendanceSegment, { label: string; color: string }>;
 
 export const attendanceSegmentRadius = (
 	point: RecordedAttendancePoint,
@@ -73,7 +80,7 @@ export const attendanceChartLabel = (
 		? points
 				.map(
 					(point) =>
-						`${point.label}: ${point.onTime} on time, ${point.late} late, ${point.absent} no-show`,
+						`${point.label}: ${point.onTime} on time, ${point.late} late, ${point.absent} absent`,
 				)
 				.join(". ")
 		: "No recorded attendance";

@@ -1,5 +1,12 @@
 import { type ReactElement, useState } from "react";
-import { Button, Dialog, Row, Stack, Text } from "../design-system";
+import {
+	Button,
+	Dialog,
+	PhotoCropView,
+	Row,
+	Stack,
+	Text,
+} from "../design-system";
 import type { Conversation } from "../domain/app-types";
 import type { ChatAppearance } from "../domain/chat-appearance";
 import {
@@ -8,7 +15,6 @@ import {
 	type PhotoSource,
 } from "../domain/photo-crop";
 import { cropProfilePhoto } from "./crop-profile-photo";
-import { ProfilePhotoCropper } from "./profile-photo-cropper";
 import { useFormTask } from "./use-form-task";
 import { useImageService } from "./use-image-service";
 
@@ -99,7 +105,8 @@ export const ChatAppearanceForm = ({
 			}
 		>
 			<Stack>
-				<ProfilePhotoCropper
+				<PhotoCropView
+					key={source.uri}
 					source={source}
 					crop={crop}
 					onChange={setCrop}

@@ -46,6 +46,8 @@ test("attendance uses all available sessions, including automatic absences, whil
 	expect(summary).toMatchObject({
 		attended: 50,
 		onTime: 50,
+		onTimeCount: 1,
+		practice: { practices: 2, minutes: 120 },
 		total: 4,
 		recorded: 4,
 	});

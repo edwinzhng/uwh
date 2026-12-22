@@ -43,10 +43,11 @@ export const MembershipRecordsScreen = ({
 				<Stack>
 					<SeasonSelect />
 					<Field
-						label="Search"
+						inputMode="search"
+						hideLabel
+						label="Search members"
 						value={search}
 						onValueChange={setSearch}
-						placeholder="Find a member"
 					/>
 					<DataPage
 						config={{

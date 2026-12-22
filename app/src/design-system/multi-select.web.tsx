@@ -61,6 +61,7 @@ export const MultiSelect = <T extends string>({
 					className="club-combo"
 					style={{ width: "100%", flexWrap: "wrap", gap: space.xs }}
 				>
+					<Icon name="search" tone="secondary" />
 					<Combobox.Chips
 						style={{
 							display: "flex",
@@ -121,6 +122,10 @@ export const MultiSelect = <T extends string>({
 							</Combobox.Chip>
 						))}
 						<Combobox.Input
+							inputMode="search"
+							autoComplete="off"
+							autoCorrect="off"
+							autoCapitalize="none"
 							id={id}
 							placeholder={placeholder}
 							className="club-combo-input"

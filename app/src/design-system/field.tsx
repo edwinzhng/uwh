@@ -1,5 +1,6 @@
 import { type ReactElement, useEffect, useId, useRef, useState } from "react";
-import { Platform, TextInput, View } from "react-native";
+import { Platform, Pressable, TextInput, View } from "react-native";
+import { Icon } from "./icon";
 import { IconButton } from "./icon-button";
 import { Stack } from "./stack";
 import { isSubmitKey } from "./submit-key";
@@ -57,6 +58,8 @@ export const Field = ({
 	const theme = useTheme();
 	const controlSize = useControlSize();
 	const id = useId();
+	const search = inputMode === "search";
+	const clearable = search && !isDisabled && value.length > 0;
 	const [focused, setFocused] = useState(false);
 	const [revealed, setRevealed] = useState(false);
 	const [revealSelection, setRevealSelection] = useState<{
@@ -102,7 +105,8 @@ export const Field = ({
 					}
 					maxLength={maxLength}
 					onChangeText={onValueChange}
-					placeholder={placeholder}
+					placeholder={placeholder ?? (search ? label : undefined)}
+					returnKeyType={search ? "search" : undefined}
 					editable={!isDisabled}
 					multiline={multiline}
 					numberOfLines={rows}
@@ -154,10 +158,13 @@ export const Field = ({
 						outlineWidth: focused ? geometry.focus : 0,
 						outlineOffset: geometry.focus,
 						outlineColor: theme.focus,
-						paddingHorizontal: control.paddingX,
-						paddingRight: secure
-							? control.paddingX + Math.max(geometry.touch, controlSize)
+						paddingLeft: search
+							? control.paddingX + geometry.iconSmall + control.gap
 							: control.paddingX,
+						paddingRight:
+							secure || clearable
+								? control.paddingX + Math.max(geometry.touch, controlSize)
+								: control.paddingX,
 						paddingVertical: control.paddingY,
 						backgroundColor:
 							variant === "composer"
@@ -178,6 +185,43 @@ export const Field = ({
 						opacity: isDisabled ? geometry.disabledOpacity : 1,
 					}}
 				/>
+				{search ? (
+					<View
+						pointerEvents="none"
+						style={{
+							position: "absolute",
+							left: control.paddingX,
+							top: 0,
+							bottom: 0,
+							justifyContent: "center",
+						}}
+					>
+						<Icon name="search" size="sm" tone="secondary" />
+					</View>
+				) : undefined}
+				{clearable ? (
+					<Pressable
+						accessibilityRole="button"
+						accessibilityLabel="Clear search"
+						onPress={(): void => {
+							onValueChange("");
+							input.current?.focus();
+						}}
+						style={({ pressed }) => ({
+							position: "absolute",
+							right: geometry.border,
+							top: 0,
+							bottom: 0,
+							width: Math.max(geometry.touch, controlSize),
+							justifyContent: "center",
+							alignItems: "center",
+							opacity: pressed ? geometry.disabledOpacity : 1,
+							borderRadius: corners.control,
+						})}
+					>
+						<Icon name="close" size="sm" tone="secondary" />
+					</Pressable>
+				) : undefined}
 				{secure ? (
 					<View
 						style={{

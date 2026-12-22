@@ -1,11 +1,8 @@
 import type { AppData, Member } from "./app-types";
-import {
-	attendancePercent,
-	availableAttendanceEvent,
-} from "./attendance-metrics";
+import { attendancePercent } from "./attendance-metrics";
 import { effectiveAttendance } from "./effective-attendance";
 import { groupBy } from "./group-by";
-import { defaultSeasonId } from "./seasons";
+import { practiceTotals, seasonAttendanceEntries } from "./home-attendance";
 
 export type AttendancePoint = {
 	label: string;
@@ -21,8 +18,10 @@ export const attendanceSummary = (
 	now: number,
 ): {
 	points: AttendancePoint[];
+	practice: ReturnType<typeof practiceTotals>;
 	attended?: number;
 	onTime?: number;
+	onTimeCount: number;
 	attendedCount: number;
 	recorded: number;
 	total: number;
@@ -30,32 +29,18 @@ export const attendanceSummary = (
 		id: string;
 		title: string;
 		date: string;
+		practiceMinutes?: number;
 		attendance: "present" | "late" | "absent" | "unmarked";
 	}[];
 } => {
-	const responses = new Map(
-		data.responses
-			.filter((entry) => entry.personId === member.id)
-			.map((entry) => [entry.eventId, entry]),
-	);
-	const records = data.events
-		.filter(
-			(event) =>
-				(event.seasonId ?? defaultSeasonId) === seasonId &&
-				availableAttendanceEvent(member, event, now),
-		)
-		.slice()
-		.sort((a, b) => a.date.localeCompare(b.date))
-		.map((event) => ({
+	const records = seasonAttendanceEntries(data, member, seasonId, now)
+		.sort((a, b) => a.event.date.localeCompare(b.event.date))
+		.map(({ event, response, practiceMinutes }) => ({
 			id: event.id,
 			title: event.title,
 			date: event.date,
-			attendance: effectiveAttendance(
-				event,
-				responses.get(event.id),
-				undefined,
-				now,
-			),
+			practiceMinutes,
+			attendance: effectiveAttendance(event, response, undefined, now),
 		}));
 	const recorded = records.filter(
 		(record) => record.attendance !== "unmarked",
@@ -68,8 +53,10 @@ export const attendanceSummary = (
 	const byMonth = groupBy(records, (record) => record.date.slice(0, 7));
 	const months = [...byMonth.keys()];
 	return {
+		practice: practiceTotals(records),
 		attended: attendancePercent(attended, records.length),
 		attendedCount: attended,
+		onTimeCount: onTime,
 		onTime: attended ? Math.round((onTime / attended) * 100) : undefined,
 		recorded,
 		total: records.length,

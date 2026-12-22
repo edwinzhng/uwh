@@ -4,7 +4,6 @@ import { Avatar } from "./avatar";
 import { HoverSurface } from "./hover-surface.web";
 import { Icon } from "./icon";
 import { matchesQuery } from "./matches-query";
-import { NativePicker } from "./native-picker";
 import type { ChoiceOption, PickerProps } from "./picker-props";
 import { usePopupContainer } from "./popup-container";
 import { space } from "./tokens";
@@ -21,19 +20,6 @@ export const Combobox = <T extends string>({
 	const id = useId();
 	const container = usePopupContainer();
 	const selected = options.find((option) => option.value === value);
-	if (listFooter)
-		return (
-			<NativePicker
-				label={label}
-				value={value}
-				options={options}
-				onValueChange={onValueChange}
-				placeholder={placeholder}
-				isDisabled={isDisabled}
-				listFooter={listFooter}
-				searchable
-			/>
-		);
 	return (
 		<BaseCombobox.Root<ChoiceOption<T>>
 			items={options}
@@ -61,6 +47,10 @@ export const Combobox = <T extends string>({
 						<Icon name="search" tone="secondary" />
 					)}
 					<BaseCombobox.Input
+						inputMode="search"
+						autoComplete="off"
+						autoCorrect="off"
+						autoCapitalize="none"
 						id={id}
 						placeholder={placeholder}
 						className="club-combo-input"
@@ -95,34 +85,37 @@ export const Combobox = <T extends string>({
 							<BaseCombobox.Empty className="club-popup-empty">
 								No results
 							</BaseCombobox.Empty>
-							<BaseCombobox.List className="club-popup-list">
-								{(option: ChoiceOption<T>): ReactElement => (
-									<BaseCombobox.Item
-										key={option.value}
-										value={option}
-										disabled={option.isDisabled}
-										className="club-popup-item"
-									>
-										{option.person ? (
-											<Avatar
-												name={option.person.name ?? option.label}
-												personId={option.person.id}
-												compact
-											/>
-										) : option.icon ? (
-											<Icon name={option.icon} tone="secondary" />
-										) : undefined}
-										<span className="club-popup-item-label">
-											{option.label}
-										</span>
-										<span className="club-popup-indicator">
-											<BaseCombobox.ItemIndicator>
-												<Icon name="check" />
-											</BaseCombobox.ItemIndicator>
-										</span>
-									</BaseCombobox.Item>
-								)}
-							</BaseCombobox.List>
+							<div className="club-popup-list">
+								<BaseCombobox.List>
+									{(option: ChoiceOption<T>): ReactElement => (
+										<BaseCombobox.Item
+											key={option.value}
+											value={option}
+											disabled={option.isDisabled}
+											className="club-popup-item"
+										>
+											{option.person ? (
+												<Avatar
+													name={option.person.name ?? option.label}
+													personId={option.person.id}
+													compact
+												/>
+											) : option.icon ? (
+												<Icon name={option.icon} tone="secondary" />
+											) : undefined}
+											<span className="club-popup-item-label">
+												{option.label}
+											</span>
+											<span className="club-popup-indicator">
+												<BaseCombobox.ItemIndicator>
+													<Icon name="check" />
+												</BaseCombobox.ItemIndicator>
+											</span>
+										</BaseCombobox.Item>
+									)}
+								</BaseCombobox.List>
+								{listFooter}
+							</div>
 						</HoverSurface>
 					</BaseCombobox.Popup>
 				</BaseCombobox.Positioner>

@@ -82,13 +82,14 @@ export const FitnessResults = ({
 							<Text tone="secondary">{session.notes}</Text>
 						) : undefined}
 						<Field
-							label="Find player"
+							inputMode="search"
+							hideLabel
+							label="Search players"
 							value={search}
 							isDisabled={dirty}
 							onValueChange={(value): void => {
 								setSearch(value);
 							}}
-							inputMode="search"
 						/>
 						{page ? (
 							page.page.length ? (

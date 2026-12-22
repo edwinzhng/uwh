@@ -3,6 +3,15 @@ import { type ReactElement, useState } from "react";
 import { Badge, InfiniteScroll, List, ListItem, Stack } from "../design-system";
 import { formatDate } from "../domain/app-rules";
 import type { attendanceSummary } from "../domain/attendance-summary";
+import { formatPoolTime } from "../domain/home-attendance";
+
+const historyDescription = (date: string, minutes?: number): string => {
+	const day = formatDate(date);
+	if (minutes === undefined) return day;
+	const duration = minutes < 60 ? `${minutes}m` : formatPoolTime(minutes);
+	return `${day} · ${duration}`;
+};
+
 export const AttendanceRecords = ({
 	records,
 }: {
@@ -19,17 +28,19 @@ export const AttendanceRecords = ({
 					<ListItem
 						key={record.id}
 						title={record.title}
-						description={formatDate(record.date)}
+						description={historyDescription(
+							record.date,
+							record.practiceMinutes,
+						)}
 						trailing={
 							<Badge
 								kind={
 									record.attendance === "present"
 										? "success"
-										: record.attendance === "late"
+										: record.attendance === "late" ||
+												record.attendance === "absent"
 											? "warning"
-											: record.attendance === "absent"
-												? "danger"
-												: "neutral"
+											: "neutral"
 								}
 								label={
 									record.attendance === "present"
@@ -37,7 +48,7 @@ export const AttendanceRecords = ({
 										: record.attendance === "late"
 											? "Late"
 											: record.attendance === "absent"
-												? "No-show"
+												? "Absent"
 												: "Not marked"
 								}
 							/>

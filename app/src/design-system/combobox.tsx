@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
-import { NativePicker } from "./native-picker";
 import type { PickerProps } from "./picker-props";
+import { Select } from "./select-native";
 
 export const Combobox = <T extends string>(
 	props: PickerProps<T>,
-): ReactElement => <NativePicker {...props} searchable />;
+): ReactElement => <Select {...props} searchable />;

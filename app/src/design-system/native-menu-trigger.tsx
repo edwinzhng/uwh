@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { Text, View } from "react-native";
+import { Avatar } from "./avatar";
 import { Icon, type IconName } from "./icon";
 import { MenuAvatar } from "./menu-avatar";
 import { type PickerLayoutKind, pickerTriggerWidth } from "./picker-layout";
@@ -14,6 +15,7 @@ export const NativeMenuTrigger = ({
 	add,
 	avatar,
 	avatarDiameter,
+	person,
 	label,
 	accessibilityLabel = label,
 	icon,
@@ -27,6 +29,7 @@ export const NativeMenuTrigger = ({
 	add?: boolean;
 	avatar?: ChoicePerson;
 	avatarDiameter?: number;
+	person?: ChoicePerson;
 	label: string;
 	accessibilityLabel?: string;
 	icon?: IconName;
@@ -110,6 +113,9 @@ export const NativeMenuTrigger = ({
 					<Icon name={icon} size="sm" tone="secondary" />
 				) : (
 					<>
+						{person ? (
+							<Avatar name={person.name} personId={person.id} compact />
+						) : undefined}
 						<Text
 							numberOfLines={appearance === "context" ? undefined : 1}
 							style={{

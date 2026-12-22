@@ -68,7 +68,13 @@ export const MultiSelect = <T extends string>({
 					/>
 				}
 			>
-				<Field label="Search" value={search} onValueChange={setSearch} />
+				<Field
+					inputMode="search"
+					hideLabel
+					label={`Search ${label.toLowerCase()}`}
+					value={search}
+					onValueChange={setSearch}
+				/>
 				<Stack gap="none">
 					{options
 						.filter((option) => matchesQuery(option.label, search))

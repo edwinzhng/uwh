@@ -19,6 +19,7 @@ export const MemberMergeTargets = ({
 	return (
 		<Stack>
 			<Field
+				inputMode="search"
 				label="Active member to keep"
 				placeholder="Search by name"
 				value={search}

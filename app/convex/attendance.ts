@@ -40,7 +40,12 @@ export const summary = query({
 			},
 			rows: { members: rows.members, events: filtered },
 		});
-		return attendanceSummary(loaded.data, member, seasonId, now);
+		return attendanceSummary(
+			loaded.data,
+			member,
+			seasonId,
+			Math.min(now, Date.now()),
+		);
 	},
 });
 

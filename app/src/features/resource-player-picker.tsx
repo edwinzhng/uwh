@@ -39,6 +39,7 @@ export const ResourcePlayerPicker = ({
 	return (
 		<Stack gap="xs">
 			<Field
+				inputMode="search"
 				label={label}
 				value={search}
 				onValueChange={setSearch}

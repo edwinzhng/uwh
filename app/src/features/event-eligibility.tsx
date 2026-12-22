@@ -77,9 +77,10 @@ export const EventEligibility = ({
 			>
 				<Stack gap="sm">
 					<Field
+						inputMode="search"
+						hideLabel
 						isDisabled={busy}
-						label="Search"
-						placeholder="Find a player"
+						label="Search players"
 						value={search}
 						onValueChange={setSearch}
 					/>

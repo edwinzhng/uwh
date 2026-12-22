@@ -16,7 +16,11 @@ import {
 import type { Member } from "../domain/app-types";
 import { practiceCount } from "../domain/attendance-metrics";
 import { attendanceSummary } from "../domain/attendance-summary";
+import { formatPoolTime } from "../domain/home-attendance";
+import { defaultSeasonId } from "../domain/seasons";
 import { AttendanceRecords } from "./attendance-records";
+import { AttendanceStandings } from "./attendance-standings";
+import { useCurrentSeason } from "./use-current-season";
 
 type Summary = ReturnType<typeof attendanceSummary>;
 type ContentProps = {
@@ -24,12 +28,14 @@ type ContentProps = {
 	seasonId: string;
 	onSeason: (value: string | undefined) => void;
 	summary: Summary;
+	now?: number;
 };
 const AttendanceContent = ({
 	member,
 	seasonId,
 	onSeason,
 	summary,
+	now,
 }: ContentProps): ReactElement => {
 	const { data } = useApp();
 	return (
@@ -54,16 +60,27 @@ const AttendanceContent = ({
 			<Surface>
 				<Stack>
 					{summary.total > 0 ? (
-						<Row gap="section" wrap>
+						<Row gap="md" align="start" justify="between" wrap>
+							{summary.practice ? (
+								<Stack gap="xxs">
+									<Text variant="number">
+										{formatPoolTime(summary.practice.minutes)}
+									</Text>
+									<Text variant="small">Practice time</Text>
+									<Text variant="caption" tone="secondary">
+										{practiceCount(summary.practice.practices)}
+									</Text>
+								</Stack>
+							) : undefined}
 							<Stack gap="xxs">
 								<Text variant="number">
 									{summary.attended === undefined
 										? "N/A"
 										: `${summary.attended}%`}
 								</Text>
-								<Text variant="small">Practices attended</Text>
+								<Text variant="small">Attended</Text>
 								<Text variant="caption" tone="secondary">
-									{summary.attendedCount} of {practiceCount(summary.total)}
+									{summary.attendedCount} of {summary.total}
 								</Text>
 							</Stack>
 							<Stack gap="xxs">
@@ -71,6 +88,12 @@ const AttendanceContent = ({
 									{summary.onTime === undefined ? "N/A" : `${summary.onTime}%`}
 								</Text>
 								<Text variant="small">On time</Text>
+								{summary.attendedCount > 0 &&
+								summary.onTimeCount !== undefined ? (
+									<Text variant="caption" tone="secondary">
+										{summary.onTimeCount} of {summary.attendedCount}
+									</Text>
+								) : undefined}
 							</Stack>
 						</Row>
 					) : undefined}
@@ -90,6 +113,14 @@ const AttendanceContent = ({
 							}
 						/>
 					)}
+					{now !== undefined && summary.practice?.practices ? (
+						<AttendanceStandings
+							key={seasonId}
+							personId={member.id}
+							seasonId={seasonId}
+							now={now}
+						/>
+					) : undefined}
 				</Stack>
 			</Surface>
 			{summary.records.length ? (
@@ -129,6 +160,7 @@ const LiveAttendance = ({
 			seasonId={seasonId}
 			onSeason={onSeason}
 			summary={summary}
+			now={now}
 		/>
 	) : summary === undefined ? (
 		<LoadingContent />
@@ -146,7 +178,9 @@ export const MemberAttendance = ({
 	const { data, source } = useApp();
 	const [selected, setSelected] = useState<string>();
 	const [now] = useState(Date.now);
-	const seasonId = selected ?? data.seasons.at(-1)?.id ?? "2026-2027";
+	const current = useCurrentSeason();
+	const seasonId =
+		selected ?? current?.id ?? data.seasons.at(-1)?.id ?? defaultSeasonId;
 	return source === "convex" ? (
 		<LiveAttendance
 			member={member}

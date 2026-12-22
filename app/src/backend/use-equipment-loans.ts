@@ -19,6 +19,8 @@ export type EquipmentLoanService = {
 	guests: PracticeBorrower[];
 	loading: boolean;
 	guestsLoading: boolean;
+	loadingMoreItems?: boolean;
+	loadingMorePractices?: boolean;
 	moreItems?: () => void;
 	morePractices?: () => void;
 	save: (request: EquipmentLoanRequest) => Promise<void>;
@@ -49,6 +51,8 @@ export const useLiveEquipmentLoans = (
 			items.status === "LoadingFirstPage" ||
 			practices.status === "LoadingFirstPage",
 		guestsLoading: Boolean(eventId) && guests === undefined,
+		loadingMoreItems: items.status === "LoadingMore",
+		loadingMorePractices: practices.status === "LoadingMore",
 		moreItems:
 			items.status === "CanLoadMore"
 				? (): void => items.loadMore(20)

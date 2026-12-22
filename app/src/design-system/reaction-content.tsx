@@ -1,13 +1,11 @@
 import { lazy, type ReactElement, Suspense, useState } from "react";
 import { View } from "react-native";
 import { Field } from "./field";
-import { Icon } from "./icon";
 import { IconButton } from "./icon-button";
 import { ReactionShortcuts } from "./reaction-shortcuts";
 import { Row } from "./row";
 import { Text } from "./text";
-import { useTheme } from "./theme";
-import { corners, space } from "./tokens";
+import { space } from "./tokens";
 
 const EmojiPicker = lazy(async () => ({
 	default: (await import("./emoji-picker")).EmojiPicker,
@@ -29,7 +27,7 @@ export const ReactionContent = ({
 	selected?: string[];
 }): ReactElement => {
 	const [search, setSearch] = useState("");
-	const theme = useTheme();
+
 	const choose = (emoji: string): void => {
 		if (!isDisabled) onSelect(emoji);
 	};
@@ -45,30 +43,15 @@ export const ReactionContent = ({
 		>
 			<View style={{ flexShrink: 0 }}>
 				<Row gap="xs" align="center">
-					<View
-						style={{
-							flex: 1,
-							minWidth: 0,
-							flexDirection: "row",
-							alignItems: "center",
-							paddingLeft: space.sm,
-							backgroundColor: theme.background.tertiary,
-							borderRadius: corners.control,
-						}}
-					>
-						<Icon name="search" tone="secondary" />
-						<View style={{ flex: 1, minWidth: 0 }}>
-							<Field
-								label="Search emojis"
-								hideLabel
-								variant="composer"
-								value={search}
-								onValueChange={setSearch}
-								placeholder="Search emojis"
-								inputMode="search"
-								isDisabled={isDisabled}
-							/>
-						</View>
+					<View style={{ flex: 1, minWidth: 0 }}>
+						<Field
+							label="Search emojis"
+							hideLabel
+							value={search}
+							onValueChange={setSearch}
+							inputMode="search"
+							isDisabled={isDisabled}
+						/>
 					</View>
 					{onClose ? (
 						<IconButton

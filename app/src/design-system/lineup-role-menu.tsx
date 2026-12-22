@@ -82,15 +82,18 @@ export const LineupRoleMenu = ({
 					groups={[
 						{
 							id: "people",
+							exclusive: true,
 							items: [
 								{
 									id: "none",
 									label: "Not assigned",
+									checked: !personId,
 									onSelect: (): void => onChange?.(),
 								},
 								...people.map((person) => ({
 									id: person.id,
-									label: `${person.name}${person.id === personId ? " ✓" : ""}`,
+									label: person.name,
+									checked: person.id === personId,
 									onSelect: (): void => onChange?.(person.id),
 								})),
 							],

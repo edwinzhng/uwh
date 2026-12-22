@@ -196,7 +196,9 @@ const ParticipantsContent = ({
 							: "People you add can read the existing messages in this group."}
 					</Text>
 					<Field
-						label="Find people"
+						inputMode="search"
+						hideLabel
+						label="Search people"
 						value={search}
 						onValueChange={setSearch}
 						isDisabled={task.busy}

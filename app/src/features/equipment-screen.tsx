@@ -90,10 +90,11 @@ export const EquipmentScreen = (): ReactElement => {
 			) : (
 				<Stack>
 					<Field
-						label="Search"
+						inputMode="search"
+						hideLabel
+						label="Equipment or borrower"
 						value={search}
 						onValueChange={setSearch}
-						placeholder="Find equipment or a borrower"
 					/>
 					<TabContent value={tab}>
 						<Surface>

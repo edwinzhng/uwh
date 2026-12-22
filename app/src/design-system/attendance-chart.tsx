@@ -6,11 +6,11 @@ import {
 	attendanceBarPath,
 	attendanceChartLabel,
 	attendanceChartPoints,
+	attendanceSegments,
 	attendanceStackSegments,
 	type RecordedAttendancePoint,
 	recordedAttendance,
 } from "./attendance-plot-model";
-import { chartColors } from "./rainbow-palette";
 import { Row } from "./row";
 import { Text } from "./text";
 import { useTheme } from "./theme";
@@ -60,11 +60,7 @@ export const AttendanceChart = ({
 				))}
 			</Svg>
 			<Row wrap gap="sm" justify="center">
-				{[
-					{ label: "On time", color: chartColors.green },
-					{ label: "Late", color: chartColors.amber },
-					{ label: "No-show", color: chartColors.red },
-				].map((item) => (
+				{Object.values(attendanceSegments).map((item) => (
 					<Row key={item.label} gap="xxs">
 						<View
 							style={{
@@ -100,11 +96,6 @@ const ReactChartColumn = ({
 	const theme = useTheme();
 	const barWidth = Math.min(geometry.chartBar, Math.max(1, slot - space.xs));
 	const parts = attendanceStackSegments(point, max, height, barWidth);
-	const colors = {
-		onTime: chartColors.green,
-		late: chartColors.amber,
-		absent: chartColors.red,
-	};
 	return (
 		<>
 			{parts
@@ -119,7 +110,7 @@ const ReactChartColumn = ({
 							part.height,
 							part.radius,
 						)}
-						fill={colors[part.key]}
+						fill={attendanceSegments[part.key].color}
 					/>
 				))}
 			<SvgText

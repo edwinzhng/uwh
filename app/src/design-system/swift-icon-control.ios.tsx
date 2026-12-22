@@ -1,37 +1,17 @@
-import type { ImageProps } from "@expo/ui/swift-ui";
 import { type ReactElement, useContext } from "react";
 import { activateButton } from "./button-feedback";
-import { invokeMenuAction } from "./context-menu-policy";
 import { FloatingControlContext } from "./floating-control-context";
 import { useButtonHaptics } from "./haptics";
 import type { IconName } from "./icon";
 import type { MenuGroup } from "./picker-props";
 import { swiftControls } from "./swift-controls.ios";
+import { SwiftMenu } from "./swift-menu.ios";
+import { symbols } from "./swift-symbols.ios";
 import { useTheme } from "./theme";
 import { geometry } from "./tokens";
 import { useMotion } from "./use-motion";
 import { useNativeGlass } from "./use-native-glass";
 
-const symbols: Partial<Record<IconName, ImageProps["systemName"]>> = {
-	more: "ellipsis",
-	arrowLeft: "chevron.left",
-	plus: "plus",
-	edit: "pencil",
-	archive: "archivebox",
-	trash: "trash",
-	copy: "doc.on.doc",
-	image: "photo",
-	download: "folder",
-	barChart: "chart.bar",
-	reply: "arrowshape.turn.up.left",
-	check: "checkmark",
-	users: "person.2",
-	close: "xmark",
-	clock: "clock",
-	stop: "stop",
-	arrowRight: "arrow.right",
-	equipment: "bag",
-};
 const size = { width: geometry.touch, height: geometry.touch };
 
 type Props = {
@@ -60,7 +40,7 @@ export const SwiftIconControl = ({
 	if (!swiftControls || !symbol) return fallback;
 	const dismiss = icon === "close" && !groups;
 	const {
-		ui: { Host, Menu, Image, Button, Section },
+		ui: { Host, Image, Button },
 		modifiers: m,
 	} = swiftControls;
 	const image = (
@@ -91,37 +71,13 @@ export const SwiftIconControl = ({
 	return (
 		<Host style={size} colorScheme={theme.mode} ignoreSafeArea="all">
 			{groups ? (
-				<Menu
-					label={image}
-					modifiers={[
-						m.menuStyle("button"),
-						m.menuIndicator("hidden"),
-						...modifiers,
-					]}
-				>
-					{groups
-						.filter((group) => group.items.length > 0)
-						.map((group) => (
-							<Section key={group.id} title={group.label}>
-								{group.items.map((item) => (
-									<Button
-										key={item.id}
-										label={item.label}
-										systemImage={item.icon ? symbols[item.icon] : undefined}
-										role={item.tone === "danger" ? "destructive" : undefined}
-										modifiers={[m.disabled(Boolean(item.isDisabled))]}
-										onPress={(): void => {
-											invokeMenuAction(
-												groups,
-												`${group.id}:${item.id}`,
-												isDisabled,
-											);
-										}}
-									/>
-								))}
-							</Section>
-						))}
-				</Menu>
+				<SwiftMenu
+					trigger={image}
+					groups={groups}
+					label={label}
+					isDisabled={isDisabled}
+					modifiers={modifiers}
+				/>
 			) : (
 				<Button
 					modifiers={modifiers}

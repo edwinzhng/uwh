@@ -63,7 +63,7 @@ export const ActionMenu = ({
 					className="club-popup-positioner"
 					sideOffset={space.xxs}
 					collisionPadding={space.xs}
-					align="start"
+					align={avatar && !avatarDiameter ? "end" : "start"}
 				>
 					<Menu.Popup className="club-popup club-menu-popup" data-club-popup>
 						<MenuItems groups={groups} isDisabled={isDisabled} />

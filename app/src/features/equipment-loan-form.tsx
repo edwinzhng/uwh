@@ -121,12 +121,14 @@ export const EquipmentLoanForm = ({
 					{!item ? (
 						<Combobox
 							listFooter={
-								<InfiniteScroll
-									loadMore={service.moreItems}
-									loading={undefined}
-									revision={service.items.length}
-									disabled={task.busy}
-								/>
+								(service.moreItems || service.loadingMoreItems) && (
+									<InfiniteScroll
+										loadMore={service.moreItems}
+										loading={service.loadingMoreItems}
+										revision={service.items.length}
+										disabled={task.busy}
+									/>
+								)
 							}
 							label="Equipment"
 							value={itemId}
@@ -175,12 +177,14 @@ export const EquipmentLoanForm = ({
 							) : (
 								<Combobox
 									listFooter={
-										<InfiniteScroll
-											loadMore={service.morePractices}
-											loading={undefined}
-											revision={service.practices.length}
-											disabled={task.busy}
-										/>
+										(service.morePractices || service.loadingMorePractices) && (
+											<InfiniteScroll
+												loadMore={service.morePractices}
+												loading={service.loadingMorePractices}
+												revision={service.practices.length}
+												disabled={task.busy}
+											/>
+										)
 									}
 									label="Practice"
 									value={eventId}

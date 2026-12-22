@@ -39,6 +39,7 @@ export type MenuAction = {
 };
 
 export type MenuGroup = {
+	exclusive?: boolean;
 	id: string;
 	label?: string;
 	items: readonly MenuAction[];

@@ -97,9 +97,10 @@ export const FitnessProgress = ({
 						Select up to 4 players to compare.
 					</Text>
 					<Field
-						label="Find player"
-						value={search}
 						inputMode="search"
+						hideLabel
+						label="Search players"
+						value={search}
 						onValueChange={(value): void => {
 							setSearch(value);
 						}}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { type RefObject, useCallback, useEffect, useRef } from "react";
 import type { ScrollView } from "react-native";
 import {
 	type AnimatedRef,
@@ -28,6 +28,7 @@ export const useScrollReveal = ({
 	enabled,
 	horizontal,
 	offset,
+	measured,
 	viewport,
 	content,
 }: {
@@ -35,6 +36,7 @@ export const useScrollReveal = ({
 	enabled: boolean;
 	horizontal: boolean;
 	offset: SharedValue<number>;
+	measured: RefObject<{ viewportSize: number; contentSize: number }>;
 	viewport: SharedValue<number>;
 	content: SharedValue<number>;
 }): {
@@ -102,12 +104,19 @@ export const useScrollReveal = ({
 					request,
 					offset: current,
 					target: target.get(),
-					viewportSize: viewport.get(),
-					contentSize: content.get(),
+					...measured.current,
 					interrupted: interrupted.get(),
 				});
 				if (request.intent === "activation") interrupted.set(false);
 				if (next === undefined) return;
+				if (request.intent === "layout" && target.get() === undefined) {
+					scroll.current?.scrollTo({
+						x: horizontal ? next : 0,
+						y: horizontal ? 0 : next,
+						animated: false,
+					});
+					return;
+				}
 				target.set(next);
 				position.set(current);
 				position.set(
@@ -128,14 +137,15 @@ export const useScrollReveal = ({
 			});
 		},
 		[
-			content,
 			enabled,
+			horizontal,
 			inputVersion,
 			interrupted,
+			measured,
 			offset,
 			position,
+			scroll,
 			target,
-			viewport,
 		],
 	);
 	useEffect(() => {
