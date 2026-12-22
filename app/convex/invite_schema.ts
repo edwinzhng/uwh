@@ -42,7 +42,7 @@ export const inviteTables = {
 		personId: v.string(),
 		createdBy: v.optional(v.id("users")),
 		revision: v.number(),
-		expiresAt: v.number(),
+		expiresAt: v.optional(v.number()),
 		lastSentAt: v.number(),
 		state: v.union(
 			v.literal("pending"),

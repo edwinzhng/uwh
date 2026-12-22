@@ -30,7 +30,7 @@ type InviteSummary = {
 	email: string;
 	state: ReturnType<typeof inviteState>;
 	delivery: Doc<"clubInvites">["delivery"];
-	expiresAt: number;
+	expiresAt?: number;
 	lastSentAt: number;
 	url: string;
 };
@@ -182,7 +182,10 @@ export const create = mutation({
 			)
 			.order("desc")
 			.first();
-		if (previous?.state === "pending" && previous.expiresAt > Date.now()) {
+		if (
+			previous &&
+			inviteState(previous, previous.revision, Date.now()) === "pending"
+		) {
 			if (previous.personId === personId) return previous._id;
 			throw new Error("An invite is already pending for this email.");
 		}
@@ -195,7 +198,8 @@ export const create = mutation({
 			.collect();
 		if (
 			profileInvites.some(
-				(invite) => invite.state === "pending" && invite.expiresAt > Date.now(),
+				(invite) =>
+					inviteState(invite, invite.revision, Date.now()) === "pending",
 			)
 		)
 			throw new Error("This profile already has a pending invite.");
@@ -318,7 +322,10 @@ export const resend = mutation({
 			createdBy: actor.userId,
 			delivery: "queued",
 			lastSentAt: Date.now(),
-			expiresAt: Date.now() + inviteLifetime,
+			expiresAt:
+				invite.householdPersonIds === undefined
+					? Date.now() + inviteLifetime
+					: undefined,
 		});
 		await ctx.scheduler.runAfter(0, internal.invite_delivery.send, {
 			id,
@@ -411,7 +418,8 @@ export const acceptPendingForCurrentUser = mutation({
 		)
 			.flat()
 			.filter(
-				(invite) => invite.state === "pending" && invite.expiresAt > Date.now(),
+				(invite) =>
+					inviteState(invite, invite.revision, Date.now()) === "pending",
 			)
 			.sort((a, b) => b._creationTime - a._creationTime);
 		if (

@@ -28,7 +28,8 @@ export const inviteUrl = (
 export const inviteState = (
 	invite: {
 		state: "pending" | "accepted" | "revoked";
-		expiresAt: number;
+		expiresAt?: number;
+		householdPersonIds?: readonly string[];
 		revision: number;
 	},
 	revision: number,
@@ -38,6 +39,7 @@ export const inviteState = (
 		? "replaced"
 		: invite.state !== "pending"
 			? invite.state
-			: invite.expiresAt <= now
+			: invite.householdPersonIds === undefined &&
+					(invite.expiresAt ?? 0) <= now
 				? "expired"
 				: "pending";

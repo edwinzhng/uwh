@@ -55,7 +55,7 @@ for (const scenario of [
 				householdPersonIds:
 					scenario === "unrelated player" ? [] : ["one", "two"],
 				revision: 1,
-				expiresAt: Date.now() + 60000,
+				expiresAt: Date.now() - 60000,
 				lastSentAt: 0,
 				state: scenario === "revoked" ? "revoked" : "pending",
 				delivery: "roster",

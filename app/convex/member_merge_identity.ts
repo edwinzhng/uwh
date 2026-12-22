@@ -1,4 +1,5 @@
 import { mergeCollision } from "../src/domain/core-member-merge";
+import { inviteState } from "../src/domain/invitations";
 import {
 	memberMergeFingerprint,
 	memberMergeLimits,
@@ -59,8 +60,7 @@ export const planIdentityMemberMerge = async (
 	);
 	const claimedAudienceInvites = invites.filter(
 		(row) =>
-			row.state === "pending" &&
-			row.expiresAt > Date.now() &&
+			inviteState(row, row.revision, Date.now()) === "pending" &&
 			(sourceAudience || targetAudience) &&
 			(row.personId === input.source.id || row.personId === input.target.id),
 	);
