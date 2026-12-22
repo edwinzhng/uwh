@@ -101,7 +101,7 @@ export const MessageItem = memo(
 							})) ?? []
 						}
 					/>
-					{message.edited && !message.deleted ? (
+					{message.edited && !message.deleted && !message.pollId ? (
 						<Text variant="caption" tone="secondary">
 							Edited
 						</Text>

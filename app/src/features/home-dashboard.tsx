@@ -200,7 +200,18 @@ const Dashboard = ({
 			title="Home"
 			contentLoading={loading}
 			toolbarLeading={
-				draft ? undefined : (
+				draft ? (
+					<Button
+						variant="ghost"
+						label="Cancel"
+						compact
+						isDisabled={task.busy}
+						onPress={(): void => {
+							setDraft(undefined);
+							task.clear();
+						}}
+					/>
+				) : (
 					<ToolbarGroup label="Home actions">
 						<Button
 							label="Edit home"
@@ -213,42 +224,32 @@ const Dashboard = ({
 					</ToolbarGroup>
 				)
 			}
+			toolbarTrailing={
+				draft ? (
+					<Row justify="end" gap="xs">
+						<Button
+							variant="secondary"
+							prefix="plus"
+							round
+							compact
+							label="Add cards"
+							isDisabled={task.busy}
+							onPress={(): void => setAdding(true)}
+						/>
+						<Button
+							label="Done"
+							round
+							isLoading={task.busy}
+							onPress={(): void => {
+								void finish();
+							}}
+						/>
+					</Row>
+				) : undefined
+			}
 		>
 			<TabContent value={view}>
 				<Stack gap="xs">
-					{draft ? (
-						<Row wrap justify="end" gap="xs">
-							<Button
-								variant="ghost"
-								compact
-								label="Cancel"
-								isDisabled={task.busy}
-								onPress={(): void => {
-									setDraft(undefined);
-									task.clear();
-								}}
-							/>
-							<Button
-								variant="ghost"
-								compact
-								label="Add cards"
-								isDisabled={task.busy}
-								onPress={(): void => setAdding(true)}
-							/>
-							<Button
-								label="Done"
-								isLoading={task.busy}
-								onPress={(): void => {
-									void finish();
-								}}
-							/>
-						</Row>
-					) : undefined}
-					{draft ? (
-						<Text variant="small" tone="secondary">
-							Drag to reorder
-						</Text>
-					) : undefined}
 					{task.error ? (
 						<Text variant="small" tone="danger">
 							{task.error}

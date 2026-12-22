@@ -10,6 +10,8 @@ import {
 	geometry,
 	layer,
 	motion,
+	practiceColors,
+	radius,
 	space,
 	typography,
 } from "./tokens";
@@ -135,8 +137,18 @@ ${(["success", "warning", "danger", "pending"] as const).map((tone): string => `
 .club-person-trigger[data-popup-open] { background:${theme.background.hover}; }
 @media (hover:hover) and (pointer:fine) { .club-person-trigger:hover { background:${theme.background.hover}; } }
 .club-person-trigger:focus-visible { outline:${geometry.focus}px solid ${theme.focus}; outline-offset:${space.half}px; }
-@media (hover:hover) and (pointer:fine) { .club-checkbox-row:hover:not([data-disabled]) { background:${theme.background.hover}; } }
-.club-checkbox-row:has(input:focus-visible) { outline:${geometry.focus}px solid ${theme.focus}; outline-offset:${interactiveRow.focusOffset}px; }
+@media (forced-colors:none) {
+.club-checkbox-row > input { appearance:none; display:grid; place-items:center; box-sizing:border-box; border:1px solid ${theme.controlBorder}; border-radius:${radius.xs}px; background:transparent; color:${practiceColors[theme.mode].onSelected}; }
+.club-checkbox-row > input[type=radio] { border-radius:50%; }
+.club-checkbox-row > input:checked { border-color:${practiceColors[theme.mode].yes}; background:${practiceColors[theme.mode].yes}; }
+.club-checkbox-row > input[type=checkbox]:checked::after { content:""; width:4px; height:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg); }
+.club-checkbox-row > input[type=radio]:checked::after { content:""; width:${space.xs}px; height:${space.xs}px; background:currentColor; border-radius:50%; }
+@media (hover:hover) and (pointer:fine) {
+.club-checkbox-row:hover:not([data-disabled]) > input { border-color:${theme.text.primary}; box-shadow:0 0 0 ${space.xxs}px color-mix(in srgb, ${theme.text.primary} 7%, transparent); }
+}
+}
+.club-checkbox-row > input:focus-visible { outline:${geometry.focus}px solid ${theme.focus}; outline-offset:${geometry.focus}px; }
+.club-checkbox-row:active:not([data-disabled]) { opacity:${geometry.pressedOpacity}; }
 .club-checkbox-row > span { flex:1; min-width:0; overflow-wrap:anywhere; }
 ${statusStyles}
 @media (prefers-reduced-motion:reduce) { .club-popup, .club-popup-item::before { transition:none; } .club-popup-item::before { transform:none; } }

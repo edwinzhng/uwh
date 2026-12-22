@@ -32,6 +32,7 @@ type Props = {
 	subtitle?: string;
 	action?: ReactNode;
 	toolbarLeading?: ReactNode;
+	toolbarTrailing?: ReactNode;
 	toolbarCenter?: ReactNode;
 	actionPlacement?: "responsive" | "inline";
 	tabs?: ReactNode;
@@ -50,6 +51,7 @@ export const ClubShell = ({
 	subtitle,
 	action,
 	toolbarLeading,
+	toolbarTrailing,
 	toolbarCenter,
 	actionPlacement,
 	tabs,
@@ -86,6 +88,7 @@ export const ClubShell = ({
 					restrictedRole ? <RoleLabel roleKind={restrictedRole} /> : undefined
 				}
 				toolbarLeading={toolbarLeading}
+				toolbarTrailing={toolbarTrailing}
 				toolbarCenter={toolbarCenter}
 				action={
 					action ? (

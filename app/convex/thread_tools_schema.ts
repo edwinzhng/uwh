@@ -3,6 +3,7 @@ import { v } from "convex/values";
 
 export const threadToolsTables = {
 	chatPolls: defineTable({
+		revision: v.optional(v.number()),
 		messageId: v.optional(v.string()),
 		counts: v.optional(v.array(v.number())),
 		voterCount: v.optional(v.number()),

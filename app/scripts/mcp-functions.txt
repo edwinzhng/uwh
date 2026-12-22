@@ -192,6 +192,7 @@ thread_participants.add
 thread_participants.current
 thread_tools.close
 thread_tools.create
+thread_tools.edit
 thread_tools.pin
 thread_tools.poll
 thread_tools.read

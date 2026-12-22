@@ -2,6 +2,7 @@ import { type ReactElement, useState } from "react";
 import { Text, View } from "react-native";
 import { ActionTarget } from "./action-target";
 import { Avatar } from "./avatar";
+import { ChoiceMark } from "./choice-mark";
 import { Icon } from "./icon";
 import { InteractionHighlight } from "./interaction-highlight";
 import { interactiveRow } from "./interactive-row-layout";
@@ -65,7 +66,13 @@ export const PopupRow = ({
 					<InteractionHighlight
 						active={
 							!isDisabled &&
-							Boolean(pressed || isSelected || isChecked || hovered || focused)
+							Boolean(
+								pressed ||
+									isSelected ||
+									(isChecked && !person) ||
+									hovered ||
+									focused,
+							)
 						}
 						color={
 							tone === "default"
@@ -95,7 +102,13 @@ export const PopupRow = ({
 					</Text>
 					{isChecked !== undefined || isSelected !== undefined ? (
 						<View style={{ width: geometry.icon, alignItems: "center" }}>
-							{isChecked !== undefined ? (
+							{isChecked !== undefined && person ? (
+								<ChoiceMark
+									kind="person"
+									checked={isChecked}
+									active={pressed || hovered || focused}
+								/>
+							) : isChecked !== undefined ? (
 								<Icon
 									name={isChecked ? "checkboxChecked" : "stop"}
 									tone={tone === "default" ? "primary" : tone}

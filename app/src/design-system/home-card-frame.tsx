@@ -13,6 +13,7 @@ import Animated, {
 	useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { Button } from "./button";
 import { GlassBackdrop } from "./glass-backdrop";
 import { HomeCardEditPreview } from "./home-card-edit-preview";
 import { Icon } from "./icon";
@@ -100,9 +101,11 @@ const EditingHomeCard = ({
 		>
 			<View style={{ paddingHorizontal: space.xs, paddingBottom: space.xxs }}>
 				<Row justify="between" gap="xs">
-					<IconButton
+					<Button
 						label={`Remove ${label}`}
 						icon="trash"
+						variant="secondary"
+						round
 						isDisabled={busy}
 						onPress={onRemove}
 					/>

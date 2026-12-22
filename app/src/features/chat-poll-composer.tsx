@@ -13,7 +13,12 @@ import {
 	TimeSelector,
 	Toggle,
 } from "../design-system";
-import { normalizePollDraft, validatePoll } from "../domain/chat-polls";
+import {
+	type ChatPoll,
+	normalizePollDraft,
+	pollEditError,
+	validatePoll,
+} from "../domain/chat-polls";
 import { clubTimestamp } from "../domain/event-time";
 import { defaultClubTimeZone } from "../domain/time-zones";
 import { useFormTask } from "./use-form-task";
@@ -27,20 +32,32 @@ const initialAnswers = (): { id: string; value: string }[] => [
 export const ChatPollComposer = ({
 	open,
 	onOpenChange: setOpen,
+	poll,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	poll?: ChatPoll;
 }): ReactElement => {
 	const tools = useThreadTools();
 	const { data } = useApp();
 	const task = useFormTask();
-	const [question, setQuestion] = useState("");
+	const [question, setQuestion] = useState(poll?.question ?? "");
 	const [compositionId, setCompositionId] = useState(newId);
-	const [options, setOptions] = useState(initialAnswers);
-	const [multiple, setMultiple] = useState(false);
+	const [options, setOptions] = useState(
+		() =>
+			poll?.options.map((value) => ({ id: newId(), value })) ??
+			initialAnswers(),
+	);
+	const [multiple, setMultiple] = useState(poll?.multiple ?? false);
 	const [date, setDate] = useState<string>();
 	const [time, setTime] = useState<string>("23:59");
 	const operationKey = useOperationKey();
+	const answers = options.map((option) => option.value);
+	const edit = {
+		question,
+		options: answers,
+		expectedRevision: poll?.revision ?? 0,
+	};
 	const draft = (): {
 		question: string;
 		options: string[];
@@ -48,7 +65,7 @@ export const ChatPollComposer = ({
 		closesAt?: number;
 	} => ({
 		question,
-		options: options.map((option) => option.value),
+		options: answers,
 		multiple,
 		closesAt: date
 			? clubTimestamp(date, time ?? "23:59", data.timeZone)
@@ -58,7 +75,7 @@ export const ChatPollComposer = ({
 		<Dialog
 			intent="form"
 			isDismissDisabled={task.busy}
-			title="Create poll"
+			title={poll ? "Edit poll" : "Create poll"}
 			isOpen={open}
 			onOpenChange={(value): void => {
 				if (!task.busy) {
@@ -68,11 +85,12 @@ export const ChatPollComposer = ({
 			}}
 			footer={
 				<Button
-					label="Post poll"
+					label={poll ? "Save changes" : "Post poll"}
 					isLoading={task.busy}
 					onPress={(): void => {
 						void task.submit(
 							() => {
+								if (poll) return pollEditError(poll, edit, poll.counts ?? []);
 								try {
 									return validatePoll(draft());
 								} catch {
@@ -80,8 +98,13 @@ export const ChatPollComposer = ({
 								}
 							},
 							async (): Promise<void> => {
-								const value = normalizePollDraft(draft());
 								if (!tools) throw new Error("Reopen the conversation");
+								if (poll) {
+									await tools.edit(poll.id, edit);
+									setOpen(false);
+									return;
+								}
+								const value = normalizePollDraft(draft());
 								await tools.create(
 									operationKey(`${compositionId}:${JSON.stringify(value)}`),
 									value,
@@ -106,6 +129,11 @@ export const ChatPollComposer = ({
 					maxLength={300}
 					isDisabled={task.busy}
 				/>
+				{poll?.counts?.some((count) => count > 0) ? (
+					<Text variant="small" tone="secondary">
+						Answers with votes are locked.
+					</Text>
+				) : undefined}
 				{options.map((option, index) => (
 					<Row key={option.id} align="end">
 						<Stack grow>
@@ -120,10 +148,10 @@ export const ChatPollComposer = ({
 									)
 								}
 								maxLength={120}
-								isDisabled={task.busy}
+								isDisabled={task.busy || (poll?.counts?.at(index) ?? 0) > 0}
 							/>
 						</Stack>
-						{options.length > 2 ? (
+						{options.length > 2 && (!poll || index >= poll.options.length) ? (
 							<Button
 								label={`Remove answer ${index + 1}`}
 								icon="close"
@@ -141,6 +169,7 @@ export const ChatPollComposer = ({
 				{options.length < 6 ? (
 					<Button
 						label="Add answer"
+						prefix="plus"
 						variant="ghost"
 						isDisabled={task.busy}
 						onPress={(): void =>
@@ -148,30 +177,34 @@ export const ChatPollComposer = ({
 						}
 					/>
 				) : undefined}
-				<Toggle
-					label="Allow multiple answers"
-					value={multiple}
-					onValueChange={setMultiple}
-					isDisabled={task.busy}
-				/>
-				<Grid>
-					<DatePicker
-						label="Closing date (optional)"
-						value={date}
-						onValueChange={setDate}
-						isDisabled={task.busy}
-					/>
-					<TimeSelector
-						label={`Closing time · ${data.timeZone ?? defaultClubTimeZone}`}
-						value={time}
-						onValueChange={(value): void => setTime(value ?? "23:59")}
-						isDisabled={task.busy || !date}
-					/>
-				</Grid>
-				<Text variant="caption" tone="secondary">
-					Results appear after voting or when the poll closes. Votes can be
-					changed until closing.
-				</Text>
+				{!poll ? (
+					<>
+						<Toggle
+							label="Allow multiple answers"
+							value={multiple}
+							onValueChange={setMultiple}
+							isDisabled={task.busy}
+						/>
+						<Grid>
+							<DatePicker
+								label="Closing date (optional)"
+								value={date}
+								onValueChange={setDate}
+								isDisabled={task.busy}
+							/>
+							<TimeSelector
+								label={`Closing time · ${data.timeZone ?? defaultClubTimeZone}`}
+								value={time}
+								onValueChange={(value): void => setTime(value ?? "23:59")}
+								isDisabled={task.busy || !date}
+							/>
+						</Grid>
+						<Text variant="caption" tone="secondary">
+							Results appear after voting or when the poll closes. Votes can be
+							changed until closing.
+						</Text>
+					</>
+				) : undefined}
 				{task.error ? (
 					<Text variant="small" tone="danger">
 						{task.error}

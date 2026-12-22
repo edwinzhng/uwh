@@ -7,6 +7,7 @@ import { previewGroupPolicyAtom } from "../demo/group-conversation-state";
 import {
 	closePreviewPollAtom,
 	createPreviewPollAtom,
+	editPreviewPollAtom,
 	previewPollAvailable,
 	previewToolsAtom,
 	votePreviewPollAtom,
@@ -29,6 +30,7 @@ const LiveTools = ({
 	const value = useQuery(api.thread_tools.read, { threadId: thread.id });
 	const safety = useChatSafety();
 	const create = useMutation(api.thread_tools.create);
+	const edit = useMutation(api.thread_tools.edit);
 	const vote = useMutation(api.thread_tools.vote);
 	const close = useMutation(api.thread_tools.close);
 	const pin = useMutation(api.thread_tools.pin);
@@ -50,8 +52,11 @@ const LiveTools = ({
 				create: async (key, draft): Promise<void> => {
 					await create({ ...draft, key, threadId: thread.id });
 				},
-				vote: async (pollId, choices): Promise<void> => {
-					await vote({ pollId, choices });
+				edit: async (pollId, changes): Promise<void> => {
+					await edit({ pollId, ...changes });
+				},
+				vote: async (pollId, choices, expectedRevision): Promise<void> => {
+					await vote({ pollId, choices, expectedRevision });
 				},
 				close: async (pollId): Promise<void> => {
 					await close({ pollId });
@@ -75,6 +80,7 @@ const PreviewTools = ({
 	const { account, data } = useApp();
 	const [state, setState] = useAtom(previewToolsAtom);
 	const create = useSetAtom(createPreviewPollAtom);
+	const edit = useSetAtom(editPreviewPollAtom);
 	const vote = useSetAtom(votePreviewPollAtom);
 	const close = useSetAtom(closePreviewPollAtom);
 	const policy = useAtomValue(previewGroupPolicyAtom);
@@ -143,8 +149,10 @@ const PreviewTools = ({
 				readOnly,
 				create: async (key, draft): Promise<void> =>
 					create({ threadId: thread.id, key, draft }),
-				vote: async (pollId, choices): Promise<void> =>
-					vote({ threadId: thread.id, pollId, choices }),
+				edit: async (pollId, changes): Promise<void> =>
+					edit({ threadId: thread.id, pollId, changes }),
+				vote: async (pollId, choices, expectedRevision): Promise<void> =>
+					vote({ threadId: thread.id, pollId, choices, expectedRevision }),
 				close: async (pollId): Promise<void> =>
 					close({ threadId: thread.id, pollId }),
 				pin: async (messageId, pinned): Promise<void> => {

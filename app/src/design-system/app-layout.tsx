@@ -38,6 +38,7 @@ type Props = {
 	profile?: ReactNode;
 	accessory?: ReactNode;
 	toolbarLeading?: ReactNode;
+	toolbarTrailing?: ReactNode;
 	toolbarCenter?: ReactNode;
 	action?: ReactNode;
 	actionPlacement?: "responsive" | "inline";
@@ -62,6 +63,7 @@ export const AppLayout = ({
 	accessory,
 	action,
 	toolbarLeading,
+	toolbarTrailing,
 	toolbarCenter,
 	actionPlacement = "responsive",
 	titleAccessory,
@@ -142,8 +144,9 @@ export const AppLayout = ({
 		);
 	const pagePadding = wide ? space.xxl : space.lg;
 	const floatingToolbar = !workspace || primaryDestination;
+	const measureToolbar = denseHeader || Boolean(toolbarTrailing);
 	const toolbarClearance = floatingToolbar
-		? denseHeader
+		? measureToolbar
 			? toolbarHeight
 			: geometry.touch + space.xs * 2
 		: 0;
@@ -301,7 +304,7 @@ export const AppLayout = ({
 					{floatingToolbar ? (
 						<View
 							onLayout={
-								denseHeader
+								measureToolbar
 									? (event): void =>
 											setToolbarHeight(event.nativeEvent.layout.height)
 									: undefined
@@ -363,10 +366,12 @@ export const AppLayout = ({
 							>
 								{toolbarCenter}
 							</View>
-							<ToolbarGroup>
-								{accessory}
-								{profile}
-							</ToolbarGroup>
+							{toolbarTrailing ?? (
+								<ToolbarGroup>
+									{accessory}
+									{profile}
+								</ToolbarGroup>
+							)}
 						</View>
 					) : undefined}
 					<PageReady

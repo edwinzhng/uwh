@@ -7,6 +7,7 @@ import { previewGroupPolicyAtom } from "../src/demo/group-conversation-state";
 import {
 	closePreviewPollAtom,
 	createPreviewPollAtom,
+	editPreviewPollAtom,
 	previewToolsAtom,
 	votePreviewPollAtom,
 } from "../src/demo/preview-polls-state";
@@ -171,4 +172,54 @@ test("preview closure remains authoritative and message chronology uses real tim
 			time: "Unknown",
 		}),
 	).toBe(0);
+});
+test("preview keeps votes and updates the original message on edit", (): void => {
+	const store = createStore();
+	store.set(previewDataAtom, withInitialPoll(initialAppData));
+	store.set(createPreviewPollAtom, input);
+	const ref = { threadId: input.threadId, pollId: input.key };
+	const changes = {
+		question: "Pick a drill",
+		options: ["Passing", "Shooting", "Puck control"],
+		expectedRevision: 0,
+	};
+	store.set(votePreviewPollAtom, { ...ref, choices: [0] });
+	store.set(previewAccountIdAtom, "casey");
+	expect(() => store.set(editPreviewPollAtom, { ...ref, changes })).toThrow();
+	store.set(previewAccountIdAtom, "alex");
+	expect(() =>
+		store.set(editPreviewPollAtom, {
+			...ref,
+			changes: { ...changes, options: ["New", "Shooting"] },
+		}),
+	).toThrow("votes");
+	store.set(editPreviewPollAtom, { ...ref, changes });
+	expect(
+		store.get(previewToolsAtom).polls.find((p) => p.id === input.key),
+	).toMatchObject({
+		question: changes.question,
+		options: changes.options,
+		votes: { alex: [0] },
+		revision: 1,
+	});
+	expect(
+		store.get(previewDataAtom).messages.find((m) => m.pollId === input.key),
+	).toMatchObject({ body: changes.question, edited: true });
+	expect(() => store.set(editPreviewPollAtom, { ...ref, changes })).toThrow(
+		"Poll changed",
+	);
+	expect(() =>
+		store.set(votePreviewPollAtom, {
+			...ref,
+			choices: [2],
+			expectedRevision: 0,
+		}),
+	).toThrow("Poll changed");
+	store.set(closePreviewPollAtom, ref);
+	expect(() =>
+		store.set(editPreviewPollAtom, {
+			...ref,
+			changes: { ...changes, expectedRevision: 1 },
+		}),
+	).toThrow("closed");
 });

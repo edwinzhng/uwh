@@ -3675,6 +3675,15 @@
 			"closesAt?": "number"
 		}
 	},
+	"thread_tools.edit": {
+		"kind": "mutation",
+		"fields": {
+			"pollId": "string",
+			"expectedRevision": "number",
+			"question": "string",
+			"options": ["string"]
+		}
+	},
 	"thread_tools.pin": {
 		"kind": "mutation",
 		"fields": {
@@ -3700,7 +3709,8 @@
 		"kind": "mutation",
 		"fields": {
 			"pollId": "string",
-			"choices": ["number"]
+			"choices": ["number"],
+			"expectedRevision?": "number"
 		}
 	}
 }

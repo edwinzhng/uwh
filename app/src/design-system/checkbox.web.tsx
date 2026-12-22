@@ -1,7 +1,8 @@
 import { type ReactElement, useEffect, useRef } from "react";
+import type { CheckboxProps } from "./checkbox-props";
 import { interactiveRow } from "./interactive-row-layout";
 import { useTheme } from "./theme";
-import { font, geometry, lightTheme, space, typography } from "./tokens";
+import { font, geometry, practiceColors, space, typography } from "./tokens";
 
 export const Checkbox = ({
 	label,
@@ -10,14 +11,8 @@ export const Checkbox = ({
 	isDisabled = false,
 	compact = false,
 	focusKey,
-}: {
-	label: string;
-	checked: boolean;
-	onChange: (value: boolean) => void;
-	isDisabled?: boolean;
-	compact?: boolean;
-	focusKey?: string;
-}): ReactElement => {
+	radioGroup,
+}: CheckboxProps): ReactElement => {
 	const input = useRef<HTMLInputElement>(null);
 	useEffect((): void => {
 		if (focusKey) input.current?.focus();
@@ -50,7 +45,8 @@ export const Checkbox = ({
 			<input
 				ref={input}
 				disabled={isDisabled}
-				type="checkbox"
+				type={radioGroup ? "radio" : "checkbox"}
+				name={radioGroup}
 				checked={checked}
 				onChange={(event): void => onChange(event.currentTarget.checked)}
 				style={{
@@ -58,8 +54,7 @@ export const Checkbox = ({
 					height: geometry.iconSmall,
 					margin: 0,
 					flexShrink: 0,
-					accentColor: theme.accent.background,
-					colorScheme: theme === lightTheme ? "light" : "dark",
+					accentColor: practiceColors[theme.mode].yes,
 					outlineColor: theme.focus,
 					outlineOffset: geometry.focus,
 					cursor: isDisabled ? "default" : "pointer",

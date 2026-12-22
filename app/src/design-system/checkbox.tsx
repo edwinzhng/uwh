@@ -1,6 +1,7 @@
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
-import { Icon } from "./icon";
+import type { CheckboxProps } from "./checkbox-props";
+import { ChoiceMark } from "./choice-mark";
 import { interactiveRow } from "./interactive-row-layout";
 import { Text } from "./text";
 import { useTheme } from "./theme";
@@ -13,14 +14,8 @@ export const Checkbox = ({
 	isDisabled = false,
 	compact = false,
 	focusKey,
-}: {
-	label: string;
-	checked: boolean;
-	onChange: (value: boolean) => void;
-	isDisabled?: boolean;
-	compact?: boolean;
-	focusKey?: string;
-}): ReactElement => {
+	radioGroup,
+}: CheckboxProps): ReactElement => {
 	const trigger = useRef<View>(null);
 	useEffect((): void => {
 		if (focusKey) trigger.current?.focus();
@@ -31,11 +26,11 @@ export const Checkbox = ({
 	return (
 		<Pressable
 			ref={trigger}
-			accessibilityRole="checkbox"
+			accessibilityRole={radioGroup ? "radio" : "checkbox"}
 			accessibilityLabel={label}
 			accessibilityState={{ checked, disabled: isDisabled }}
 			disabled={isDisabled}
-			onPress={(): void => onChange(!checked)}
+			onPress={(): void => onChange(radioGroup ? true : !checked)}
 			onHoverIn={(): void => setHovered(true)}
 			onHoverOut={(): void => setHovered(false)}
 			onFocus={(): void => setFocused(true)}
@@ -49,18 +44,22 @@ export const Checkbox = ({
 				paddingVertical: compact ? space.xxs : interactiveRow.paddingVertical,
 				marginHorizontal: 0,
 				borderRadius: interactiveRow.borderRadius,
-				backgroundColor:
-					!isDisabled && (hovered || pressed)
-						? theme.background.hover
-						: "transparent",
-				opacity: isDisabled ? geometry.disabledOpacity : 1,
+				opacity: isDisabled
+					? geometry.disabledOpacity
+					: pressed
+						? geometry.pressedOpacity
+						: 1,
 				outlineWidth: focused ? geometry.focus : 0,
 				outlineColor: theme.focus,
 				outlineOffset: interactiveRow.focusOffset,
 				cursor: isDisabled ? "auto" : "pointer",
 			})}
 		>
-			<Icon name={checked ? "checkboxChecked" : "stop"} size="sm" />
+			<ChoiceMark
+				kind={radioGroup ? "radio" : "check"}
+				checked={checked}
+				active={focused || hovered}
+			/>
 			<View style={{ flex: 1, minWidth: 0 }}>
 				<Text variant="small">{label}</Text>
 			</View>

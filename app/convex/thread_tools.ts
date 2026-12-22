@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import {
+	applyPollEdit,
 	type ChatPoll,
 	normalizePollDraft,
 	pollMessageId,
@@ -15,6 +16,7 @@ import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import {
 	internalMutation,
+	type MutationCtx,
 	mutation,
 	type QueryCtx,
 	query,
@@ -194,19 +196,74 @@ export const closeExpired = internalMutation({
 			await ctx.db.patch(pollId, { closedAt: poll.closesAt });
 	},
 });
+const writablePoll = async (
+	ctx: MutationCtx,
+	key: string,
+): Promise<{ member: Doc<"memberships">; poll: Doc<"chatPolls"> }> => {
+	const member = await requireMember(ctx);
+	const pollId = ctx.db.normalizeId("chatPolls", key);
+	if (!pollId) throw new Error("Poll unavailable.");
+	const poll = await ctx.db.get(pollId);
+	if (!poll || poll.clubId !== member.clubId)
+		throw new Error("Poll unavailable.");
+	await requireChat(ctx, member, poll.threadId);
+	if (!(await accessiblePoll(ctx, member, poll)))
+		throw new Error("Poll unavailable.");
+	return { member, poll };
+};
+export const edit = mutation({
+	args: {
+		pollId: v.string(),
+		expectedRevision: v.number(),
+		question: v.string(),
+		options: v.array(v.string()),
+	},
+	handler: async (ctx, { pollId, ...edit }): Promise<void> => {
+		const { poll, member } = await writablePoll(ctx, pollId);
+		const legacy =
+			poll.counts && poll.voterCount !== undefined
+				? undefined
+				: await pollSummary(ctx, member, poll);
+		const counts = poll.counts ?? legacy?.counts ?? [];
+		const changes = applyPollEdit(poll, member.userId, edit, counts);
+		await checkContent(
+			ctx,
+			member,
+			[changes.question, ...changes.options].join("\n"),
+		);
+		if (poll.messageId) {
+			const anchor = await messageFor(ctx, member.clubId, poll.messageId);
+			if (
+				!anchor ||
+				anchor.value.accountId !== member.userId ||
+				anchor.value.pollId !== poll._id ||
+				anchor.value.deleted
+			)
+				throw new Error("Poll unavailable.");
+			await ctx.db.patch(anchor._id, {
+				value: { ...anchor.value, body: changes.question, edited: true },
+			});
+		}
+		await ctx.db.patch(poll._id, {
+			...changes,
+			voterCount: poll.voterCount ?? legacy?.voters,
+			counts: changes.options.map((_, index) => counts.at(index) ?? 0),
+		});
+	},
+});
 export const vote = mutation({
-	args: { pollId: v.string(), choices: v.array(v.number()) },
-	handler: async (ctx, { pollId: key, choices }): Promise<void> => {
-		const member = await requireMember(ctx);
-		const pollId = ctx.db.normalizeId("chatPolls", key);
-		if (!pollId) throw new Error("Poll unavailable.");
-		const poll = await ctx.db.get(pollId);
-		if (!poll || poll.clubId !== member.clubId)
-			throw new Error("Poll unavailable.");
-		await requireChat(ctx, member, poll.threadId);
-		if (!(await accessiblePoll(ctx, member, poll)))
-			throw new Error("Poll unavailable.");
-		const error = validateVote(poll, choices);
+	args: {
+		pollId: v.string(),
+		choices: v.array(v.number()),
+		expectedRevision: v.optional(v.number()),
+	},
+	handler: async (
+		ctx,
+		{ pollId: key, choices, expectedRevision },
+	): Promise<void> => {
+		const { poll, member } = await writablePoll(ctx, key);
+		const pollId = poll._id;
+		const error = validateVote(poll, choices, Date.now(), expectedRevision);
 		if (error) throw new Error(error);
 		const previous = await ctx.db
 			.query("chatPollVotes")
@@ -248,22 +305,14 @@ export const vote = mutation({
 export const close = mutation({
 	args: { pollId: v.string() },
 	handler: async (ctx, { pollId: key }): Promise<void> => {
-		const member = await requireMember(ctx);
-		const pollId = ctx.db.normalizeId("chatPolls", key);
-		if (!pollId) throw new Error("Poll unavailable.");
-		const poll = await ctx.db.get(pollId);
-		if (!poll || poll.clubId !== member.clubId)
-			throw new Error("Poll unavailable.");
-		await requireChat(ctx, member, poll.threadId);
-		if (!(await accessiblePoll(ctx, member, poll)))
-			throw new Error("Poll unavailable");
+		const { member, poll } = await writablePoll(ctx, key);
 		if (
 			poll.createdBy !== member.userId &&
 			!member.admin &&
 			!member.coachPrograms.length
 		)
 			throw new Error("Only the author or club staff can close this poll.");
-		if (!poll.closedAt) await ctx.db.patch(pollId, { closedAt: Date.now() });
+		if (!poll.closedAt) await ctx.db.patch(poll._id, { closedAt: Date.now() });
 	},
 });
 export const pin = mutation({

@@ -4,9 +4,12 @@ import {
 	Button,
 	Dialog,
 	Divider,
+	List,
 	PersonChoice,
+	Row,
 	SegmentedControl,
 	Stack,
+	Surface,
 	Text,
 	Toggle,
 } from "../design-system";
@@ -48,6 +51,7 @@ export const TeamOptions = ({
 	const included = attendees.filter(
 		(person) => !excluded.includes(person.id),
 	).length;
+	const allIncluded = included === attendees.length;
 	const generate = async (): Promise<void> => {
 		if (
 			await task.submit(
@@ -133,30 +137,48 @@ export const TeamOptions = ({
 							isDisabled={busy}
 						/>
 						<Divider />
-						<Stack gap="xs">
-							<Text variant="caption" tone="secondary">
-								{included < 2
-									? "Select at least two players."
-									: `Players · ${included}`}
-							</Text>
-							<Stack gap="none">
-								{attendees.map((member) => (
-									<PersonChoice
-										key={member.id}
-										name={member.name}
-										personId={member.id}
-										checked={!excluded.includes(member.id)}
-										isDisabled={busy}
-										onChange={(included): void =>
-											setExcluded((current) =>
-												included
-													? current.filter((id) => id !== member.id)
-													: [...current, member.id],
-											)
-										}
-									/>
-								))}
-							</Stack>
+						<Stack gap="xxs">
+							<Row justify="between" wrap>
+								<Text variant="label">
+									{`Players · ${included} of ${attendees.length}`}
+								</Text>
+								<Button
+									label={allIncluded ? "Clear all" : "Select all"}
+									variant="ghost"
+									compact
+									isDisabled={busy || attendees.length === 0}
+									onPress={(): void =>
+										setExcluded(
+											allIncluded ? attendees.map(({ id }) => id) : [],
+										)
+									}
+								/>
+							</Row>
+							{included < 2 ? (
+								<Text variant="small" tone="secondary">
+									Select at least two players.
+								</Text>
+							) : undefined}
+							<Surface padding="none" variant="subtle">
+								<List separators="leading">
+									{attendees.map((member) => (
+										<PersonChoice
+											key={member.id}
+											name={member.name}
+											personId={member.id}
+											checked={!excluded.includes(member.id)}
+											isDisabled={busy}
+											onChange={(included): void =>
+												setExcluded((current) =>
+													included
+														? current.filter((id) => id !== member.id)
+														: [...current, member.id],
+												)
+											}
+										/>
+									))}
+								</List>
+							</Surface>
 						</Stack>
 					</>
 				) : (

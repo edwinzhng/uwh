@@ -1,11 +1,16 @@
 import { createContext, useContext } from "react";
-import type { PollDraft, ThreadTools } from "../domain/chat-polls";
+import type { PollDraft, PollEdit, ThreadTools } from "../domain/chat-polls";
 
 export type ThreadToolsState = ThreadTools & {
 	loading: boolean;
 	readOnly: boolean;
 	create: (key: string, draft: PollDraft) => Promise<void>;
-	vote: (pollId: string, choices: number[]) => Promise<void>;
+	edit: (pollId: string, edit: PollEdit) => Promise<void>;
+	vote: (
+		pollId: string,
+		choices: number[],
+		expectedRevision: number,
+	) => Promise<void>;
 	close: (pollId: string) => Promise<void>;
 	pin: (messageId: string, pinned: boolean) => Promise<void>;
 };

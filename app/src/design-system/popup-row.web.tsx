@@ -1,5 +1,6 @@
 import { type ButtonHTMLAttributes, type ReactElement, useState } from "react";
 import { Avatar } from "./avatar";
+import { ChoiceMark } from "./choice-mark";
 import { Icon } from "./icon";
 import { interactiveRow } from "./interactive-row-layout";
 import type { PopupRowProps } from "./popup-row-props";
@@ -21,7 +22,8 @@ export const PopupRow = ({
 	const [hovered, setHovered] = useState(false);
 	const [pressed, setPressed] = useState(false);
 	const active =
-		!isDisabled && (isSelected || isChecked || hovered || focused || pressed);
+		!isDisabled &&
+		(isSelected || (isChecked && !person) || hovered || focused || pressed);
 	const foreground =
 		tone === "default" ? theme.text.primary : theme[tone].foreground;
 	const selection: Pick<
@@ -93,7 +95,13 @@ export const PopupRow = ({
 			>
 				{label}
 			</span>
-			{isChecked !== undefined ? (
+			{isChecked !== undefined && person ? (
+				<ChoiceMark
+					kind="person"
+					checked={isChecked}
+					active={hovered || focused || pressed}
+				/>
+			) : isChecked !== undefined ? (
 				<Icon
 					name={isChecked ? "checkboxChecked" : "stop"}
 					tone={tone === "default" ? "primary" : tone}

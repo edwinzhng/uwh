@@ -2,12 +2,15 @@ import { atom } from "jotai";
 import { canReadThread } from "../domain/app-rules";
 import type { Account, AppData, Conversation } from "../domain/app-types";
 import {
+	applyPollEdit,
 	normalizePollDraft,
 	type PollDraft,
+	type PollEdit,
 	type PreviewPoll,
 	pollMessageId,
 	pollMessageTime,
 	samePollDraft,
+	summarizePoll,
 	validatePoll,
 	validateVote,
 } from "../domain/chat-polls";
@@ -162,12 +165,59 @@ export const createPreviewPollAtom = atom(
 		});
 	},
 );
+export const editPreviewPollAtom = atom(
+	undefined,
+	(
+		get,
+		set,
+		input: { threadId: string; pollId: string; changes: PollEdit },
+	): void => {
+		const account = get(previewAccountAtom);
+		const state = get(previewToolsAtom);
+		const current = get(previewDataAtom);
+		const data = withManagedRooms(current, get(previewAccountsAtom));
+		const poll = requirePoll(
+			data,
+			account,
+			state.polls,
+			input.threadId,
+			input.pollId,
+			get(previewGroupPolicyAtom),
+		);
+		const changes = applyPollEdit(
+			poll,
+			account.id,
+			input.changes,
+			summarizePoll(poll, account.id, false).counts ?? [],
+		);
+		set(previewToolsAtom, {
+			...state,
+			polls: state.polls.map((entry) =>
+				entry.id === poll.id ? { ...entry, ...changes } : entry,
+			),
+		});
+		if (poll.messageId)
+			set(previewDataAtom, {
+				...current,
+				messages: current.messages.map((message) =>
+					message.id === poll.messageId && message.pollId === poll.id
+						? { ...message, body: changes.question, edited: true }
+						: message,
+				),
+			});
+	},
+);
 export const votePreviewPollAtom = atom(
 	undefined,
 	(
 		get,
 		set,
-		input: { threadId: string; pollId: string; choices: number[] },
+		input: {
+			threadId: string;
+			pollId: string;
+			choices: number[];
+			expectedRevision?: number;
+		},
 	): void => {
 		const account = get(previewAccountAtom);
 		const state = get(previewToolsAtom);
@@ -183,7 +233,12 @@ export const votePreviewPollAtom = atom(
 			input.pollId,
 			get(previewGroupPolicyAtom),
 		);
-		const error = validateVote(poll, input.choices);
+		const error = validateVote(
+			poll,
+			input.choices,
+			Date.now(),
+			input.expectedRevision,
+		);
 		if (error) throw new Error(error);
 		set(previewToolsAtom, {
 			...state,

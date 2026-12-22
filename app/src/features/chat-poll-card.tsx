@@ -1,4 +1,4 @@
-import { type ReactElement, useState } from "react";
+import { type ReactElement, useId, useState } from "react";
 import { useThreadTools } from "../backend/thread-tools-context";
 import { useApp } from "../demo/app-state";
 import {
@@ -13,6 +13,7 @@ import {
 } from "../design-system";
 import { type ChatPoll, validateVote } from "../domain/chat-polls";
 import { displayDateTime } from "../domain/date-display";
+import { ChatPollComposer } from "./chat-poll-composer";
 import { ConfirmationDialog } from "./confirmation-dialog";
 import { useFormTask } from "./use-form-task";
 
@@ -25,9 +26,22 @@ export const ChatPollCard = ({
 }): ReactElement => {
 	const tools = useThreadTools();
 	const [closing, setClosing] = useState(false);
+	const [editing, setEditing] = useState<ChatPoll>();
+	const group = useId();
 	const { data } = useApp();
-	const [draftChoices, setChoices] = useState<number[]>();
-	const choices = poll.closed ? poll.selected : (draftChoices ?? poll.selected);
+	const [draft, setDraft] = useState<{
+		choices: number[];
+		revision: number;
+		id: string;
+	}>();
+	const choices =
+		!poll.closed &&
+		draft &&
+		draft.revision === poll.revision &&
+		draft.id === poll.id
+			? draft.choices
+			: poll.selected;
+	const showCounts = Boolean(poll.counts && poll.voters);
 	const task = useFormTask();
 	const unavailable = !tools || tools.loading || tools.readOnly;
 	const validationError = validateVote(
@@ -50,6 +64,16 @@ export const ChatPollCard = ({
 								{
 									id: "poll",
 									items: [
+										...(poll.canEdit
+											? [
+													{
+														id: "edit",
+														label: "Edit poll",
+														icon: "edit" as const,
+														onSelect: (): void => setEditing(poll),
+													},
+												]
+											: []),
 										{
 											id: "close",
 											label: "Close poll",
@@ -70,6 +94,7 @@ export const ChatPollCard = ({
 						: poll.multiple
 							? "Choose one or more"
 							: "Choose one"}
+					{poll.revision > 0 ? " · Edited" : ""}
 					{poll.closesAt
 						? ` · ${displayDateTime(poll.closesAt, data.timeZone)}`
 						: ""}
@@ -90,28 +115,31 @@ export const ChatPollCard = ({
 										compact
 										label={option}
 										checked={choices.includes(index)}
+										radioGroup={poll.multiple ? undefined : group}
 										isDisabled={task.busy || unavailable}
 										onChange={(checked): void =>
-											setChoices((draft) => {
-												const current = draft ?? poll.selected;
-												return checked
+											setDraft({
+												id: poll.id,
+												revision: poll.revision,
+												choices: checked
 													? poll.multiple
-														? [...current, index]
+														? [...choices, index]
 														: [index]
-													: current.filter((choice) => choice !== index);
+													: choices.filter((choice) => choice !== index),
 											})
 										}
 									/>
 								)}
 							</Stack>
-							{poll.counts ? (
+							{showCounts && poll.counts ? (
 								<Text variant="caption" tone="secondary">
 									{poll.counts.at(index) ?? 0}
 								</Text>
 							) : undefined}
 						</Row>
-						{poll.counts ? (
+						{showCounts && poll.counts ? (
 							<Progress
+								compact
 								label={`${option}: ${poll.counts.at(index) ?? 0} ${poll.counts.at(index) === 1 ? "vote" : "votes"}`}
 								value={poll.counts.at(index) ?? 0}
 								max={poll.voters ?? 0}
@@ -128,7 +156,7 @@ export const ChatPollCard = ({
 						</Text>
 					) : (
 						<Text variant="caption" tone="secondary">
-							{poll.voters} voted
+							{poll.voters ? `${poll.voters} voted` : "No votes yet"}
 						</Text>
 					)}
 					{!poll.closed ? (
@@ -142,8 +170,8 @@ export const ChatPollCard = ({
 									() => validationError,
 									async (): Promise<void> => {
 										if (!tools) throw new Error("Poll unavailable");
-										await tools.vote(poll.id, choices);
-										setChoices(undefined);
+										await tools.vote(poll.id, choices, poll.revision);
+										setDraft(undefined);
 									},
 								);
 							}}
@@ -151,6 +179,15 @@ export const ChatPollCard = ({
 					) : undefined}
 				</Row>
 			</Stack>
+			{editing ? (
+				<ChatPollComposer
+					open
+					poll={editing}
+					onOpenChange={(open): void => {
+						if (!open) setEditing(undefined);
+					}}
+				/>
+			) : undefined}
 			{closing ? (
 				<ConfirmationDialog
 					title="Close poll?"

@@ -8,15 +8,16 @@ import Animated, {
 	useSharedValue,
 	withTiming,
 } from "react-native-reanimated";
+import { type ProgressProps, progressLayout } from "./progress-layout";
 import { useTheme } from "./theme";
-import { corners, geometry, motion, progressColors } from "./tokens";
+import { corners, motion, progressColors } from "./tokens";
 import { useMotion } from "./use-motion";
 
-type Props = { label: string; value: number; max: number };
-export const Progress = ({ label, value, max }: Props): ReactElement => {
-	const theme = useTheme();
+export const Progress = (props: ProgressProps): ReactElement => {
+	const { label, value, max } = props;
+	const { fraction, height, track, fill } = progressLayout(useTheme(), props);
 	const canAnimate = useMotion();
-	const percent = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
+	const percent = fraction * 100;
 	const progress = useSharedValue(percent);
 	useEffect((): void => {
 		progress.set(
@@ -36,8 +37,8 @@ export const Progress = ({ label, value, max }: Props): ReactElement => {
 			accessibilityLabel={label}
 			accessibilityValue={{ min: 0, max, now: value }}
 			style={{
-				height: geometry.progress,
-				backgroundColor: theme.background.secondary,
+				height,
+				backgroundColor: track,
 				borderRadius: corners.pill,
 				overflow: "hidden",
 			}}
@@ -46,18 +47,21 @@ export const Progress = ({ label, value, max }: Props): ReactElement => {
 				style={[
 					{
 						height: "100%",
+						backgroundColor: fill,
 						borderRadius: corners.pill,
 						overflow: "hidden",
 					},
 					progressStyle,
 				]}
 			>
-				<LinearGradient
-					colors={progressColors}
-					start={{ x: 0, y: 0 }}
-					end={{ x: 1, y: 0 }}
-					style={{ flex: 1 }}
-				/>
+				{fill ? undefined : (
+					<LinearGradient
+						colors={progressColors}
+						start={{ x: 0, y: 0 }}
+						end={{ x: 1, y: 0 }}
+						style={{ flex: 1 }}
+					/>
+				)}
 			</Animated.View>
 		</View>
 	);
