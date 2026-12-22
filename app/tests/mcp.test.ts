@@ -1,4 +1,4 @@
-import { afterAll, test } from "bun:test";
+import { test } from "bun:test";
 import assert from "node:assert/strict";
 import { httpRouter } from "convex/server";
 import { convexTest } from "convex-test";
@@ -13,11 +13,9 @@ import {
 	randomSecret,
 	resource,
 } from "../src/domain/mcp-oauth";
+import { restoreFetchAfterSuite } from "./fixtures/convex-globals";
 
-const originalFetch = Object.getOwnPropertyDescriptor(globalThis, "fetch");
-afterAll((): void => {
-	if (originalFetch) Object.defineProperty(globalThis, "fetch", originalFetch);
-});
+restoreFetchAfterSuite();
 
 test("OAuth enforces member permissions and review for inventory and app operations", async () => {
 	const http = httpRouter();

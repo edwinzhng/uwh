@@ -1,12 +1,10 @@
-import { afterAll, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { convexTest } from "convex-test";
 import { api } from "../convex/_generated/api";
 import schema from "../convex/schema";
+import { restoreFetchAfterSuite } from "./fixtures/convex-globals";
 
-const originalFetch = Object.getOwnPropertyDescriptor(globalThis, "fetch");
-afterAll((): void => {
-	if (originalFetch) Object.defineProperty(globalThis, "fetch", originalFetch);
-});
+restoreFetchAfterSuite();
 
 test("poll edits enforce authorship and preserve votes, message anchors and revisions", async () => {
 	const t = convexTest(schema, {

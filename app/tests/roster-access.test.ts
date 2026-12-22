@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { convexTest } from "convex-test";
 import { api } from "../convex/_generated/api";
 import schema from "../convex/schema";
+import { restoreFetchAfterSuite } from "./fixtures/convex-globals";
+
+restoreFetchAfterSuite();
 
 for (const scenario of [
 	"family",
