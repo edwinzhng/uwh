@@ -70,3 +70,9 @@
 - See [release readiness](RELEASE.md) and [social authentication](SOCIAL-AUTH.md). Remaining work includes Apple Developer and Expo ownership, a permanent bundle identifier, signing and APNs credentials, icons and screenshots, published privacy/support pages, store privacy answers, and TestFlight testing. Apple sign-in token revocation on account deletion remains implementation work. The existing identifier `club.crocs.preview` is provisional. A web deployment does not submit an iOS binary to the App Store.
 
 - The club Vercel account is `calgaryuwh` (`hello@calgaryuwh.com`), team `calgary-crocs`. Public UWH Club information, Privacy Policy, and Terms of Use are hosted at `https://app.calgaryuwh.com/support`, `/privacy`, and `/terms`. They are static public files generated from the approved app policy content; they do not require club access. The club website was not republished for these pages. Legacy `/uwh-club` URLs redirect to the corresponding public pages. Authenticated club terms use `/club-terms`.
+
+## Releases from main
+
+- Product checks run on GitHub. A passing push to `main` or a manual run on `main` can release the current head. The production job is serialized and skips superseded commits.
+- Keep deployment secrets in the `uwh-club-production` GitHub environment, restricted to the `main` branch. Use a `CONVEX_DEPLOY_KEY` for `brainy-albatross-874`, a `VERCEL_TOKEN` scoped to `calgary-crocs/uwh-club`, and an `EXPO_TOKEN` for a Calgary UWH robot with update permission.
+- Check the run summary for each target. Missing web or Expo credentials skip that target with a warning. After adding a credential, run Product checks on main again. Confirm [OTA runtime compatibility](OTA-UPDATES.md) separately for older store builds. Store binaries and the separate club website use their own release processes.

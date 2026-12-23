@@ -3,17 +3,20 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: product-checks-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   check:
+    concurrency:
+      group: product-checks-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
@@ -26,3 +29,74 @@ jobs:
         working-directory: site
       - run: bun run check:motion
         working-directory: site
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    environment: uwh-club-production
+    concurrency: uwh-club-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Skip superseded commits
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$latest" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Superseded by $latest. No deployments started." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.head.outputs.current == 'true'
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        if: steps.head.outputs.current == 'true'
+        with:
+          bun-version: 1.4.4
+      - name: Install release dependencies
+        if: steps.head.outputs.current == 'true'
+        run: |
+          bun install --frozen-lockfile
+          cd app
+          bun install --frozen-lockfile
+      - name: Deploy UWH Club backend
+        if: steps.head.outputs.current == 'true'
+        working-directory: app
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: |
+          [[ "$CONVEX_DEPLOY_KEY" == 'prod:brainy-albatross-874|'?* ]] || { echo "::error::Missing or incorrect production Convex key"; exit 1; }
+          bunx convex deploy --yes --codegen disable
+          echo "Convex deployed for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Deploy web app
+        if: steps.head.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_D0RUF3hlJsWIzBSgTd7oYDTV
+          VERCEL_PROJECT_ID: prj_yacXIPrnJXYpK9C4lLqFp3Ybdi4R
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::warning::Web deployment skipped. Set VERCEL_TOKEN in uwh-club-production."
+            echo "Web skipped — missing VERCEL_TOKEN" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          bunx vercel@65.12.1 deploy --prod --yes --token "$VERCEL_TOKEN" --meta "releaseSha=$GITHUB_SHA"
+          curl -fsSL --retry 3 -o /dev/null https://app.calgaryuwh.com/
+          echo "Web deployed for $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish compatible production OTA updates
+        if: steps.head.outputs.current == 'true'
+        working-directory: app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::warning::OTA publication skipped. Set EXPO_TOKEN in uwh-club-production."
+            echo "OTA skipped — missing EXPO_TOKEN" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          bun run update:production --platform all --non-interactive --message "main $GITHUB_SHA"
+          echo "Expo updates published for current runtime fingerprints at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
