@@ -8,7 +8,7 @@ import {
 } from "../design-system";
 import { formatDate } from "../domain/app-rules";
 import type { ClubEvent } from "../domain/app-types";
-import { eventTimeRange } from "../domain/event-card-presentation";
+import { practiceTimeLabel } from "../domain/practice-arrival";
 import { venueName } from "../domain/venue";
 import { CoachingSessionActions } from "./coaching-session-actions";
 
@@ -22,7 +22,7 @@ export const HomeCoaching = ({ event }: { event: ClubEvent }): ReactElement => {
 					<Text variant="small" tone="secondary">
 						{formatDate(event.date)} ·{" "}
 						{formatTimeLocation(
-							eventTimeRange(event.start, event.end),
+							practiceTimeLabel(event),
 							venueName(event.venue),
 						)}
 					</Text>

@@ -9,15 +9,18 @@ import {
 	Toggle,
 } from "../design-system";
 import type { ProgramSchedule } from "../domain/programs";
+import { PracticeArrivalField } from "./practice-arrival-field";
 
 export const ProgramScheduleFields = ({
 	value,
 	initial,
+	practice,
 	onChange,
 	disabled,
 }: {
 	value?: ProgramSchedule;
 	initial: ProgramSchedule;
+	practice: boolean;
 	onChange: (schedule?: ProgramSchedule) => void;
 	disabled: boolean;
 }): ReactElement => (
@@ -67,7 +70,7 @@ export const ProgramScheduleFields = ({
 				/>
 				<Grid gap="md">
 					<TimeSelector
-						label="Start"
+						label={practice ? "Pool start" : "Start"}
 						isDisabled={disabled}
 						value={value.start}
 						onValueChange={(start): void =>
@@ -83,6 +86,15 @@ export const ProgramScheduleFields = ({
 						}
 					/>
 				</Grid>
+				{practice ? (
+					<PracticeArrivalField
+						value={value}
+						disabled={disabled}
+						onChange={(arrivalMinutes): void =>
+							onChange({ ...value, arrivalMinutes })
+						}
+					/>
+				) : undefined}
 				<Field
 					label="Venue"
 					value={value.venue}

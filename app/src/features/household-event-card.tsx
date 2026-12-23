@@ -24,6 +24,7 @@ import {
 import { signupState } from "../domain/event-time";
 import { householdAttendanceReason, householdMembers } from "../domain/home";
 import { pastAttendancePresentation } from "../domain/past-attendance-presentation";
+import { arrivalLabel } from "../domain/practice-arrival";
 import { venueName } from "../domain/venue";
 import { EventAttendeesPreview } from "./event-attendees-preview";
 import { EventPreviewActions } from "./event-preview-actions";
@@ -81,6 +82,7 @@ export const HouseholdEventCard = ({
 				month={date.month}
 				dateLabel={formatDate(event.date)}
 				time={time}
+				arrival={past || event.cancelled ? undefined : arrivalLabel(event)}
 				venue={venueName(event.venue)}
 				href={{ pathname: "/session", params: { event: event.id } }}
 				dateLayout={dateLayout}

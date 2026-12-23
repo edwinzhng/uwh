@@ -224,6 +224,7 @@
 					"startDate": "string",
 					"endDate": "string",
 					"weekday": "number",
+					"arrivalMinutes?": "number",
 					"start": "string",
 					"end": "string",
 					"venue": "string"
@@ -554,6 +555,7 @@
 					"weekday": "number",
 					"time": "string"
 				},
+				"arrivalMinutes?": "number",
 				"registrationCloseHours?": "number",
 				"capacity?": "number",
 				"description": "string",
@@ -720,6 +722,7 @@
 					"weekday": "number",
 					"time": "string"
 				},
+				"arrivalMinutes?": "number",
 				"registrationCloseHours?": "number",
 				"capacity?": "number",
 				"description": "string",

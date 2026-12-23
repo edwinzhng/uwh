@@ -21,7 +21,10 @@ import {
 import { getAuthUserId, memberFor, requireMember } from "./identity";
 import { recordInbox } from "./inbox_store";
 import { notificationContent } from "./notification_access";
-import { requiresSessionReminders } from "./notification_event_changes";
+import {
+	programReminder,
+	requiresSessionReminders,
+} from "./notification_event_changes";
 import { notificationPreference } from "./notification_schema";
 import { pushRegistrationPlan } from "./push_registration";
 import { recordWebPush } from "./web_push_store";
@@ -183,6 +186,19 @@ export const fanout = internalMutation({
 	handler: async (ctx, { jobId }): Promise<void> => {
 		const job = await ctx.db.get(jobId);
 		if (!job) return;
+		if (
+			job.kind === "events" &&
+			job.key.startsWith(`${job.clubId}:${job.entityId}:program-reminder:`)
+		) {
+			const event = await ctx.db
+				.query("events")
+				.withIndex("by_club_and_key", (q) =>
+					q.eq("clubId", job.clubId).eq("value.id", job.entityId),
+				)
+				.unique();
+			if (!event || programReminder(job.clubId, event.value)?.key !== job.key)
+				return;
+		}
 		const members = await ctx.db
 			.query("memberships")
 			.withIndex("by_club", (q) => q.eq("clubId", job.clubId))

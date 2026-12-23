@@ -12,6 +12,7 @@ import {
 	nextChatPractice,
 } from "../domain/chat-practice";
 import { clubTimestamp } from "../domain/event-time";
+import { arrivalLabel } from "../domain/practice-arrival";
 import { venueName } from "../domain/venue";
 import { useClubNow } from "./use-club-now";
 
@@ -30,7 +31,7 @@ const PracticeLink = ({
 		<PracticeBanner
 			label={start <= now ? "Practice in progress" : "Next practice"}
 			title={event.title}
-			detail={`${formatTime(event.start)} · ${venueName(event.venue)}`}
+			detail={`${start <= now ? formatTime(event.start) : (arrivalLabel(event) ?? formatTime(event.start))} · ${venueName(event.venue)}`}
 			attendance={`${attending} attending`}
 			onPress={(): void =>
 				router.push({ pathname: "/session", params: { event: event.id } })

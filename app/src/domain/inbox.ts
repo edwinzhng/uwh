@@ -13,6 +13,7 @@ import type {
 import { feedbackKind } from "./feedback-access";
 import { conversationKind } from "./messaging";
 import type { NotificationTopic } from "./notification-preferences";
+import { arrivalLabel } from "./practice-arrival";
 import {
 	canReadResource,
 	type Resource,
@@ -352,7 +353,7 @@ export const inboxContent = (
 	return {
 		kind: source.kind,
 		title: event.title,
-		description: `${description} ${event.date} · ${event.start} · ${event.venue}`,
+		description: `${description} ${event.date} · ${arrivalLabel(event) ?? event.start} · ${event.venue}`,
 		target: { kind: "event", eventId: event.id },
 	};
 };

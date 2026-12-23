@@ -75,7 +75,11 @@ export const EventPartsEditor = ({
 						</Row>
 						<Grid gap="sm">
 							<TimeSelector
-								label="Start time"
+								label={
+									part.id === draft.parts?.at(0)?.id
+										? "Pool start"
+										: "Start time"
+								}
 								value={part.start}
 								onValueChange={(value): void =>
 									onChange(
@@ -99,7 +103,7 @@ export const EventPartsEditor = ({
 		) : (
 			<Grid gap="sm">
 				<TimeSelector
-					label="Start time"
+					label="Pool start"
 					value={draft.start}
 					onValueChange={(start): void =>
 						onChange({ ...draft, start: start ?? "" })

@@ -20,6 +20,7 @@ import {
 import { scheduleCardTone } from "../domain/event-response-presentation";
 import { signupState } from "../domain/event-time";
 import { householdMembers } from "../domain/home";
+import { arrivalLabel } from "../domain/practice-arrival";
 import { attendingCount } from "../domain/response-index";
 import { venueName } from "../domain/venue";
 import { EventAttendeesPreview } from "./event-attendees-preview";
@@ -69,6 +70,7 @@ export const HomePractice = ({
 					month={date.month}
 					dateLabel={formatDate(event.date)}
 					time={time}
+					arrival={event.cancelled ? undefined : arrivalLabel(event)}
 					venue={venueName(event.venue)}
 					href={{ pathname: "/session", params: { event: event.id } }}
 					compact={false}

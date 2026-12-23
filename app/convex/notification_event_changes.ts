@@ -1,6 +1,27 @@
 import type { ClubEvent } from "../src/domain/app-types";
+import { addDays } from "../src/domain/calendar-dates";
+import { clubTimestamp } from "../src/domain/event-time";
 import type { InboxSource } from "../src/domain/inbox";
+import { arrivalTime } from "../src/domain/practice-arrival";
 import { eventFinished } from "../src/domain/schedule-agenda";
+
+export const programReminder = (
+	clubId: string,
+	event: ClubEvent,
+): { key: string; at: number } | undefined => {
+	if (!event.programRsvp || event.closesAt === undefined || event.cancelled)
+		return undefined;
+	const at = clubTimestamp(
+		addDays(event.date, -event.programRsvp.reminderDays),
+		arrivalTime(event),
+		event.timeZone,
+	);
+	if (at >= event.closesAt) return undefined;
+	return {
+		at,
+		key: `${clubId}:${event.id}:program-reminder:${at}:${event.closesAt}`,
+	};
+};
 
 const eventAudience = (event: ClubEvent): string =>
 	JSON.stringify([
@@ -45,6 +66,7 @@ export const changedNotificationEvent = (
 		event.endDate !== before.endDate ||
 		event.timeZone !== before.timeZone ||
 		event.start !== before.start ||
+		(event.arrivalMinutes ?? 0) !== (before.arrivalMinutes ?? 0) ||
 		event.end !== before.end ||
 		event.title !== before.title ||
 		event.venue !== before.venue ||

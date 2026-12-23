@@ -72,6 +72,7 @@ export type ClubEvent = {
 	repeatInterval?: number;
 	repeatUntil?: string;
 	registrationOpen?: { weeksBefore: number; weekday: number; time: string };
+	arrivalMinutes?: number;
 	registrationCloseHours?: number;
 	capacity?: number;
 	description: string;
@@ -259,6 +260,7 @@ export type EventDraft = {
 	repeatInterval?: number;
 	repeatUntil?: string;
 	registrationOpen?: { weeksBefore: number; weekday: number; time: string };
+	arrivalMinutes?: number;
 	registrationCloseHours?: number;
 	capacity?: number;
 	repeat: "once" | "daily" | "weekdays" | "weekly" | "fortnightly" | "monthly";

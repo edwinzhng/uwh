@@ -30,6 +30,7 @@ import { availableLoanPractice } from "../domain/equipment-loans";
 import { eventTimeRange } from "../domain/event-card-presentation";
 import { eventKindLabel, practiceEvent } from "../domain/event-types";
 import { programRoomId } from "../domain/managed-rooms";
+import { practiceTimeLabel } from "../domain/practice-arrival";
 import { participatesInPart } from "../domain/practice-parts";
 import { venueName } from "../domain/venue";
 import { AttendanceFlagProvider } from "./attendance-flag-provider";
@@ -138,7 +139,7 @@ export const EventScreen = (): ReactElement => {
 			title={event?.title ?? "Event not found"}
 			subtitle={
 				event
-					? `${formatDate(event.date)} · ${formatTimeLocation(event.endDate && event.endDate !== event.date ? `${formatTime(event.start)}–${formatDate(event.endDate)} ${formatTime(event.end)}` : eventTimeRange(event.start, event.end), venueName(event.venue))}`
+					? `${formatDate(event.date)} · ${formatTimeLocation(event.endDate && event.endDate !== event.date ? `${formatTime(event.start)}–${formatDate(event.endDate)} ${formatTime(event.end)}` : practiceTimeLabel(event), venueName(event.venue))}`
 					: undefined
 			}
 			back={

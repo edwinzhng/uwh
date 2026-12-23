@@ -4,6 +4,7 @@ import { eventDateParts, eventTimeRange } from "./event-card-presentation";
 import { clubTimestamp, signupState } from "./event-time";
 import { practiceEvent } from "./event-types";
 import type { HomeLineupAssignment } from "./home-lineup";
+import { arrivalLabel } from "./practice-arrival";
 import { partResponse } from "./schedule-agenda";
 import { venueName } from "./venue";
 
@@ -18,6 +19,7 @@ export type PracticeWidgetSnapshot =
 			date: string;
 			time: string;
 			venue: string;
+			arrival?: string;
 			signup: "open" | "scheduled" | "closed";
 			parts: {
 				id?: string;
@@ -74,6 +76,7 @@ export const practiceWidgetSnapshot = (
 		date: event.date,
 		time: eventTimeRange(event.start, event.end),
 		venue: venueName(event.venue),
+		...(event.arrivalMinutes ? { arrival: arrivalLabel(event) } : {}),
 		signup: signupState(
 			{ ...event, timeZone: event.timeZone ?? data.timeZone },
 			now,
@@ -209,7 +212,7 @@ export const practiceWidgetProps = (
 		weekday: date.weekday.toUpperCase(),
 		day: date.day,
 		month: date.month.toUpperCase(),
-		details: snapshot.venue,
+		details: [snapshot.arrival, snapshot.venue].filter(Boolean).join(" · "),
 		rows: snapshot.parts.map((part, index) => {
 			const reply = widgetReplies[part.response];
 			const buttons = canReply && reply === "needed";

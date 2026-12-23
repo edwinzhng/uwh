@@ -47,6 +47,7 @@ export const programDraftValue = {
 			startDate: v.string(),
 			endDate: v.string(),
 			weekday: v.number(),
+			arrivalMinutes: v.optional(v.number()),
 			start: v.string(),
 			end: v.string(),
 			venue: v.string(),

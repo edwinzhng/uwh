@@ -1,14 +1,11 @@
 import { v } from "convex/values";
-import { addDays } from "../src/domain/app-rules";
+
 import type { ClubEvent } from "../src/domain/app-types";
-import {
-	clubTimestamp,
-	futureSignupOpening,
-	signupState,
-} from "../src/domain/event-time";
+import { futureSignupOpening, signupState } from "../src/domain/event-time";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, type MutationCtx } from "./_generated/server";
+import { programReminder } from "./notification_event_changes";
 import { enqueue } from "./notifications";
 import { applyProgramRsvpDefaults } from "./program_rsvp";
 import { syncEditedSeries } from "./session_series";
@@ -40,25 +37,20 @@ export const scheduleSignup = async (
 	const now = Date.now();
 	const opensAt = futureSignupOpening(event, now);
 	if (!event.cancelled) {
-		if (event.programRsvp && event.closesAt !== undefined) {
-			const reminderAt = clubTimestamp(
-				addDays(event.date, -event.programRsvp.reminderDays),
-				event.start,
-				event.timeZone,
+		const reminder = programReminder(clubId, event);
+		if (reminder && reminder.at > now) {
+			await enqueue(
+				ctx,
+				{
+					clubId,
+					kind: "events",
+					entityId: event.id,
+					eventPhase: "closing",
+					eventTimestamp: event.closesAt,
+					key: reminder.key,
+				},
+				Math.max(reminder.at, event.opensAt ?? 0),
 			);
-			if (reminderAt > now && reminderAt < event.closesAt)
-				await enqueue(
-					ctx,
-					{
-						clubId,
-						kind: "events",
-						entityId: event.id,
-						eventPhase: "closing",
-						eventTimestamp: event.closesAt,
-						key: `${clubId}:${event.id}:program-reminder:${reminderAt}:${event.closesAt}`,
-					},
-					Math.max(reminderAt, event.opensAt ?? 0),
-				);
 		}
 		if (opensAt !== undefined && event.programRsvp?.notifyOnOpen !== false)
 			await enqueue(

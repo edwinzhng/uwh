@@ -7,6 +7,7 @@ import type {
 } from "./app-types";
 import { canRegister } from "./event-eligibility";
 import { clubTimestamp, signupState, signupWindow } from "./event-time";
+import { practiceEvent } from "./event-types";
 import { aggregateAttendance } from "./practice-parts";
 import { applyProgramWindow } from "./program-rsvp";
 
@@ -138,6 +139,9 @@ export const editedOccurrences = (
 			seasonId: draft.seasonId ?? event.seasonId ?? "2026-2027",
 			title: draft.title.trim(),
 			date,
+			arrivalMinutes: practiceEvent(draft)
+				? (draft.arrivalMinutes ?? event.arrivalMinutes)
+				: undefined,
 			start: draft.start,
 			end: draft.end,
 			endDate: draft.kind === "tournament" ? draft.endDate : undefined,
@@ -251,6 +255,7 @@ export const eventDraft = (event: ClubEvent): EventDraft => ({
 	seasonId: event.seasonId ?? "2026-2027",
 	title: event.title,
 	date: event.date,
+	arrivalMinutes: event.arrivalMinutes,
 	start: event.start,
 	end: event.end,
 	endDate: event.endDate,

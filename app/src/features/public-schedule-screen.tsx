@@ -22,8 +22,8 @@ import {
 	Text,
 } from "../design-system";
 import { formatDate } from "../domain/app-rules";
-import { eventTimeRange } from "../domain/event-card-presentation";
 import { clubDate } from "../domain/event-time";
+import { practiceTimeLabel } from "../domain/practice-arrival";
 import * as Clipboard from "../platform/clipboard";
 
 const LivePublicScheduleScreen = (): ReactElement => {
@@ -140,10 +140,7 @@ const LivePublicScheduleScreen = (): ReactElement => {
 											: ""}
 									</Text>
 									<Text variant="small" tone="secondary">
-										{formatTimeLocation(
-											eventTimeRange(event.start, event.end),
-											event.venue,
-										)}
+										{formatTimeLocation(practiceTimeLabel(event), event.venue)}
 									</Text>
 								</Stack>
 							</Surface>

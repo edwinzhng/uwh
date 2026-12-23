@@ -14,6 +14,7 @@ export const EventSummary = ({
 	month,
 	dateLabel,
 	time,
+	arrival,
 	venue,
 	href,
 	dateLayout = "rail",
@@ -29,6 +30,7 @@ export const EventSummary = ({
 	month: string;
 	dateLabel: string;
 	time: string;
+	arrival?: string;
 	venue: string;
 	href: Href;
 	dateLayout?: ScheduleDateLayout;
@@ -91,7 +93,7 @@ export const EventSummary = ({
 						<Link href={href} asChild>
 							<Pressable
 								accessibilityRole="link"
-								accessibilityLabel={`${title}, ${dateLabel}, ${time}, ${venue}. Open event details`}
+								accessibilityLabel={`${title}, ${dateLabel}, ${arrival ? `${arrival}, ` : ""}${time}, ${venue}. Open event details`}
 								onHoverIn={(): void => setHovered(true)}
 								onHoverOut={(): void => setHovered(false)}
 								onFocus={(): void => setFocused(true)}
@@ -124,6 +126,11 @@ export const EventSummary = ({
 								<Text variant="caption" tone="secondary" lines={2}>
 									{venue}
 								</Text>
+								{arrival ? (
+									<Text variant="caption" weight="medium">
+										{arrival}
+									</Text>
+								) : undefined}
 							</Pressable>
 						</Link>
 					</View>

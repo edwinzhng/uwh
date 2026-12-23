@@ -80,6 +80,7 @@ export const events = query({
 				| "title"
 				| "date"
 				| "endDate"
+				| "arrivalMinutes"
 				| "start"
 				| "end"
 				| "venue"
@@ -133,6 +134,7 @@ export const events = query({
 				title: value.title,
 				date: value.date,
 				endDate: value.endDate,
+				arrivalMinutes: value.arrivalMinutes,
 				start: value.start,
 				end: value.end,
 				venue: value.venue,

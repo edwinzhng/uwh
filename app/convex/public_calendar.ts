@@ -39,7 +39,6 @@ export const read = internalMutation({
 			.flatMap(({ value }) =>
 				calendarEventSlots(value).map((slot) => ({
 					...slot,
-					description: "",
 					location: value.venue,
 					status: "CONFIRMED" as const,
 				})),

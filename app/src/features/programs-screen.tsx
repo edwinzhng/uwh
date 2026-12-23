@@ -14,7 +14,7 @@ import {
 	Text,
 	useRouteSelection,
 } from "../design-system";
-import { eventTimeRange } from "../domain/event-card-presentation";
+import { practiceTimeLabel } from "../domain/practice-arrival";
 import {
 	type ProgramCommand,
 	programCommandPayload,
@@ -146,7 +146,7 @@ export const ProgramsScreen = (): ReactElement => {
 									description={[
 										`${data.members.filter((member) => !member.archived && !member.mergedInto && member.programs.includes(program.id)).length} members`,
 										program.schedule
-											? `${eventTimeRange(program.schedule.start, program.schedule.end)} · ${program.schedule.venue}`
+											? `${practiceTimeLabel(program.schedule)} · ${program.schedule.venue}`
 											: undefined,
 									]
 										.filter(Boolean)

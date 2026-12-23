@@ -27,6 +27,7 @@ export type ProgramSchedule = {
 	startDate: string;
 	endDate: string;
 	weekday: number;
+	arrivalMinutes?: number;
 	start: string;
 	end: string;
 	venue: string;
@@ -57,6 +58,7 @@ export const programDraft = (program: ClubProgram): ProgramDraft => ({
 				startDate: program.schedule.startDate,
 				endDate: program.schedule.endDate,
 				weekday: program.schedule.weekday,
+				arrivalMinutes: program.schedule.arrivalMinutes,
 				start: program.schedule.start,
 				end: program.schedule.end,
 				venue: program.schedule.venue,
@@ -194,6 +196,7 @@ export const programEventDraft = (
 	title: program.name,
 	date,
 	timeZone,
+	arrivalMinutes: program.schedule?.arrivalMinutes,
 	start: program.schedule?.start ?? "19:00",
 	end: program.schedule?.end ?? "20:30",
 	venue: program.schedule?.venue ?? "",
@@ -302,6 +305,7 @@ export const saveProgram = (
 				...event,
 				title: program.name,
 				venue: draft.schedule?.venue ?? event.venue,
+				arrivalMinutes: draft.schedule?.arrivalMinutes,
 				start: draft.schedule?.start ?? event.start,
 				end: draft.schedule?.end ?? event.end,
 				kind: draft.kind,

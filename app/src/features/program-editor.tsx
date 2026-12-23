@@ -10,6 +10,7 @@ import {
 	Text,
 } from "../design-system";
 import { clubDate } from "../domain/event-time";
+import { practiceEvent } from "../domain/event-types";
 import {
 	type ProgramCommand,
 	programCommandPayload,
@@ -183,7 +184,15 @@ export const ProgramEditor = ({
 								{ value: "meeting", label: "Meeting" },
 							]}
 							onValueChange={(kind): void => {
-								if (kind) setDraft({ ...draft, kind });
+								if (kind)
+									setDraft({
+										...draft,
+										kind,
+										schedule:
+											draft.schedule && !practiceEvent({ kind })
+												? { ...draft.schedule, arrivalMinutes: undefined }
+												: draft.schedule,
+									});
 							}}
 							isDisabled={task.busy}
 						/>
@@ -207,6 +216,7 @@ export const ProgramEditor = ({
 							isDisabled={task.busy}
 						/>
 						<ProgramScheduleFields
+							practice={practiceEvent(draft)}
 							value={draft.schedule}
 							initial={{
 								...initialPracticeDates(

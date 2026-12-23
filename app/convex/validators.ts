@@ -86,6 +86,7 @@ export const eventsValue = v.object({
 			time: v.string(),
 		}),
 	),
+	arrivalMinutes: v.optional(v.number()),
 	registrationCloseHours: v.optional(v.number()),
 	capacity: v.optional(v.number()),
 	description: v.string(),

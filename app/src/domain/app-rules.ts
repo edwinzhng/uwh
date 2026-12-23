@@ -13,6 +13,7 @@ import { disabledConversation } from "./conversation-policy";
 import { displayDate } from "./date-display";
 import { occurrenceDates } from "./event-recurrence";
 import { clubTimestamp, signupState, signupWindow } from "./event-time";
+import { arrivalError, arrivalTime } from "./practice-arrival";
 import {
 	attendanceForPart,
 	participatesInPart,
@@ -104,13 +105,10 @@ export const money = (cents: number): string =>
 		maximumFractionDigits: cents % 100 ? 2 : 0,
 	}).format(cents / 100);
 export const formatDate = displayDate;
-export const formatTime = (time: string): string =>
-	new Intl.DateTimeFormat("en-US", {
-		hour: "numeric",
-		minute: "2-digit",
-		timeZone: "UTC",
-	}).format(new Date(`2026-01-01T${time}:00Z`));
+export { formatTime } from "./clock-time";
 export const validateEvent = (draft: EventDraft): string | undefined => {
+	const invalidArrival = arrivalError(draft);
+	if (invalidArrival) return invalidArrival;
 	if (draft.programRsvp) {
 		const error = validateProgramRsvp(draft.programRsvp);
 		if (error) return error;
@@ -204,6 +202,7 @@ export const validateEvent = (draft: EventDraft): string | undefined => {
 			if (draft.registrationOpen && window.opensAt >= window.closesAt)
 				return "Registration must open before it closes.";
 			for (const time of new Set([
+				arrivalTime(draft),
 				draft.start,
 				draft.end,
 				...(draft.parts ?? []).flatMap((part) => [part.start, part.end]),
@@ -229,6 +228,7 @@ export const createOccurrences = (id: string, draft: EventDraft): ClubEvent[] =>
 			id: `${id}-${index}`,
 			title: draft.title.trim(),
 			date,
+			arrivalMinutes: draft.arrivalMinutes,
 			start: draft.start,
 			end: draft.end,
 			endDate: draft.kind === "tournament" ? draft.endDate : undefined,

@@ -30,6 +30,7 @@ import { clubPrograms, programOptions } from "../domain/programs";
 import { EventOptions } from "./event-options";
 import { EventPartsEditor } from "./event-parts-editor";
 import { EventTimeFields } from "./event-time-fields";
+import { PracticeArrivalField } from "./practice-arrival-field";
 import { RecurrencePreview } from "./recurrence-preview";
 import { TournamentOptions } from "./tournament-options";
 import { useFormTask } from "./use-form-task";
@@ -301,6 +302,9 @@ export const EventEditor = ({
 										setDraft({
 											...draft,
 											kind,
+											arrivalMinutes: practiceEvent({ kind })
+												? draft.arrivalMinutes
+												: undefined,
 											committedRoster:
 												kind === "training" || kind === "program"
 													? draft.committedRoster
@@ -441,7 +445,16 @@ export const EventEditor = ({
 					{draft.kind === "tournament" ? (
 						<TournamentOptions draft={draft} onChange={setDraft} />
 					) : practiceEvent(draft) ? (
-						<EventPartsEditor draft={draft} onChange={setDraft} />
+						<Stack gap="sm">
+							<EventPartsEditor draft={draft} onChange={setDraft} />
+							<PracticeArrivalField
+								value={draft}
+								disabled={busy || task.busy}
+								onChange={(arrivalMinutes): void =>
+									setDraft({ ...draft, arrivalMinutes })
+								}
+							/>
+						</Stack>
 					) : (
 						<EventTimeFields draft={draft} onChange={setDraft} />
 					)}

@@ -1,12 +1,5 @@
 import type { EventDraft } from "./app-types";
-
-const timeMinutes = (value: string): number => {
-	const [hours, minutes] = value.split(":").map(Number);
-	return (hours ?? 0) * 60 + (minutes ?? 0);
-};
-
-const clockTime = (minutes: number): string =>
-	`${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+import { clockTime, timeMinutes } from "./clock-time";
 
 export const toggleEventParts = (
 	draft: EventDraft,

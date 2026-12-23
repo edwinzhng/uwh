@@ -4,6 +4,7 @@ import { practiceRsvp, unansweredPracticeAbsent } from "./effective-attendance";
 import { canRegister } from "./event-eligibility";
 import { clubTimestamp, signupState } from "./event-time";
 import { practiceEvent } from "./event-types";
+import { arrivalTime, practiceTimeLabel } from "./practice-arrival";
 import { attendanceForPart, practicePartKey } from "./practice-parts";
 
 export type CalendarFeedInfo = {
@@ -30,13 +31,20 @@ export type CalendarEntry = CalendarEvent & {
 export const calendarEventSlots = (
 	event: ClubEvent,
 	parts: NonNullable<ClubEvent["parts"]> = event.parts ?? [],
-): Pick<CalendarEvent, "eventId" | "title" | "start" | "end">[] =>
+): Pick<
+	CalendarEvent,
+	"eventId" | "title" | "start" | "end" | "description"
+>[] =>
 	(parts.length ? parts : [undefined]).map((part) => ({
 		eventId: practicePartKey(event.id, part?.id),
 		title: part ? `${event.title} (${part.title})` : event.title,
+		description:
+			event.arrivalMinutes && (!part || part.start === event.start)
+				? practiceTimeLabel({ ...event, end: part?.end ?? event.end })
+				: "",
 		start: clubTimestamp(
 			event.date,
-			part?.start ?? event.start,
+			part && part.start !== event.start ? part.start : arrivalTime(event),
 			event.timeZone,
 		),
 		end: clubTimestamp(
@@ -129,7 +137,9 @@ export const personalCalendarEvents = (
 							: waitlisted
 								? `Waitlisted · ${slot.title}`
 								: slot.title,
-					description,
+					description: [slot.description, description]
+						.filter(Boolean)
+						.join("\n\n"),
 					location: event.venue,
 					url,
 					status:
