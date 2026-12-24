@@ -15,6 +15,7 @@ export const SessionCoaching = memo(
 		return (
 			<RoleScope>
 				<Stack gap="section">
+					<SessionPlanSection key={event.id} event={event} />
 					<TeamPanel event={event} />
 					{event.seriesId ? (
 						<Row justify="between" wrap>
@@ -29,8 +30,6 @@ export const SessionCoaching = memo(
 						</Row>
 					) : undefined}
 					<EventCoaches event={event} />
-					<SessionPlanSection key={event.id} event={event} />
-
 					<SessionPlayerFeedback event={event} />
 				</Stack>
 			</RoleScope>

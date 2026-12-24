@@ -33,12 +33,6 @@ const PlanContent = ({
 }): ReactElement | undefined => {
 	const [open, setOpen] = useState(useReviewFlow() === "session-plan");
 	const plan = service.plan;
-	if (
-		!service.loading &&
-		(!plan || (!plan.body && !plan.notes && !plan.media.length)) &&
-		!open
-	)
-		return undefined;
 	return (
 		<Stack gap="heading">
 			<SectionHeading
@@ -48,13 +42,17 @@ const PlanContent = ({
 				action={
 					<Row wrap gap="xs">
 						<Button
-							label="Edit"
+							label={
+								plan && (plan.body || plan.notes || plan.media.length)
+									? "Edit"
+									: "Add plan"
+							}
 							prefix="edit"
 							variant="secondary"
 							isDisabled={event.cancelled || service.loading}
 							onPress={(): void => setOpen(true)}
 						/>
-						{plan ? (
+						{plan && (plan.published || plan.body || plan.media.length) ? (
 							<SessionPlanPublication
 								eventId={event.id}
 								partId={partId}
@@ -66,7 +64,7 @@ const PlanContent = ({
 					</Row>
 				}
 			>
-				Plan
+				Practice plan
 			</SectionHeading>
 			{service.loading || !plan ? (
 				<LoadingContent />
@@ -86,7 +84,10 @@ const PlanContent = ({
 						</Stack>
 					) : undefined}
 					{!plan.body && !plan.notes && !plan.media.length ? (
-						<EmptyState title="No plan" />
+						<EmptyState
+							title="No practice plan yet"
+							description="Add skills, drills and workouts for this practice."
+						/>
 					) : undefined}
 					{open ? (
 						<SessionPlanEditor
