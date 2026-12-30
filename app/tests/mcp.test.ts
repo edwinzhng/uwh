@@ -234,7 +234,7 @@ test("OAuth enforces member permissions and review for inventory and app operati
 		assert.equal((await register(uri)).status, 400);
 	}
 	assert.equal((await register("http://127.0.0.1:49152/oauth")).status, 201);
-	const redirect = "https://agent.example/callback";
+	const redirect = "https://chatgpt.com/connector/oauth/test-callback";
 	const client = (await (await register(redirect)).json()).client_id;
 	assert(client);
 	assert.equal(
@@ -245,6 +245,24 @@ test("OAuth enforces member permissions and review for inventory and app operati
 		await actor.query(api.mcp.registeredClient, { client, redirect: callback }),
 		false,
 	);
+	const state = randomSecret();
+	const challenge = await digest(verifier);
+	const params = new URLSearchParams({
+		client_id: client,
+		redirect_uri: redirect,
+		resource,
+		scope: "club",
+		state,
+		response_type: "code",
+		code_challenge_method: "S256",
+		code_challenge: challenge,
+	});
+	assert.deepEqual(authorization(params), {
+		client,
+		redirect,
+		challenge,
+		state,
+	});
 	const dynamicCode = randomSecret();
 	await actor.mutation(api.mcp.authorize, {
 		client,
@@ -255,6 +273,7 @@ test("OAuth enforces member permissions and review for inventory and app operati
 	const dynamic = {
 		...data,
 		code: dynamicCode,
+		resource,
 		redirect_uri: redirect,
 		client_id: client,
 	};
@@ -265,12 +284,43 @@ test("OAuth enforces member permissions and review for inventory and app operati
 	);
 	const agent = await (await post(dynamic)).json();
 	assert(agent.refresh_token);
+	assert.equal(agent.scope, "club");
+	const initialized = await rpc(agent.access_token, "initialize", {
+		protocolVersion: "2025-11-25",
+		capabilities: {},
+		clientInfo: { name: "UWH Club test", version: "0.1.0" },
+	});
+	assert.equal((await initialized.json()).result.serverInfo.name, "uwh-club");
+	const tools = await rpc(agent.access_token, "tools/list");
+	assert.deepEqual(
+		(await tools.json()).result.tools
+			.map((tool: { name: string }): string => tool.name)
+			.sort(),
+		[
+			"describe_operation",
+			"find_operations",
+			"operation_result",
+			"request_operation",
+		],
+	);
+	const discovery = await rpc(agent.access_token, "tools/call", {
+		name: "find_operations",
+		arguments: { search: "attendance_reports.dashboard" },
+	});
+	assert.deepEqual(
+		JSON.parse((await discovery.json()).result.content[0].text),
+		["attendance_reports.dashboard"],
+	);
 	const rotate = {
 		grant_type: "refresh_token",
 		refresh_token: agent.refresh_token,
 	};
 	assert.equal((await post(rotate)).status, 400);
-	assert.equal((await post({ ...rotate, client_id: client })).status, 200);
+	const rotated = await post({ ...rotate, client_id: client, resource });
+	assert.equal(rotated.status, 200);
+	const next = await rotated.json();
+	assert.equal((await rpc(next.access_token, "ping")).status, 200);
+	assert.equal((await rpc(agent.access_token, "ping")).status, 401);
 	await actor.mutation(api.mcp.revoke, {});
 	const playerCode = randomSecret();
 	await actor.mutation(api.mcp.authorize, {
