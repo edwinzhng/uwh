@@ -41,14 +41,18 @@ const owner = (
 	clubId: actor.clubId,
 	permissions: permissions(actor),
 });
-const sameOwner = (
+const sameIdentity = (
 	grant: ReturnType<typeof owner>,
 	actor: Doc<"memberships">,
 ): boolean =>
 	grant.member === actor._id &&
 	grant.clubId === actor.clubId &&
-	grant.userId === actor.userId &&
-	grant.permissions === permissions(actor);
+	grant.userId === actor.userId;
+const sameOwner = (
+	grant: ReturnType<typeof owner>,
+	actor: Doc<"memberships">,
+): boolean =>
+	sameIdentity(grant, actor) && grant.permissions === permissions(actor);
 const grantMember = async (
 	ctx: QueryCtx,
 	g: Doc<"mcpGrants"> | Doc<"mcpCodes">,
@@ -64,6 +68,8 @@ const grantMember = async (
 		? actor
 		: undefined;
 };
+const grantCurrent = ({ until }: Doc<"mcpGrants">): boolean =>
+	until === undefined || until > Date.now();
 const active = async (
 	ctx: QueryCtx,
 	access: string,
@@ -72,14 +78,14 @@ const active = async (
 		.query("mcpGrants")
 		.withIndex("access", (q) => q.eq("access", access))
 		.unique();
-	if (!g || g.expires <= Date.now() || g.until <= Date.now()) return undefined;
+	if (!g || g.expires <= Date.now() || !grantCurrent(g)) return undefined;
 	const actor = await grantMember(ctx, g);
 	return actor ? { ...g, admin: actor.admin } : undefined;
 };
 const matchesMember = (
 	g: Doc<"mcpGrants"> | null,
 	actor: Doc<"memberships">,
-): g is Doc<"mcpGrants"> => !!g && g.until > Date.now() && sameOwner(g, actor);
+): g is Doc<"mcpGrants"> => !!g && grantCurrent(g) && sameOwner(g, actor);
 const grantFor = (
 	ctx: QueryCtx,
 	id: Id<"memberships">,
@@ -167,10 +173,15 @@ export const registerClient = internalMutation({
 	},
 });
 export const authorize = mutation({
-	args: { ...binding, hash: v.string(), challenge: v.string() },
+	args: {
+		...binding,
+		hash: v.string(),
+		challenge: v.string(),
+		persistent: v.optional(v.boolean()),
+	},
 	handler: async (
 		ctx,
-		{ hash, challenge, client, redirect },
+		{ hash, challenge, client, redirect, persistent },
 	): Promise<void> => {
 		const actor = await requireMember(ctx);
 		if (
@@ -187,8 +198,20 @@ export const authorize = mutation({
 			redirect,
 			hash,
 			challenge,
+			persistent,
 			expires: Date.now() + mcpLimits.codeSeconds * 1000,
 		});
+	},
+});
+export const keepConnected = mutation({
+	args: { grantId: v.id("mcpGrants") },
+	handler: async (ctx, { grantId }): Promise<void> => {
+		const actor = await requireMember(ctx);
+		const grant = await grantFor(ctx, actor._id);
+		if (!matchesMember(grant, actor) || grant._id !== grantId)
+			throw new Error("This connection is no longer active.");
+		if (grant.until !== undefined)
+			await ctx.db.patch(grant._id, { until: undefined });
 	},
 });
 export const revoke = mutation({
@@ -196,9 +219,9 @@ export const revoke = mutation({
 	handler: async (ctx): Promise<void> => {
 		const actor = await requireMember(ctx);
 		const code = await codeFor(ctx, actor._id);
-		if (code) await ctx.db.delete(code._id);
+		if (code && sameIdentity(code, actor)) await ctx.db.delete(code._id);
 		const grant = await grantFor(ctx, actor._id);
-		if (grant) await disconnect(ctx, grant);
+		if (grant && sameIdentity(grant, actor)) await disconnect(ctx, grant);
 	},
 });
 export const exchange = internalMutation({
@@ -243,7 +266,10 @@ export const exchange = internalMutation({
 				access,
 				refresh,
 				expires,
-				until: Date.now() + mcpLimits.grantDays * 86400000,
+				until:
+					code.persistent === true
+						? undefined
+						: Date.now() + mcpLimits.legacyGrantDays * 86400000,
 			});
 			return true;
 		}
@@ -254,7 +280,7 @@ export const exchange = internalMutation({
 		if (
 			!g ||
 			g.client !== client ||
-			g.until <= Date.now() ||
+			!grantCurrent(g) ||
 			!(await grantMember(ctx, g))
 		)
 			return false;
@@ -287,15 +313,24 @@ export const status = query({
 		ctx,
 	): Promise<{
 		connected: boolean;
+		paused?: boolean;
+		grantId?: Id<"mcpGrants">;
+		until?: number;
 		origin?: string;
 		batch?: Doc<"mcpBatches">;
 	}> => {
 		const actor = await requireMember(ctx);
 		const g = await grantFor(ctx, actor._id);
-		if (!matchesMember(g, actor)) return { connected: false };
+		if (!g || !grantCurrent(g) || !sameIdentity(g, actor))
+			return { connected: false };
+		const origin = new URL(g.redirect).origin;
+		if (g.permissions !== permissions(actor))
+			return { connected: false, paused: true, origin };
 		return {
 			connected: true,
-			origin: new URL(g.redirect).origin,
+			grantId: g._id,
+			until: g.until,
+			origin,
 			batch: (await pending(ctx, g._id)) ?? undefined,
 		};
 	},

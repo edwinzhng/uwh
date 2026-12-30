@@ -1,15 +1,40 @@
 import { type ReactElement, useState } from "react";
 import { useBackend } from "../backend/context";
-import { AuthLayout, Button, Field, Stack, Text } from "../design-system";
+import {
+	AuthLayout,
+	AuthorizationLayout,
+	Button,
+	Field,
+	Stack,
+	Text,
+} from "../design-system";
 import { AppInformationLinks } from "./app-information-links";
 import { AuthForm } from "./auth-form";
 import { DeleteAccountAction } from "./delete-account-action";
 import { useFormTask } from "./use-form-task";
 
-export const AccountGate = (): ReactElement => {
+export const AccountGate = ({
+	connecting = false,
+}: {
+	connecting?: boolean;
+}): ReactElement => {
 	const backend = useBackend();
 	const task = useFormTask();
 	const [club, setClub] = useState("");
+	if (connecting && !backend.authenticated)
+		return (
+			<AuthorizationLayout>
+				<Stack gap="xs">
+					<Text variant="h4" headingLevel={1} weight="semibold" align="center">
+						Sign in to continue
+					</Text>
+					<Text variant="small" tone="secondary" align="center">
+						Use your UWH Club account to review app access.
+					</Text>
+				</Stack>
+				<AuthForm />
+			</AuthorizationLayout>
+		);
 	return (
 		<AuthLayout
 			footer={<AppInformationLinks />}

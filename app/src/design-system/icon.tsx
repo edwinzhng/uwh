@@ -5,6 +5,7 @@ import { useTheme } from "./theme";
 import { geometry } from "./tokens";
 
 const outlines = {
+	link: "M6 4.5l1.65-1.65a3.18 3.18 0 0 1 4.5 4.5L10.5 9M9 10.5l-1.65 1.65a3.18 3.18 0 0 1-4.5-4.5L4.5 6M5.25 9.75l4.5-4.5",
 	shield: "M7.5 1 14 3.5v3q0 5-6.5 8Q1 11.5 1 6.5v-3z",
 	microphone:
 		"M5 3a2.5 2.5 0 0 1 5 0v4a2.5 2.5 0 0 1-5 0z M2.5 6.5V7a5 5 0 0 0 10 0v-.5M7.5 12v2.5M5 14.5h5",
@@ -16,6 +17,7 @@ const outlines = {
 		"M.8 4q1.67-1.6 3.35 0t3.35 0 3.35 0 3.35 0 M.8 7.5q1.67-1.6 3.35 0t3.35 0 3.35 0 3.35 0 M.8 11q1.67-1.6 3.35 0t3.35 0 3.35 0 3.35 0",
 };
 const icons = {
+	link: "link",
 	fullscreen: "enter-full-screen",
 	bold: "font-bold",
 	italic: "font-italic",

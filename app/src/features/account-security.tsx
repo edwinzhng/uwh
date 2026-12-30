@@ -1,6 +1,15 @@
 import { type ReactElement, useState } from "react";
+import { Linking } from "react-native";
 import { useBackend } from "../backend/context";
-import { Row, SectionHeading, Stack, Surface, Text } from "../design-system";
+import {
+	Button,
+	Row,
+	SectionHeading,
+	Stack,
+	Surface,
+	Text,
+} from "../design-system";
+import { reviewUrl } from "../domain/mcp-oauth";
 import { AccountNameAction } from "./account-name-action";
 import { AccountPasswordAction } from "./account-password-action";
 import { ConfirmButton } from "./confirm-button";
@@ -45,6 +54,14 @@ export const AccountSecurity = (): ReactElement | undefined => {
 						</Text>
 					) : undefined}
 					<ConnectedAccounts />
+					<Button
+						prefix="link"
+						variant="secondary"
+						label="Manage app connection"
+						onPress={(): void => {
+							void Linking.openURL(reviewUrl);
+						}}
+					/>
 				</Stack>
 			</Surface>
 		</Stack>

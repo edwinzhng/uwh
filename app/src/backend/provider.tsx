@@ -36,6 +36,7 @@ import {
 } from "../design-system";
 import type { AppAction } from "../domain/app-types";
 import { localAccountToolsAllowed } from "../domain/local-account-tools";
+import { connectionPath } from "../domain/mcp-oauth";
 import { AccountGate } from "../features/account-gate";
 import { AuthCallbackScreen } from "../features/auth-callback-screen";
 import { ConnectAccountScreen } from "../features/connect-account-screen";
@@ -378,7 +379,7 @@ const LiveBridge = ({ children }: { children: ReactNode }): ReactElement => {
 									</AppStatusContext>
 								</AppContext.Provider>
 							) : (
-								<AccountGate />
+								<AccountGate connecting={path === connectionPath} />
 							)
 						}
 					</LoadingHandoff>

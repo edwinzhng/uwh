@@ -7,6 +7,7 @@ export { AttendancePlayerRow } from "./attendance-player-row";
 export { AttendeesButton } from "./attendees-button";
 export { type Audience, AudienceLabel } from "./audience-label";
 export { AuthLayout } from "./auth-layout";
+export { AuthorizationLayout } from "./authorization-layout";
 export { Avatar } from "./avatar";
 export { type AvatarPhoto, AvatarSourceContext } from "./avatar-source";
 export { AvatarStack } from "./avatar-stack";

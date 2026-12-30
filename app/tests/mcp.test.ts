@@ -1,14 +1,16 @@
-import { test } from "bun:test";
+import { setSystemTime, test } from "bun:test";
 import assert from "node:assert/strict";
 import { httpRouter } from "convex/server";
-import { convexTest } from "convex-test";
-import { api } from "../convex/_generated/api";
+import { convexTest, type TestConvex } from "convex-test";
+import { api, internal } from "../convex/_generated/api";
+import type { Id } from "../convex/_generated/dataModel";
 import { registerMcp } from "../convex/mcp_http";
 import schema from "../convex/schema";
 import {
 	authorization,
 	callback,
 	clientId,
+	connectionTarget,
 	digest,
 	randomSecret,
 	resource,
@@ -17,7 +19,35 @@ import { restoreFetchAfterSuite } from "./fixtures/convex-globals";
 
 restoreFetchAfterSuite();
 
-test("OAuth enforces member permissions and review for inventory and app operations", async () => {
+test("only local callback origins are hidden behind connection details", (): void => {
+	for (const host of ["127.0.0.1", "localhost", "[::1]"]) {
+		const origin = `http://${host}:59539`;
+		assert.deepEqual(
+			connectionTarget(`${origin}/oauth/callback?state=private`),
+			{
+				local: true,
+				host: `${host}:59539`,
+				origin,
+			},
+		);
+	}
+	assert.deepEqual(
+		connectionTarget("https://localhost.example.org:8443/connect"),
+		{
+			local: false,
+			host: "localhost.example.org:8443",
+			origin: "https://localhost.example.org:8443",
+		},
+	);
+});
+
+const day = 86400000;
+const setup = async (): Promise<{
+	t: TestConvex<typeof schema>;
+	member: Id<"memberships">;
+	clubId: Id<"clubs">;
+	subject: string;
+}> => {
 	const http = httpRouter();
 	registerMcp(http);
 	const t = convexTest(schema, {
@@ -33,7 +63,7 @@ test("OAuth enforces member permissions and review for inventory and app operati
 		});
 		const session = await ctx.db.insert("authSessions", {
 			userId,
-			expirationTime: Date.now() + 60000,
+			expirationTime: Date.now() + 90 * day,
 		});
 		const clubId = await ctx.db.insert("clubs", {
 			ownerId: userId,
@@ -51,6 +81,184 @@ test("OAuth enforces member permissions and review for inventory and app operati
 		});
 		return { member, subject: `${userId}|${session}`, clubId };
 	});
+	return { t, subject, member, clubId };
+};
+
+type Fixture = Awaited<ReturnType<typeof setup>>;
+const connect = async (
+	{ t, subject }: Fixture,
+	persistent?: boolean,
+): Promise<{
+	grantId: Id<"mcpGrants">;
+	access: string;
+	refresh: string;
+	until?: number;
+}> => {
+	const actor = t.withIdentity({ subject });
+	const binding = {
+		client: clientId,
+		redirect: callback,
+		hash: randomSecret(),
+		challenge: randomSecret(),
+	};
+	await actor.mutation(api.mcp.authorize, { ...binding, persistent });
+	const access = randomSecret();
+	const refresh = randomSecret();
+	assert(
+		await t.mutation(internal.mcp.exchange, { ...binding, access, refresh }),
+	);
+	const { connected, grantId, until } = await actor.query(api.mcp.status, {});
+	assert(connected && grantId);
+	return { grantId, access, refresh, until };
+};
+const rotate = (
+	t: Fixture["t"],
+	hash: string,
+	access = randomSecret(),
+	refresh = randomSecret(),
+): Promise<boolean> =>
+	t.mutation(internal.mcp.exchange, {
+		client: clientId,
+		hash,
+		access,
+		refresh,
+	});
+
+test("a persistent grant rotates access after 30 days and disconnect revokes both tokens", async (): Promise<void> => {
+	const fixture = await setup();
+	const { t, subject } = fixture;
+	const grant = await connect(fixture, true);
+	assert.equal(grant.until, undefined);
+	const access = randomSecret();
+	const refresh = randomSecret();
+	const now = Date.now();
+	try {
+		setSystemTime(new Date(now + 3600000));
+		assert.equal(
+			await t.query(internal.mcp.authenticated, { access: grant.access }),
+			null,
+		);
+		setSystemTime(new Date(now + 31 * day));
+		assert(await rotate(t, grant.refresh, access, refresh));
+		assert.equal(await rotate(t, grant.refresh), false);
+		assert(await t.query(internal.mcp.authenticated, { access }));
+		await t.withIdentity({ subject }).mutation(api.mcp.revoke, {});
+		assert.equal(await t.query(internal.mcp.authenticated, { access }), null);
+		assert.equal(await rotate(t, refresh), false);
+	} finally {
+		setSystemTime();
+	}
+});
+
+test("legacy code deadlines survive refresh and prevent access, refresh and renewal at expiry", async (): Promise<void> => {
+	const fixture = await setup();
+	const { t, subject } = fixture;
+	const actor = t.withIdentity({ subject });
+	const { grantId, until, refresh } = await connect(fixture);
+	const grant = await t.run((ctx) => ctx.db.get(grantId));
+	assert(grant);
+	assert.equal(until, grant.expires - 3600000 + 30 * day);
+	try {
+		const next = randomSecret();
+		const access = randomSecret();
+		setSystemTime(new Date(until - 60000));
+		assert(await rotate(t, refresh, access, next));
+		assert.equal((await actor.query(api.mcp.status, {})).until, until);
+		setSystemTime(new Date(until));
+		assert.equal(await t.query(internal.mcp.authenticated, { access }), null);
+		assert.equal(await rotate(t, next), false);
+		assert.deepEqual(await actor.query(api.mcp.status, {}), {
+			connected: false,
+		});
+		await assert.rejects(
+			actor.mutation(api.mcp.keepConnected, { grantId }),
+			/no longer active/,
+		);
+	} finally {
+		setSystemTime();
+	}
+});
+
+test("only an active, unchanged connection can opt in, without replacing its tokens", async (): Promise<void> => {
+	const fixture = await setup();
+	const { t, subject } = fixture;
+	const actor = t.withIdentity({ subject });
+	const previous = await connect(fixture);
+	const { grantId, until, access, refresh } = await connect(fixture, false);
+	assert(until);
+	await assert.rejects(
+		actor.mutation(api.mcp.keepConnected, { grantId: previous.grantId }),
+		/no longer active/,
+	);
+	assert.equal((await actor.query(api.mcp.status, {})).until, until);
+	await actor.mutation(api.mcp.keepConnected, { grantId });
+	assert.equal((await actor.query(api.mcp.status, {})).until, undefined);
+	assert(await t.query(internal.mcp.authenticated, { access }));
+	try {
+		setSystemTime(new Date(until + day));
+		assert(await rotate(t, refresh));
+	} finally {
+		setSystemTime();
+	}
+});
+
+test("a role change pauses the grant, hides requests and lets the owner disconnect", async (): Promise<void> => {
+	const fixture = await setup();
+	const { t, subject, member } = fixture;
+	const actor = t.withIdentity({ subject });
+	const { grantId, access, refresh } = await connect(fixture);
+	await t.mutation(internal.mcp.requestOperation, {
+		access,
+		name: "notifications.settings",
+		input: "{}",
+	});
+	const { batch } = await actor.query(api.mcp.status, {});
+	assert(batch);
+	await t.run((ctx) => ctx.db.patch(member, { admin: false }));
+	assert.deepEqual(await actor.query(api.mcp.status, {}), {
+		connected: false,
+		paused: true,
+		origin: new URL(callback).origin,
+	});
+	await assert.rejects(
+		actor.mutation(api.mcp.keepConnected, { grantId }),
+		/no longer active/,
+	);
+	await assert.rejects(
+		actor.mutation(api.mcp.decide, { id: batch._id, approve: true }),
+		/no longer active/,
+	);
+	assert.equal(await t.query(internal.mcp.authenticated, { access }), null);
+	assert.equal(await rotate(t, refresh), false);
+	await actor.mutation(api.mcp.revoke, {});
+	assert.deepEqual(await actor.query(api.mcp.status, {}), { connected: false });
+	assert.equal(await t.run((ctx) => ctx.db.get(grantId)), null);
+	assert.equal(
+		await t.run(
+			async (ctx) => (await ctx.db.get("mcpBatches", batch._id))?.status,
+		),
+		"rejected",
+	);
+});
+
+test("a reassigned membership never reveals or disconnects the prior owner's connection", async (): Promise<void> => {
+	const fixture = await setup();
+	const { t, subject } = fixture;
+	const actor = t.withIdentity({ subject });
+	const { grantId } = await connect(fixture, true);
+	await t.run(async (ctx) => {
+		const userId = await ctx.db.insert("users", {
+			emailVerificationTime: Date.now(),
+		});
+		await ctx.db.patch(grantId, { userId });
+	});
+	assert.deepEqual(await actor.query(api.mcp.status, {}), { connected: false });
+	await actor.mutation(api.mcp.revoke, {});
+	assert(await t.run((ctx) => ctx.db.get(grantId)));
+});
+
+test("OAuth enforces member permissions and review for inventory and app operations", async () => {
+	const { t, subject, member, clubId } = await setup();
 	const actor = t.withIdentity({ subject });
 	const code = randomSecret(),
 		verifier = randomSecret();

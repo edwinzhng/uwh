@@ -1,7 +1,8 @@
 export const issuer = "https://app.calgaryuwh.com";
-export const reviewUrl = `${issuer}/mcp-connect`;
+export const connectionPath = "/mcp-connect";
+export const reviewUrl = `${issuer}${connectionPath}`;
 export const mcpLimits = {
-	grantDays: 30,
+	legacyGrantDays: 30,
 	accessSeconds: 3600,
 	codeSeconds: 90,
 	requestHours: 24,
@@ -32,6 +33,14 @@ export const digest = async (value: string): Promise<string> =>
 			await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
 		),
 	);
+const isLoopback = (hostname: string): boolean =>
+	["127.0.0.1", "[::1]", "localhost"].includes(hostname);
+export const connectionTarget = (
+	redirect: string,
+): { local: boolean; host: string; origin: string } => {
+	const { hostname, host, origin } = new URL(redirect);
+	return { local: isLoopback(hostname), host, origin };
+};
 export const validRedirect = (uri: string): boolean => {
 	if (uri.length > 1024 || /[\s\\#]/.test(uri) || !/^https?:\/\//.test(uri))
 		return false;
@@ -51,8 +60,7 @@ export const validRedirect = (uri: string): boolean => {
 		!url.searchParams.has("state") &&
 		!url.searchParams.has("error") &&
 		(url.protocol === "https:" ||
-			(url.protocol === "http:" &&
-				["127.0.0.1", "[::1]", "localhost"].includes(url.hostname)))
+			(url.protocol === "http:" && isLoopback(url.hostname)))
 	);
 };
 export const validClient = (params: URLSearchParams): boolean =>

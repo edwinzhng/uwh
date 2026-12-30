@@ -11,9 +11,15 @@ Check that [discovery](https://app.calgaryuwh.com/.well-known/oauth-authorizatio
 1. Sign in to UWH Club on the web with your club account.
 2. Add `https://app.calgaryuwh.com/mcp` to your agent as a remote MCP server. Use OAuth with dynamic client registration, public client authentication (`none`) and S256 PKCE. Only HTTPS and local loopback HTTP callbacks are supported.
 3. If your agent needs a manual client ID, register its exact `redirect_uris` via JSON POST to `/oauth/register` with `token_endpoint_auth_method` set to `none`. Use the returned `client_id` without a secret. [Claude](https://claude.ai/settings/connectors) can still use `uwh-claude` with `https://claude.ai/api/mcp/auth_callback`.
-4. Connect, verify the callback origin, account and club, then select **Connect agent** only if you trust that destination.
+4. Connect, verify the callback origin, account and club, then select **Approve** only if you trust that destination.
 
-One connection per member lasts up to 30 days. Reconnecting replaces it and rejects outstanding proposals. Use [Manage connection](https://app.calgaryuwh.com/mcp-connect) to disconnect or review changes. Disconnecting blocks future access. Information already shared with the agent can remain in your conversations.
+You can keep one agent connected until you disconnect it. Access tokens expire after one hour. The agent uses a rotating refresh token to stay connected while your membership and permissions remain valid.
+
+Connections approved under the 30-day limit keep their original expiry. Select **Keep connected** on [Manage connection](https://app.calgaryuwh.com/mcp-connect) before it expires to remove the deadline. If it already expired, reconnect from the agent.
+
+Changes to your role or linked profiles can pause access. While paused, the agent cannot read data or refresh its tokens. Reconnect from the agent to approve your current permissions or select **Disconnect** to remove the connection.
+
+Reconnecting replaces your current connection and rejects outstanding proposals. Disconnecting blocks future access. Information already shared with the agent can remain in your conversations.
 
 ## Admin inventory
 

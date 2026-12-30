@@ -7,15 +7,14 @@ import {
 } from "react-native-safe-area-context";
 import { AuthBackdrop } from "./auth-backdrop";
 import { useAuthBackdropGeometry } from "./auth-backdrop-geometry";
+import { AuthBrand } from "./auth-brand";
 import { ContentReveal } from "./content-reveal";
 import { PaginationScrollView as ScrollView } from "./pagination-scroll-view";
 import { Stack } from "./stack";
 import { Surface } from "./surface";
 import { Text } from "./text";
-
 import { useTheme } from "./theme";
 import { space } from "./tokens";
-import { UwhMark } from "./uwh-mark";
 
 export const AuthLayout = ({
 	title,
@@ -76,19 +75,7 @@ export const AuthLayout = ({
 							}
 						>
 							<ContentReveal gap="lg">
-								<View
-									style={{
-										alignItems: "center",
-										flexDirection: "row",
-										justifyContent: "center",
-										gap: space.xs,
-									}}
-								>
-									<UwhMark size={40} />
-									<Text variant="h1" lines={1}>
-										UWH Club
-									</Text>
-								</View>
+								<AuthBrand />
 								<Surface padding="lg">
 									<Stack gap="md">
 										{title !== "UWH Club" ? (

@@ -7,6 +7,7 @@ import { useTheme } from "./theme";
 const pageNames: Record<string, string> = {
 	"": "Home",
 	member: "Profile",
+	"mcp-connect": "App connection",
 	messages: "Chats",
 	"auth-callback": "Sign in",
 };

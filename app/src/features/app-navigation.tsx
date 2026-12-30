@@ -5,6 +5,7 @@ import {
 	DesktopNavigation,
 	NavigationFrame,
 } from "../design-system";
+import { connectionPath } from "../domain/mcp-oauth";
 import { MessagesScreen } from "./messages-screen";
 import { useClubNavigation } from "./use-club-navigation";
 
@@ -15,7 +16,12 @@ export const AppNavigation = ({
 }): ReactElement => {
 	const path = usePathname();
 	const navigation = useClubNavigation();
-	const hidden = ["/otp-test", "/review-auth", "/glass-preview"].includes(path);
+	const hidden = [
+		connectionPath,
+		"/otp-test",
+		"/review-auth",
+		"/glass-preview",
+	].includes(path);
 	return (
 		<NavigationFrame
 			routeKey={path}

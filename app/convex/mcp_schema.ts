@@ -19,6 +19,7 @@ export const mcpTables = {
 		redirect: v.string(),
 		hash: v.string(),
 		challenge: v.string(),
+		persistent: v.optional(v.boolean()),
 		expires: v.number(),
 	})
 		.index("hash", ["hash"])
@@ -30,7 +31,7 @@ export const mcpTables = {
 		access: v.string(),
 		refresh: v.string(),
 		expires: v.number(),
-		until: v.number(),
+		until: v.optional(v.number()),
 	})
 		.index("access", ["access"])
 		.index("refresh", ["refresh"])

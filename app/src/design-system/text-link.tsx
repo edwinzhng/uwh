@@ -14,6 +14,7 @@ export const TextLink = ({
 	compact = false,
 	inline = false,
 	highlightOnHover = true,
+	expanded,
 }: {
 	label: string;
 	onPress: () => void;
@@ -23,6 +24,7 @@ export const TextLink = ({
 	compact?: boolean;
 	inline?: boolean;
 	highlightOnHover?: boolean;
+	expanded?: boolean;
 }): ReactElement => {
 	const theme = useTheme();
 	const [hovered, setHovered] = useState(false);
@@ -31,7 +33,7 @@ export const TextLink = ({
 		<ActionTarget
 			accessibilityRole={role}
 			accessibilityLabel={accessibilityLabel ?? label}
-			accessibilityState={{ disabled: isDisabled }}
+			accessibilityState={{ disabled: isDisabled, expanded }}
 			disabled={isDisabled}
 			hitSlop={
 				inline ? { top: 0, bottom: space.lg, left: 0, right: 0 } : space.xs
