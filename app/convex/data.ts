@@ -1,7 +1,7 @@
 import type { AppData, Loan } from "../src/domain/app-types";
 import { practicePartKey } from "../src/domain/practice-parts";
 import { defaultPrograms } from "../src/domain/programs";
-import { initialSeasons } from "../src/domain/seasons";
+import { defaultSeasonId, initialSeasons } from "../src/domain/seasons";
 import { defaultClubTimeZone } from "../src/domain/time-zones";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -356,7 +356,7 @@ export const loadData = async (
 			events: events.map((row) => ({
 				...row.value,
 				timeZone: row.value.timeZone ?? defaultClubTimeZone,
-				seasonId: row.value.seasonId ?? "2026-2027",
+				seasonId: row.value.seasonId ?? defaultSeasonId,
 			})),
 			responses: responses.map((row) => row.value),
 			teams: teams.map((row) => row.value),

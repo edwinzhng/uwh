@@ -1,8 +1,12 @@
 import type { AppData, ClubEvent, EventResponse, Member } from "./app-types";
-import { availableAttendanceEvent } from "./attendance-metrics";
+import {
+	attendedSession,
+	availableAttendanceEvent,
+} from "./attendance-metrics";
 import { effectiveAttendance } from "./effective-attendance";
 import { clubTimestamp } from "./event-time";
 import { practiceEvent } from "./event-types";
+import { indexedEventResponse } from "./response-index";
 import { defaultSeasonId } from "./seasons";
 
 export const formatPoolTime = (minutes: number): string => {
@@ -22,7 +26,7 @@ const attendedPracticeMinutes = (
 		: [{ start: event.start, end: event.end, id: undefined }];
 	const attended = intervals.filter((part) => {
 		const mark = effectiveAttendance(event, response, part.id, now);
-		return mark === "present" || mark === "late";
+		return attendedSession(mark);
 	});
 	if (!attended.length) return undefined;
 	return attended.reduce(
@@ -50,7 +54,7 @@ export const practiceTotals = (
 	);
 
 export const seasonAttendanceEntries = (
-	data: AppData,
+	data: Pick<AppData, "events" | "responses">,
 	member: Member,
 	seasonId: string,
 	now: number,
@@ -59,11 +63,6 @@ export const seasonAttendanceEntries = (
 	response?: EventResponse;
 	practiceMinutes?: number;
 }[] => {
-	const responses = new Map(
-		data.responses
-			.filter((response) => response.personId === member.id)
-			.map((response) => [response.eventId, response]),
-	);
 	return data.events
 		.filter(
 			(event) =>
@@ -71,7 +70,11 @@ export const seasonAttendanceEntries = (
 				availableAttendanceEvent(member, event, now),
 		)
 		.map((event) => {
-			const response = responses.get(event.id);
+			const response = indexedEventResponse(
+				data.responses,
+				event.id,
+				member.id,
+			);
 			return {
 				event,
 				response,
@@ -81,7 +84,7 @@ export const seasonAttendanceEntries = (
 };
 
 export const homeAttendance = (
-	data: AppData,
+	data: Pick<AppData, "events" | "responses">,
 	member: Member,
 	seasonId: string,
 	now: number,

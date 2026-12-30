@@ -1,7 +1,7 @@
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useRouter } from "expo-router";
-import { type ReactElement, useRef, useState } from "react";
+import { type ReactElement, useMemo, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import {
 	AttendancePlayerRow,
@@ -38,7 +38,7 @@ export const AttendanceDashboard = ({
 	search: string;
 }): ReactElement => {
 	const now = useClubNow();
-	const current = useQuery(api.attendance_reports.dashboard, {
+	const current = useQuery(api.attendance_reports.overview, {
 		seasonId,
 		month,
 		programId,
@@ -46,7 +46,7 @@ export const AttendanceDashboard = ({
 		now,
 	});
 	const previous =
-		useRef<FunctionReturnType<typeof api.attendance_reports.dashboard>>(
+		useRef<FunctionReturnType<typeof api.attendance_reports.overview>>(
 			undefined,
 		);
 	if (current) previous.current = current;
@@ -55,10 +55,14 @@ export const AttendanceDashboard = ({
 	const [sort, setSort] = useState<AttendanceSort>("highest");
 	const [band, setBand] = useState<AttendanceBand>("all");
 	const [visible, setVisible] = useState(30);
+	const rows = useMemo(
+		() => attendanceDashboardRows(result?.rows ?? [], sort, band, search),
+		[result?.rows, sort, band, search],
+	);
 	if (!result) return <LoadingContent />;
 	if (result.limited)
 		return <EmptyState title="Choose a month for a complete report" />;
-	const rows = attendanceDashboardRows(result.rows, sort, band, search);
+
 	return (
 		<Stack gap="heading">
 			{!current ? (

@@ -1,4 +1,5 @@
 import type { Message } from "./app-types";
+import { dateFormatter } from "./date-display";
 import { defaultClubTimeZone } from "./time-zones";
 
 export type PollDraft = {
@@ -156,15 +157,14 @@ export const validateVote = (
 	return undefined;
 };
 export const pollMessageId = (pollId: string): string => `poll-${pollId}`;
+const pollClock = dateFormatter("en-CA", {
+	hour: "numeric",
+	minute: "2-digit",
+});
 export const pollMessageTime = (
 	createdAt: number,
 	timeZone = defaultClubTimeZone,
-): string =>
-	new Intl.DateTimeFormat("en-CA", {
-		hour: "numeric",
-		minute: "2-digit",
-		timeZone,
-	}).format(createdAt);
+): string => pollClock(timeZone).format(createdAt);
 export const updatedPollCounts = (
 	counts: number[],
 	previous: number[],

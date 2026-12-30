@@ -1,6 +1,6 @@
 import { type ReactElement, useState } from "react";
 import { View } from "react-native";
-import type { AttendanceDashboardRow } from "../domain/attendance-dashboard";
+import type { AttendancePlayer } from "../domain/attendance-dashboard";
 import { ActionTarget } from "./action-target";
 import { Avatar } from "./avatar";
 import { Badge } from "./badge";
@@ -12,7 +12,7 @@ export const AttendancePlayerRow = ({
 	row,
 	onPress,
 }: {
-	row: AttendanceDashboardRow;
+	row: AttendancePlayer;
 	onPress: () => void;
 }): ReactElement => {
 	const theme = useTheme();

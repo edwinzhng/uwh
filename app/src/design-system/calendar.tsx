@@ -13,6 +13,17 @@ import { Stack } from "./stack";
 import { Text } from "./text";
 import { space } from "./tokens";
 
+const monthLabel = new Intl.DateTimeFormat("en-CA", {
+	month: "long",
+	year: "numeric",
+	timeZone: "UTC",
+});
+const dayLabel = new Intl.DateTimeFormat("en-CA", {
+	weekday: "long",
+	day: "numeric",
+	month: "long",
+	timeZone: "UTC",
+});
 type Props = {
 	value: string;
 	today: string;
@@ -27,11 +38,7 @@ export const Calendar = ({
 }: Props): ReactElement => {
 	const [keyboard, setKeyboard] = useState(false);
 	const days = calendarDays(value);
-	const month = new Intl.DateTimeFormat("en-CA", {
-		month: "long",
-		year: "numeric",
-		timeZone: "UTC",
-	}).format(new Date(`${value}T12:00:00Z`));
+	const month = monthLabel.format(new Date(`${value}T12:00:00Z`));
 	const select = (date: string): void => {
 		setKeyboard(false);
 		onValueChange(date);
@@ -73,12 +80,7 @@ export const Calendar = ({
 			>
 				{days.map((date) => {
 					const count = counts[date] ?? 0;
-					const label = new Intl.DateTimeFormat("en-CA", {
-						weekday: "long",
-						day: "numeric",
-						month: "long",
-						timeZone: "UTC",
-					}).format(new Date(`${date}T12:00:00Z`));
+					const label = dayLabel.format(new Date(`${date}T12:00:00Z`));
 					return (
 						<View
 							key={date}

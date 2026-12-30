@@ -1,7 +1,8 @@
 import type { AppData, Member } from "./app-types";
-import { attendancePercent } from "./attendance-metrics";
+import { attendanceBreakdown } from "./attendance-metrics";
+import type { Attendance } from "./club";
+import { displayMonth } from "./date-display";
 import { effectiveAttendance } from "./effective-attendance";
-import { groupBy } from "./group-by";
 import { practiceTotals, seasonAttendanceEntries } from "./home-attendance";
 
 export type AttendancePoint = {
@@ -12,7 +13,7 @@ export type AttendancePoint = {
 	unmarked: number;
 };
 export const attendanceSummary = (
-	data: AppData,
+	data: Pick<AppData, "events" | "responses">,
 	member: Member,
 	seasonId: string,
 	now: number,
@@ -30,7 +31,7 @@ export const attendanceSummary = (
 		title: string;
 		date: string;
 		practiceMinutes?: number;
-		attendance: "present" | "late" | "absent" | "unmarked";
+		attendance: Attendance;
 	}[];
 } => {
 	const records = seasonAttendanceEntries(data, member, seasonId, now)
@@ -42,40 +43,21 @@ export const attendanceSummary = (
 			practiceMinutes,
 			attendance: effectiveAttendance(event, response, undefined, now),
 		}));
-	const recorded = records.filter(
-		(record) => record.attendance !== "unmarked",
-	).length;
-	const onTime = records.filter(
-		(record) => record.attendance === "present",
-	).length;
-	const attended =
-		onTime + records.filter((record) => record.attendance === "late").length;
-	const byMonth = groupBy(records, (record) => record.date.slice(0, 7));
-	const months = [...byMonth.keys()];
+	const { totals, onTimeCount, months } = attendanceBreakdown(records);
 	return {
 		practice: practiceTotals(records),
-		attended: attendancePercent(attended, records.length),
-		attendedCount: attended,
-		onTimeCount: onTime,
-		onTime: attended ? Math.round((onTime / attended) * 100) : undefined,
-		recorded,
-		total: records.length,
+		...totals,
+		onTimeCount,
 		records,
-		points: months.map((month) => {
-			const entries = byMonth.get(month) ?? [];
-			return {
-				label: new Intl.DateTimeFormat("en", {
-					month: "short",
-					year: months.length > 12 ? "2-digit" : undefined,
-					timeZone: "UTC",
-				}).format(new Date(`${month}-01T12:00:00Z`)),
-				onTime: entries.filter((entry) => entry.attendance === "present")
-					.length,
-				late: entries.filter((entry) => entry.attendance === "late").length,
-				absent: entries.filter((entry) => entry.attendance === "absent").length,
-				unmarked: entries.filter((entry) => entry.attendance === "unmarked")
-					.length,
-			};
-		}),
+		points: Array.from(
+			months,
+			([month, { present, late, absent, unmarked }]) => ({
+				label: displayMonth(month, months.size > 12 ? "2-digit" : undefined),
+				onTime: present,
+				late,
+				absent,
+				unmarked,
+			}),
+		),
 	};
 };

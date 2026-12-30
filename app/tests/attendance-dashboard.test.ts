@@ -6,6 +6,7 @@ import {
 	attendanceDashboardRows,
 	attendanceDay,
 	dashboardRow,
+	rosterDashboard,
 } from "../src/domain/attendance-dashboard";
 import { attendanceSummary } from "../src/domain/attendance-summary";
 
@@ -145,4 +146,47 @@ test("saved eligibility preserves attendance history after leaving a program", (
 	expect(
 		dashboardRow(member, saved, responses, Date.parse("2026-09-01")).total,
 	).toBe(0);
+});
+
+test("the roster keeps unequal monthly denominators, late marks and eligibility in sync across views", (): void => {
+	const mixed = events
+		.map((event, index) => ({
+			...event,
+			date: index < 3 ? event.date : event.date.replace("-09-", "-10-"),
+			eligiblePersonIds: index === 0 ? ["other", member.id] : [member.id],
+		}))
+		.reverse();
+	const other = { ...member, id: "other" };
+	const marks: EventResponse[] = responses.map((r) => ({
+		...r,
+		attendance: "late",
+	}));
+	const end = Date.parse("2026-11-01");
+	const report = rosterDashboard(
+		[member, other, { ...member, id: "excluded" }],
+		mixed,
+		marks,
+		end,
+	);
+	expect(report.players).toBe(2);
+	expect(report.points).toEqual([
+		{ date: "2026-09-01", value: 75 },
+		{ date: "2026-10-01", value: 20 },
+	]);
+	const row = report.rows.at(0);
+	const summary = attendanceSummary(
+		{ events: mixed, responses: marks },
+		member,
+		"2026-2027",
+		end,
+	);
+	expect(row).toMatchObject({
+		attended: summary.attended,
+		onTime: 0,
+		recorded: summary.recorded,
+		recent: 0,
+		previous: 100,
+	});
+	expect(summary.points.map((point) => point.late)).toEqual([3, 1]);
+	expect(mixed.at(0)?.id).toBe("practice-7");
 });

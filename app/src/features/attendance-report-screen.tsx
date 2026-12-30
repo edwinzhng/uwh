@@ -10,6 +10,7 @@ import {
 	Stack,
 	Text,
 } from "../design-system";
+import { displayMonth } from "../domain/date-display";
 import { clubPrograms } from "../domain/programs";
 import { AttendanceDashboard } from "./attendance-dashboard";
 import { ClubShell } from "./club-shell";
@@ -88,11 +89,7 @@ export const AttendanceReportScreen = (): ReactElement => {
 								{ value: "season", label: "Whole season" },
 								...months.map((value) => ({
 									value,
-									label: new Intl.DateTimeFormat("en", {
-										month: "short",
-										year: "numeric",
-										timeZone: "UTC",
-									}).format(new Date(`${value}-01T12:00:00Z`)),
+									label: displayMonth(value, "numeric"),
 								})),
 							]}
 							onValueChange={(value): void =>
