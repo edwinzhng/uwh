@@ -198,6 +198,13 @@ export const control = {
 	touchQuery: "(pointer: coarse)",
 } as const;
 
+const brandDark = { background: "#182018", foreground: palette.white };
+const primaryAction = {
+	...brandDark,
+	hover: "#2A3527",
+	pressed: "#111811",
+};
+
 const dangerAction = {
 	background: lightColorScales.danger.solid,
 	hover: lightColorScales.danger.solid,
@@ -244,7 +251,7 @@ export const lightTheme: Theme = {
 		tertiary: "#E4EFE8",
 		hover: "#F1F7F3",
 		pressed: "#D5E5DA",
-		contrast: "#182018",
+		contrast: brandDark.background,
 	},
 	text: {
 		primary: "#111811",
@@ -253,31 +260,21 @@ export const lightTheme: Theme = {
 	},
 	border: "#C5D8CC",
 	controlBorder: "#697564",
-	accent: {
-		background: "#182018",
-		hover: "#2A3527",
-		pressed: "#111811",
-		foreground: "#D8FF63",
-	},
-	primaryAction: {
-		background: "#0C6A5F",
-		hover: "#096055",
-		pressed: "#03534A",
-		foreground: palette.white,
-	},
+	accent: { ...primaryAction, foreground: "#D8FF63" },
+	primaryAction,
 	navigation: {
 		selected: "#E2E8DF",
 		hover: "#ECEFE9",
 		indicator: practiceColors.light.link,
-		unread: "#182018",
+		unread: brandDark.background,
 	},
-	focus: "#182018",
-	switchOn: "#182018",
+	focus: brandDark.background,
+	switchOn: brandDark.background,
 	switchOff: "#D5DCD0",
 	switchThumbOn: palette.white,
 	switchThumbOff: "#56644E",
 	neutral: { background: "#ECEFE9", foreground: "#111811" },
-	brand: { background: "#182018", foreground: palette.white },
+	brand: brandDark,
 	highlight: {
 		background: "#0C874C",
 		foreground: palette.white,
@@ -338,12 +335,7 @@ export const darkTheme: Theme = {
 		pressed: "#BBDC50",
 		foreground: "#162010",
 	},
-	primaryAction: {
-		background: "#87D5C7",
-		hover: "#7CC9BC",
-		pressed: "#6CB9AC",
-		foreground: "#17332E",
-	},
+	primaryAction,
 	navigation: {
 		selected: "#384436",
 		hover: "#2A3627",

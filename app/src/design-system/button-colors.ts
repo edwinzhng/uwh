@@ -46,7 +46,10 @@ export const buttonColors = (
 			background:
 				interaction === "rest" ? colors.background : colors[interaction],
 			foreground: colors.foreground,
-			border: "transparent",
+			border:
+				variant === "solid" && theme.mode === "dark"
+					? theme.controlBorder
+					: "transparent",
 		};
 	}
 	return {

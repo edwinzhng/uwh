@@ -149,8 +149,11 @@ test("primary actions retain contrast while outlined secondary buttons stay neut
 	for (const theme of [lightTheme, darkTheme]) {
 		const primary = buttonColors(theme, "solid", "rest");
 		const secondary = buttonColors(theme, "secondary", "rest");
-		expect(primary.foreground).toBe(theme.primaryAction.foreground);
-		expect(primary.background).toBe(theme.primaryAction.background);
+		expect(primary.foreground).toBe(lightTheme.brand.foreground);
+		expect(primary.background).toBe(lightTheme.brand.background);
+		const edge =
+			primary.border === "transparent" ? primary.background : primary.border;
+		expect(contrast(edge, theme.background.card)).toBeGreaterThanOrEqual(3);
 		expect(secondary.background).toBe("transparent");
 		expect(secondary.background).not.toBe(primary.background);
 		expect(secondary.border).toBe(theme.controlBorder);
