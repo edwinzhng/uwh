@@ -4,6 +4,7 @@ import { useChatSafety } from "../backend/chat-safety";
 import { useApp } from "../demo/app-state";
 import {
 	Button,
+	ChatCelebration,
 	ChatIdentity,
 	MessageTimeline,
 	Row,
@@ -24,6 +25,7 @@ import { MessageItem } from "./message-item";
 import { ThreadExtras } from "./thread-extras";
 import { ThreadParticipantsHeader } from "./thread-participants-header";
 import { ThreadPractice } from "./thread-practice";
+import { useMessageCelebration } from "./use-message-celebration";
 import { useMessageReadState } from "./use-message-read-state";
 
 export type ThreadContentProps = {
@@ -53,6 +55,12 @@ export const ThreadContent = ({
 		messages.at(0),
 		latestVisible === messages.at(0)?.id,
 	);
+	const { active: celebration, finish: finishCelebration } =
+		useMessageCelebration(
+			messages,
+			thread.readThrough,
+			latestVisible !== undefined && latestVisible === messages.at(0)?.id,
+		);
 	const blocked =
 		["direct", "group"].includes(conversationKind(thread)) &&
 		thread.accountIds.some((id) => safety.status?.unavailableIds.includes(id));
@@ -146,6 +154,16 @@ export const ThreadContent = ({
 					</Row>
 				) : undefined}
 				<MessageTimeline
+					spotlightId={celebration?.messageId}
+					backdrop={
+						celebration ? (
+							<ChatCelebration
+								key={celebration.messageId}
+								kind={celebration.celebration}
+								onFinish={finishCelebration}
+							/>
+						) : undefined
+					}
 					topOverlay={
 						<>
 							<ThreadPractice threadId={thread.id} />

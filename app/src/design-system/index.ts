@@ -20,6 +20,7 @@ export { CategoryGrid } from "./category-grid";
 export { CategoryGridItem } from "./category-grid-item";
 export { CenteredHeading } from "./centered-heading";
 export { ChatBackground } from "./chat-background";
+export { ChatCelebration } from "./chat-celebration";
 export { ChatIdentity } from "./chat-identity";
 export { ChatSidebar, ChatWorkspace } from "./chat-workspace";
 export { Checkbox } from "./checkbox";

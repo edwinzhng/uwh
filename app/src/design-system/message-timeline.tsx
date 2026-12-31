@@ -9,6 +9,7 @@ import { Button } from "./button";
 import { LoadingContent } from "./loading-content";
 import { MessageEmptyState } from "./message-empty-state";
 import { MessageViewport } from "./message-viewport";
+import { SpotlightFade } from "./spotlight-fade";
 import { Stack } from "./stack";
 import { useTheme } from "./theme";
 import { geometry, space } from "./tokens";
@@ -18,6 +19,8 @@ import { useMotion } from "./use-motion";
 type Props<T> = {
 	items: T[];
 	topOverlay?: ReactNode;
+	backdrop?: ReactNode;
+	spotlightId?: string;
 	renderItem: (item: T) => ReactElement;
 	loading: boolean;
 	loadingMore: boolean;
@@ -30,6 +33,8 @@ const viewability = { itemVisiblePercentThreshold: 10, minimumViewTime: 300 };
 export const MessageTimeline = <T extends { id: string }>({
 	items,
 	topOverlay,
+	backdrop,
+	spotlightId,
 	renderItem,
 	loading,
 	loadingMore,
@@ -60,19 +65,21 @@ export const MessageTimeline = <T extends { id: string }>({
 			style={{
 				flex: 1,
 				minHeight: 0,
-				overflow: "hidden",
 			}}
 		>
+			{backdrop}
 			{topOverlay ? (
-				<View
-					style={{
-						paddingHorizontal: space.md,
-						paddingTop: space.xs,
-						gap: space.xs,
-					}}
-				>
-					{topOverlay}
-				</View>
+				<SpotlightFade dimmed={spotlightId !== undefined}>
+					<View
+						style={{
+							paddingHorizontal: space.md,
+							paddingTop: space.xs,
+							gap: space.xs,
+						}}
+					>
+						{topOverlay}
+					</View>
+				</SpotlightFade>
 			) : undefined}
 			<MessageViewport>
 				<FlatList
@@ -82,7 +89,14 @@ export const MessageTimeline = <T extends { id: string }>({
 					data={items}
 					inverted={items.length > 0}
 					keyExtractor={(item): string => item.id}
-					renderItem={({ item }): ReactElement => renderItem(item)}
+					extraData={spotlightId}
+					renderItem={({ item }): ReactElement => (
+						<SpotlightFade
+							dimmed={spotlightId !== undefined && spotlightId !== item.id}
+						>
+							{renderItem(item)}
+						</SpotlightFade>
+					)}
 					style={{ flex: 1 }}
 					contentContainerStyle={{
 						flexGrow: items.length ? undefined : 1,

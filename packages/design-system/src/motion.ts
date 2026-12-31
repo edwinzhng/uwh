@@ -13,6 +13,7 @@ export const motionEffects = {
 	liquidRelease: 1000,
 	heroCopyReveal: 1500,
 	heroActionDelay: 700,
+	chatCelebration: 7500,
 } as const;
 
 export type MotionDurationToken = keyof typeof motionDurations;

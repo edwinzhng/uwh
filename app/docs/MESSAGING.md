@@ -37,4 +37,6 @@
 
 - Group headers show their saved name on one line, without a participant-name subtitle. The diagonal avatar cluster or saved chat picture sits beside it; the information action opens the full member list on demand. Native conversations put that row in their transparent native header, and desktop keeps the chat sidebar.
 
+- New messages naming a placing or medal (1st/2nd/3rd place, gold/silver/bronze medal, a lone “Gold!”, “won gold”, “came 2nd”, or the medal emoji) play a decorative GPU-rendered fireworks and medal scene behind the conversation, once, when the latest message becomes visible. Other messages dim while the triggering message stays lit. Phrases live in `src/domain/message-celebration.ts`; “in the first place” and medal games or matches are excluded. Reduced Motion shows a still medal without fireworks.
+
 - The composer’s smiley opens a searchable, virtualized emoji picker. Selection inserts at the current caret without sending, preserving rich formatting and undo. Attachment, poll, dictation and formatting commands remain in the plus menu; active dictation exposes a Stop action. Tapping the embedded input does not draw a focus outline; web keyboard navigation still does. Scrolling away from the bottom shows a centered circular down-arrow with an accessible jump-to-newest label.
