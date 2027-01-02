@@ -14,7 +14,8 @@ export type ClubTool =
 	| "equipment"
 	| "settings"
 	| "moderation"
-	| "imports";
+	| "imports"
+	| "pipeline";
 
 export type ClubToolGroup = { title: string; tools: ClubTool[] };
 
@@ -44,6 +45,7 @@ export const clubToolGroups = (account: Account): ClubToolGroup[] => {
 			tools: account.admin
 				? [
 						"equipment",
+						"pipeline",
 						"registration",
 						"payments",
 						"settings",

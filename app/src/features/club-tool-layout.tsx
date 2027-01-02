@@ -20,6 +20,7 @@ const toolRole = (tool: ClubTool): "coach" | "admin" | undefined =>
 	["coaching", "reviews", "hours", "attendance"].includes(tool)
 		? "coach"
 		: [
+					"pipeline",
 					"registration",
 					"payments",
 					"equipment",

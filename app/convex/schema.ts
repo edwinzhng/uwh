@@ -19,6 +19,7 @@ import { mcpTables } from "./mcp_schema";
 import { memberMergeTables } from "./member_merge_schema";
 import { memberProfileTables } from "./member_profiles_schema";
 import { messageAnnouncementTables } from "./message_announcements_schema";
+import { pipelineTables } from "./pipeline_schema";
 import { playerCoachingTables } from "./player_coaching_schema";
 import { programCommandTables } from "./program_commands_schema";
 import { clubProgramValue } from "./program_schema";
@@ -85,6 +86,7 @@ export default defineSchema({
 	...connectionTables,
 	...developmentTables,
 	...equipmentLoanTables,
+	...pipelineTables,
 	...securityTables,
 	...sessionCheckinTables,
 	...sessionPlanTables,

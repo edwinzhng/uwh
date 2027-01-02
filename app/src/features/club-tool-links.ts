@@ -54,6 +54,7 @@ export const clubToolLinks = {
 		icon: "attendance",
 		href: "/attendance-report",
 	},
+	pipeline: { title: "Pipeline", icon: "list", href: "/pipeline" },
 	registration: { title: "Registration", icon: "users", href: "/registration" },
 	payments: { title: "Payments", icon: "payments", href: "/payments" },
 	equipment: { title: "Equipment", icon: "equipment", href: "/equipment" },

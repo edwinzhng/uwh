@@ -50,6 +50,7 @@ export const useClubNavigation = (): NavigationItem[] => {
 				"/progress",
 				"/club-information",
 				"/administration",
+				"/pipeline",
 				"/registration",
 				"/payments",
 				"/equipment",

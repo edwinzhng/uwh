@@ -37,6 +37,7 @@ export const pageRoleTone = (
 	["/development", "/coaching-hours", "/attendance-report"].includes(pathname)
 		? "coach"
 		: [
+					"/pipeline",
 					"/registration",
 					"/payments",
 					"/settings",
