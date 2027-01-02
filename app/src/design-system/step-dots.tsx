@@ -24,10 +24,8 @@ export const StepDots = ({
 						width: space.xs,
 						height: space.xs,
 						borderRadius: radius.round,
-						backgroundColor: step.done ? theme.text.secondary : "transparent",
-						borderWidth: 1,
-						borderColor: theme.text.secondary,
-						opacity: step.done ? 1 : 0.45,
+						backgroundColor: theme.text.secondary,
+						opacity: step.done ? 1 : 0.22,
 					}}
 				/>
 			))}

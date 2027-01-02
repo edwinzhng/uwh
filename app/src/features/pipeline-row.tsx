@@ -1,12 +1,5 @@
 import type { ReactElement } from "react";
-import {
-	Badge,
-	ListItem,
-	Row,
-	StatusRing,
-	StepDots,
-	Text,
-} from "../design-system";
+import { Badge, ListItem, Row, StepDots, Text } from "../design-system";
 import { formatDate } from "../domain/app-rules";
 import {
 	type PipelineRow,
@@ -14,14 +7,6 @@ import {
 	pipelineChecks,
 	pipelineTrialDays,
 } from "../domain/pipeline";
-
-const ringFill = {
-	contacted: "empty",
-	trialing: "partial",
-	signing: "full",
-	quiet: "empty",
-	archived: "empty",
-} as const;
 
 export const PipelineChecklistRow = ({
 	row,
@@ -36,18 +21,6 @@ export const PipelineChecklistRow = ({
 		showChevron={false}
 		title={row.name}
 		titleLines={1}
-		leading={
-			<StatusRing
-				fill={ringFill[row.stage]}
-				tone={
-					row.stage === "trialing"
-						? "pending"
-						: row.stage === "signing"
-							? "warning"
-							: "secondary"
-				}
-			/>
-		}
 		titleAccessory={
 			row.trialing && row.trialDay && row.trialDay <= pipelineTrialDays ? (
 				<Badge compact label={`Day ${row.trialDay}/${pipelineTrialDays}`} />
