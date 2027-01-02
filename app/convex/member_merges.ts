@@ -14,6 +14,7 @@ import { planIdentityMemberMerge } from "./member_merge_identity";
 import { planProfileMemberMerge } from "./member_merge_profile";
 import type { MemberMergeModule } from "./member_merge_types";
 import { profilePerson } from "./member_profiles";
+import { planPipelineMemberMerge } from "./pipeline_member_merge";
 import { planResourceMemberMerge } from "./resources_member_merge";
 import { planSessionMemberMerge } from "./session_member_merge";
 
@@ -57,7 +58,7 @@ const mergePlan = async (
 		clubId: actor.clubId,
 		fillEmptyProfile: input.fillEmptyProfile,
 	};
-	const [core, identity, history, profile, resources, sessions] =
+	const [core, identity, history, profile, resources, sessions, pipeline] =
 		await Promise.all([
 			planCoreMemberMerge(ctx, context),
 			planIdentityMemberMerge(ctx, context),
@@ -65,8 +66,17 @@ const mergePlan = async (
 			planProfileMemberMerge(ctx, context),
 			planResourceMemberMerge(ctx, context),
 			planSessionMemberMerge(ctx, context),
+			planPipelineMemberMerge(ctx, context),
 		]);
-	const modules = [core, identity, history, profile, resources, sessions];
+	const modules = [
+		core,
+		identity,
+		history,
+		profile,
+		resources,
+		sessions,
+		pipeline,
+	];
 	const counts = modules
 		.flatMap((module) => module.counts)
 		.filter((row) => row.count > 0);

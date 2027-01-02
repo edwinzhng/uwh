@@ -62,6 +62,7 @@ const routes: Record<
 	"/settings": { parent: "/club", parentLabel: "Club", label: "Settings" },
 	"/moderation": { parent: "/club", parentLabel: "Club", label: "Moderation" },
 	"/payments": { parent: "/club", parentLabel: "Club", label: "Payments" },
+	"/pipeline": { parent: "/club", parentLabel: "Club", label: "Pipeline" },
 	"/registration": {
 		parent: "/club",
 		parentLabel: "Club",

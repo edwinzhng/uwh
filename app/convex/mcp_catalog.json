@@ -2961,6 +2961,47 @@
 			}
 		}
 	},
+	"pipeline.add": {
+		"kind": "mutation",
+		"fields": {
+			"name": "string",
+			"email?": "string",
+			"guest?": "boolean"
+		}
+	},
+	"pipeline.list": {
+		"kind": "query",
+		"fields": {}
+	},
+	"pipeline.setCheck": {
+		"kind": "mutation",
+		"fields": {
+			"id": "string",
+			"check": {
+				"oneOf": [
+					{
+						"literal": "contacted"
+					},
+					{
+						"literal": "trialing"
+					},
+					{
+						"literal": "registered"
+					},
+					{
+						"literal": "paid"
+					},
+					{
+						"literal": "waiver"
+					},
+					{
+						"literal": "member"
+					}
+				]
+			},
+			"value": "boolean"
+		}
+	},
 	"player_coaching.positions": {
 		"kind": "mutation",
 		"fields": {

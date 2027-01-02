@@ -15,6 +15,7 @@ import {
 import { eraseMemberProfiles } from "./member_profile_cleanup";
 import { eraseChatAnnouncements } from "./message_announcements_cleanup";
 import { eraseMessage } from "./moderation";
+import { erasePipeline } from "./pipeline_cleanup";
 import { eraseCoachScores } from "./player_coaching";
 import { eraseProgramCommands } from "./program_commands";
 import { eraseResources } from "./resources_cleanup";
@@ -55,6 +56,7 @@ export const eraseAccount = async (
 	const user = await ctx.db.get(userId);
 	await queueAppleRevocation(ctx, userId);
 	await eraseEquipmentLoans(ctx, { userId, removeClub: false });
+	await erasePipeline(ctx, { userId, removeClub: false });
 	await eraseHouseholdLinks(ctx, { userId, removeClub: false });
 	const membership = await ctx.db
 		.query("memberships")
@@ -70,6 +72,12 @@ export const eraseAccount = async (
 		const removeClub = club?.ownerId === userId && members.length === 1;
 		if (removeClub)
 			await eraseEquipmentLoans(ctx, {
+				userId,
+				clubId: membership.clubId,
+				removeClub: true,
+			});
+		if (removeClub)
+			await erasePipeline(ctx, {
 				userId,
 				clubId: membership.clubId,
 				removeClub: true,
@@ -220,6 +228,12 @@ export const eraseAccount = async (
 				personIds: [...personIds],
 			});
 			await eraseEquipmentLoans(ctx, {
+				userId,
+				clubId: membership.clubId,
+				removeClub: false,
+				personIds: [...personIds],
+			});
+			await erasePipeline(ctx, {
 				userId,
 				clubId: membership.clubId,
 				removeClub: false,
