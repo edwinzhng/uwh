@@ -36,6 +36,9 @@ export const mcpTables = {
 		.index("access", ["access"])
 		.index("refresh", ["refresh"])
 		.index("member", ["member"]),
+	mcpActors: defineTable({
+		userId: v.id("users"),
+	}),
 	mcpBatches: defineTable({
 		...owner,
 		grant: v.id("mcpGrants"),

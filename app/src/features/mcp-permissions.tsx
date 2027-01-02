@@ -8,10 +8,8 @@ export const McpPermissions = ({ admin }: { admin: boolean }): ReactElement => (
 		</Text>
 		{[
 			...(admin ? ["View inventory, schedules and headcounts"] : []),
-			admin
-				? "Ask you before accessing other data"
-				: "Ask you for access to club data",
-			"Make changes with your approval",
+			"Read and change club data with your permissions",
+			...(admin ? ["Propose inventory batches for your review"] : []),
 		].map((permission) => (
 			<Row key={permission} align="start" gap="xs">
 				<Icon name="check" tone="secondary" />

@@ -17,16 +17,24 @@ export const getAuthUserId = async (
 ): Promise<Id<"users"> | null> => {
 	const userId = await tokenUserId(ctx);
 	const sessionId = await getAuthSessionId(ctx);
-	if (!userId || !sessionId) return null;
+	if (!userId || !sessionId) return mcpUserId(ctx);
 	const [user, session] = await Promise.all([
 		ctx.db.get(userId),
 		ctx.db.get(sessionId),
 	]);
-	return user?.emailVerificationTime &&
+	if (
+		user?.emailVerificationTime &&
 		session?.userId === userId &&
 		session.expirationTime > Date.now()
-		? userId
-		: null;
+	)
+		return userId;
+	return null;
+};
+const mcpUserId = async (ctx: QueryCtx): Promise<Id<"users"> | null> => {
+	const actor = await ctx.db.query("mcpActors").first();
+	if (!actor) return null;
+	const user = await ctx.db.get(actor.userId);
+	return user?.emailVerificationTime ? actor.userId : null;
 };
 export const current = internalQuery({
 	args: {},

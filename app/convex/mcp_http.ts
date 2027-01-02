@@ -161,12 +161,12 @@ const memberTools = [
 	{
 		name: "request_operation",
 		description:
-			"Request a read or change as the signed-in user. Describe the operation first. Most requests return a review URL and wait for approval. An administrator's attendance import preview, history and commit run immediately. Never claim completion while pending. Only one request can be pending.",
+			"Run a read or change as the signed-in user with their current permissions. Describe the operation first. Returns the result.",
 		inputSchema: object({ operation: string, parameters: { type: "object" } }),
 	},
 	{
 		name: "operation_result",
-		description: `Fetch an approved request result within ${mcpLimits.resultMinutes} minutes of approval. Use the id from request_operation.`,
+		description: `Fetch a stored operation result within ${mcpLimits.resultMinutes} minutes. Prefer the result returned by request_operation.`,
 		inputSchema: object({ id: string }),
 	},
 ];

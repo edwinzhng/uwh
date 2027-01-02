@@ -54,6 +54,7 @@ const setup = async (): Promise<{
 		"./_generated/api.js": () => import("../convex/_generated/api"),
 		"./notifications.ts": () => import("../convex/notifications"),
 		"./club.ts": () => import("../convex/club"),
+		"./imports.ts": () => import("../convex/imports"),
 		"./mcp.ts": () => import("../convex/mcp"),
 		"./http.ts": async () => ({ default: http }),
 	});
@@ -207,10 +208,18 @@ test("a role change pauses the grant, hides requests and lets the owner disconne
 	const { t, subject, member } = fixture;
 	const actor = t.withIdentity({ subject });
 	const { grantId, access, refresh } = await connect(fixture);
-	await t.mutation(internal.mcp.requestOperation, {
+	await t.mutation(internal.mcp.propose, {
 		access,
-		name: "notifications.settings",
-		input: "{}",
+		items: [
+			{
+				id: "",
+				name: "Fins",
+				size: "S",
+				condition: "ready",
+				quantity: 3,
+			},
+		],
+		nonce: randomSecret(),
 	});
 	const { batch } = await actor.query(api.mcp.status, {});
 	assert(batch);
@@ -257,7 +266,7 @@ test("a reassigned membership never reveals or disconnects the prior owner's con
 	assert(await t.run((ctx) => ctx.db.get(grantId)));
 });
 
-test("OAuth enforces member permissions and review for inventory and app operations", async () => {
+test("OAuth enforces member permissions for inventory review and app operations", async () => {
 	const { t, subject, member, clubId } = await setup();
 	const actor = t.withIdentity({ subject });
 	const code = randomSecret(),
@@ -562,34 +571,46 @@ test("OAuth enforces member permissions and review for inventory and app operati
 		JSON.parse(
 			(await playerCall("operation_result", { id })).result.content[0].text,
 		);
-	const update = await request("notifications.preferences", {
-		kind: "messages",
-		enabled: false,
-	});
-	assert.equal((await result(update.id)).status, "pending");
-	assert.equal((await request("notifications.settings", {})).status, "blocked");
 	assert.equal(
-		await t.run((ctx) => ctx.db.query("pushPreferences").first()),
+		await request("notifications.preferences", {
+			kind: "messages",
+			enabled: false,
+		}),
 		null,
 	);
-	await decide(true);
-	assert.equal((await result(update.id)).status, "approved");
-	const read = await request("notifications.settings", {});
-	await decide(true);
-	assert.equal((await result(read.id)).result.preferences.messages, false);
-	await request("club.add-equipment", {
-		equipment: { ...first, id: "restricted" },
-	});
-	await assert.rejects(decide(true), /access to this action/);
-	await decide(false);
-	await request("club.setAccess", {
-		accountId: "other",
-		children: [],
-		coachPrograms: [],
-		admin: true,
-	});
-	await assert.rejects(decide(true), /Administrator access required/);
-	await decide(false);
+	assert.equal(
+		(await request("notifications.settings", {})).preferences.messages,
+		false,
+	);
+	const stored = await t.run((ctx) =>
+		ctx.db.query("mcpBatches").order("desc").first(),
+	);
+	assert(stored);
+	assert.equal((await result(stored._id)).status, "approved");
+	assert.equal((await result(stored._id)).result.preferences.messages, false);
+	assert.equal(
+		(
+			await playerCall("request_operation", {
+				operation: "club.add-equipment",
+				parameters: { equipment: { ...first, id: "restricted" } },
+			})
+		).result.isError,
+		true,
+	);
+	assert.equal(
+		(
+			await playerCall("request_operation", {
+				operation: "club.setAccess",
+				parameters: {
+					accountId: "other",
+					children: [],
+					coachPrograms: [],
+					admin: true,
+				},
+			})
+		).result.isError,
+		true,
+	);
 	await actor.mutation(api.mcp.revoke, {});
 	assert.equal((await rpc(player.access_token, "ping")).status, 401);
 	await t.run((ctx) => ctx.db.patch(member, { admin: true }));
@@ -654,23 +675,27 @@ test("an admin connection runs attendance imports immediately", async (): Promis
 		],
 	};
 	const preview = await request("imports.preview", attendance);
-	assert.equal(preview.status, "approved");
-	assert.equal(preview.result.plans.at(0)?.status, "create");
+	assert.equal(preview.plans.at(0)?.status, "create");
 	const history = await request("imports.history", {
 		paginationOpts: { cursor: null, numItems: 10 },
 	});
-	assert.equal(history.status, "approved");
-	assert.equal(history.result.page.length, 0);
+	assert.equal(history.page.length, 0);
 	const commit = await request("imports.commit", {
 		...attendance,
-		expected: preview.result.signature,
+		expected: preview.signature,
 		key: "attendance-sync",
 	});
-	assert.equal(commit.status, "approved");
-	assert.deepEqual(commit.result, { created: 1, skipped: 0 });
+	assert.deepEqual(commit, { created: 1, skipped: 0 });
+	const stored = await t.run((ctx) =>
+		ctx.db.query("mcpBatches").order("desc").first(),
+	);
+	assert(stored);
 	assert.equal(
 		JSON.parse(
-			await t.query(internal.mcp.operationResult, { access, id: commit.id }),
+			await t.query(internal.mcp.operationResult, {
+				access,
+				id: stored._id,
+			}),
 		).status,
 		"approved",
 	);
@@ -681,10 +706,10 @@ test("an admin connection runs attendance imports immediately", async (): Promis
 				kind: "members",
 				rows: [{ source_id: "one", name: "Imported Person" }],
 			})
-		).status,
-		"pending",
+		).plans.at(0)?.status,
+		"create",
 	);
-	const batch = await t.run((ctx) => ctx.db.get("mcpBatches", commit.id));
+	const batch = await t.run((ctx) => ctx.db.get("mcpBatches", stored._id));
 	assert.equal(batch?.status, "approved");
 	assert.equal(batch?.operation?.name, "imports.commit");
 	assert.equal(
@@ -703,22 +728,20 @@ test("an admin connection runs attendance imports immediately", async (): Promis
 	);
 });
 
-test("a player connection still reviews attendance imports", async (): Promise<void> => {
+test("a player connection cannot run attendance imports", async (): Promise<void> => {
 	const fixture = await setup();
 	const { t, member } = fixture;
 	await t.run((ctx) => ctx.db.patch(member, { admin: false }));
 	const { access } = await connect(fixture);
-	assert.equal(
-		JSON.parse(
-			await t.mutation(internal.mcp.requestOperation, {
-				access,
-				name: "imports.history",
-				input: JSON.stringify({
-					paginationOpts: { cursor: null, numItems: 10 },
-				}),
+	await assert.rejects(
+		t.mutation(internal.mcp.requestOperation, {
+			access,
+			name: "imports.history",
+			input: JSON.stringify({
+				paginationOpts: { cursor: null, numItems: 10 },
 			}),
-		).status,
-		"pending",
+		}),
+		/Administrator access required/,
 	);
 });
 

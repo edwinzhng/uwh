@@ -2,7 +2,6 @@ import type { ReactElement } from "react";
 import type { Doc } from "../../convex/_generated/dataModel";
 import { Button, Stack, Text } from "../design-system";
 import type { Equipment } from "../domain/app-types";
-import { McpOperationReview } from "./mcp-operation-review";
 
 const describe = (item: Equipment): string =>
 	[item.name, item.size, item.condition, `× ${item.quantity ?? 1}`]
@@ -19,11 +18,7 @@ export const McpRequestReview = ({
 	onDecide: (approve: boolean) => void;
 }): ReactElement => (
 	<Stack>
-		{batch.operation ? (
-			<McpOperationReview operation={batch.operation} />
-		) : (
-			<Text weight="semibold">Review inventory changes</Text>
-		)}
+		<Text weight="semibold">Review inventory changes</Text>
 		{batch.changes.map(({ before, after }) => (
 			<Stack gap="xs" key={after.id}>
 				<Text tone="secondary">{before ? describe(before) : "New item"}</Text>
@@ -32,7 +27,7 @@ export const McpRequestReview = ({
 		))}
 		<Stack gap="sm">
 			<Button
-				label={batch.operation?.read ? "Share data" : "Apply changes"}
+				label="Apply changes"
 				isDisabled={busy}
 				onPress={(): void => onDecide(true)}
 			/>

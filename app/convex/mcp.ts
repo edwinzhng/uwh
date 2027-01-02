@@ -20,13 +20,7 @@ import {
 } from "./_generated/server";
 import { activeEquipmentLoans } from "./equipment_stock";
 import { requireMember } from "./identity";
-import type { ImportInput } from "./import_plan";
-import { commitImport, historyImport, previewImport } from "./imports";
-import {
-	describeOperation,
-	executeOperation,
-	packOperationResult,
-} from "./mcp_operations";
+import { describeOperation, executeOperation } from "./mcp_operations";
 import { hasAcceptedTerms } from "./terms_access";
 import { equipmentValue } from "./validators";
 
@@ -108,14 +102,16 @@ const codeFor = (
 		.query("mcpCodes")
 		.withIndex("member", (q) => q.eq("member", id))
 		.unique();
-const pending = (
+const pending = async (
 	ctx: QueryCtx,
 	id: Id<"mcpGrants">,
-): Promise<Doc<"mcpBatches"> | null> =>
-	ctx.db
+): Promise<Doc<"mcpBatches"> | null> => {
+	const rows = await ctx.db
 		.query("mcpBatches")
 		.withIndex("pending", (q) => q.eq("grant", id).eq("status", "pending"))
-		.unique();
+		.take(10);
+	return rows.find((row) => row.operation === undefined) ?? null;
+};
 type Batch = Doc<"mcpBatches">;
 const queueRequest = async (
 	ctx: MutationCtx,
@@ -439,22 +435,7 @@ export const decide = mutation({
 		if (!approve) return rejectRequest(ctx, id);
 		if (batch._creationTime + requestLifetime <= Date.now())
 			throw Error("Request expired.");
-		if (batch.operation) {
-			const output = await executeOperation(
-				ctx,
-				batch.operation.name,
-				batch.operation.input,
-			);
-			await ctx.db.patch(id, {
-				status: "approved",
-				decided: Date.now(),
-				output,
-			});
-			await ctx.scheduler.runAfter(resultLifetime, internal.mcp.clearOutput, {
-				id,
-			});
-			return;
-		}
+		if (batch.operation) throw new Error("This request is no longer active.");
 		const clubId = actor.clubId;
 		if (!actor.admin) throw Error("Administrator required.");
 		const rows = await checkBatch(
@@ -535,78 +516,31 @@ export const read = internalQuery({
 		return JSON.stringify({ rsvp, attendance });
 	},
 });
-const attendanceSync = (
-	admin: boolean,
-	name: string,
-	input: string,
-): boolean => {
-	if (!admin) return false;
-	if (name === "imports.history") return true;
-	if (name !== "imports.preview" && name !== "imports.commit") return false;
-	const payload: unknown = JSON.parse(input);
-	return (
-		!!payload &&
-		typeof payload === "object" &&
-		"kind" in payload &&
-		payload.kind === "attendance"
-	);
-};
 export const requestOperation = internalMutation({
 	args: { access: v.string(), name: v.string(), input: v.string() },
 	handler: async (ctx, { access, name, input }): Promise<string> => {
 		const g = await active(ctx, access);
 		const operation = describeOperation(name);
 		if (!g || !operation) throw Error("Invalid request.");
-		if (attendanceSync(g.admin, name, input)) {
-			const actor = await grantMember(ctx, g);
-			if (!actor?.admin) throw Error("Administrator required.");
-			const args: ImportInput & {
-				expected: string;
-				key: string;
-				paginationOpts: { numItems: number; cursor: string | null };
-			} = JSON.parse(input);
-			const output = packOperationResult(
-				name === "imports.history"
-					? await historyImport(ctx, actor, args.paginationOpts)
-					: name === "imports.preview"
-						? await previewImport(ctx, actor, args)
-						: await commitImport(ctx, actor, args),
-			);
-			const { member, clubId, userId, permissions } = g;
-			const id = await ctx.db.insert("mcpBatches", {
-				member,
-				clubId,
-				userId,
-				permissions,
-				grant: g._id,
-				changes: [],
-				operation: { name, input, read: operation.kind === "query" },
-				status: "approved",
-				decided: Date.now(),
-				output,
-			});
-			await ctx.scheduler.runAfter(resultLifetime, internal.mcp.clearOutput, {
-				id,
-			});
-			return JSON.stringify({
-				status: "approved",
-				id,
-				result: JSON.parse(output),
-			});
-		}
-		const previous = await pending(ctx, g._id);
-		const review = reviewUrl;
-		if (previous)
-			return JSON.stringify({
-				status: "blocked",
-				message: "Review the pending request first.",
-				review,
-			});
-		const id = await queueRequest(ctx, g, {
+		const actorId = await ctx.db.insert("mcpActors", { userId: g.userId });
+		const output = await executeOperation(ctx, name, input);
+		await ctx.db.delete(actorId);
+		const id = await ctx.db.insert("mcpBatches", {
+			member: g.member,
+			clubId: g.clubId,
+			userId: g.userId,
+			permissions: g.permissions,
+			grant: g._id,
 			changes: [],
 			operation: { name, input, read: operation.kind === "query" },
+			status: "approved",
+			decided: Date.now(),
+			output,
 		});
-		return JSON.stringify({ status: "pending", id, review });
+		await ctx.scheduler.runAfter(resultLifetime, internal.mcp.clearOutput, {
+			id,
+		});
+		return output;
 	},
 });
 export const operationResult = internalQuery({
