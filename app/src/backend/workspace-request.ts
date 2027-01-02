@@ -11,7 +11,12 @@ export const workspaceRequest = (
 				? entry.at(0)
 				: undefined;
 	};
-	const name = ["progress", "my-progress"].includes(screen) ? "member" : screen;
+	const name =
+		screen === "manage-attendance"
+			? "session"
+			: ["progress", "my-progress"].includes(screen)
+				? "member"
+				: screen;
 	return {
 		screen: name,
 		id:

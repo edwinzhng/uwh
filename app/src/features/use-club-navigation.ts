@@ -19,7 +19,12 @@ export const useClubNavigation = (): NavigationItem[] => {
 		{
 			label: "Schedule",
 			icon: "scheduleTab",
-			selected: ["/schedule", "/session", "/series"].includes(path),
+			selected: [
+				"/schedule",
+				"/session",
+				"/series",
+				"/manage-attendance",
+			].includes(path),
 			onPress: (): void => router.navigate("/schedule"),
 		},
 		{

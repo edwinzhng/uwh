@@ -79,6 +79,41 @@ export const changedPartResponse = (
 		declinedPartIds,
 	};
 };
+export const changedPartUnanswered = (
+	event: ClubEvent,
+	current: EventResponse,
+	partId: string,
+): {
+	response: "going" | "unavailable" | "unanswered";
+	partIds?: string[];
+	declinedPartIds: string[];
+} => {
+	if (!event.parts?.some((part) => part.id === partId))
+		throw new Error("Choose a practice section.");
+	const choices = event.parts.map((part) => ({
+		id: part.id,
+		response:
+			part.id === partId ? "unanswered" : partResponse(current, part.id),
+	}));
+	const selected = choices
+		.filter((part) => part.response === "going" || part.response === "waiting")
+		.map((part) => part.id);
+	const declinedPartIds = choices
+		.filter((part) => part.response === "unavailable")
+		.map((part) => part.id);
+	return {
+		response: selected.length
+			? "going"
+			: declinedPartIds.length === event.parts.length
+				? "unavailable"
+				: "unanswered",
+		partIds:
+			selected.length && selected.length !== event.parts.length
+				? selected
+				: undefined,
+		declinedPartIds,
+	};
+};
 export const validatePartResponses = (
 	event: ClubEvent,
 	response: string,

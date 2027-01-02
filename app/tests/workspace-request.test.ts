@@ -13,6 +13,12 @@ test("retained detail screens use their own entity instead of the globally activ
 		screen: "session",
 		id: "legacy",
 	});
+	expect(
+		workspaceRequest("manage-attendance", { event: "practice-a" }),
+	).toEqual({
+		screen: "session",
+		id: "practice-a",
+	});
 	expect(workspaceRequest("member", { id: "player-a" }, "player-b")).toEqual({
 		screen: "member",
 		id: "player-a",

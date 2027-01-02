@@ -1,4 +1,4 @@
-- Coaches and administrators can set any eligible member’s going or unavailable RSVP from the event Attendance list, including after signup closes. Members still RSVP for themselves, and parents for linked children. Observed attendance remains a separate coach action.
+- Coaches and administrators open **Manage attendance** from the event page to move any eligible member among Going, No reply and Unavailable, including after signup closes. The event Attendance list stays read-only apart from the viewer’s own RSVP and a parent’s linked children. Members still RSVP for themselves, and parents for linked children. Observed attendance remains a separate coach action.
 
 - Attendance is `(present + late) / all completed eligible sessions`, rounded to a whole percent. Missing responses and unmarked sessions remain in the denominator; no eligible sessions displays a dash. Cancelled events, social events, meetings and future sessions are excluded. A Yes RSVP counts as present until a coach explicitly records present, late or absent, preserving the existing club policy. Recording coverage is shown separately; unmarked is never silently turned into absent.
 

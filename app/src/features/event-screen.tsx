@@ -21,6 +21,7 @@ import {
 } from "../design-system";
 import {
 	canCoach,
+	canOverrideRsvp,
 	canRegister,
 	eventResponse,
 	formatDate,
@@ -252,39 +253,52 @@ export const EventScreen = (): ReactElement => {
 									</Stack>
 								)
 							) : activeTab === "people" ? (
-								event.kind === "tournament" ? (
-									<TournamentPeople event={event} />
-								) : (
-									<Stack>
-										{event.parts?.length ? (
-											<SegmentedControl
-												label="Practice part"
-												value={partId ?? "all"}
-												onValueChange={partSelection.select}
-												options={[
-													{ value: "all", label: "All" },
-													...event.parts.map((part) => ({
-														value: part.id,
-														label: part.title,
-														count: data.members.filter((member) => {
-															const response = eventResponse(
-																data,
-																event.id,
-																member.id,
-															);
-															return (
-																canRegister(member, event) &&
-																response.response === "going" &&
-																participatesInPart(response, part.id)
-															);
-														}).length,
-													})),
-												]}
+								<Stack>
+									{canOverrideRsvp(account) ? (
+										<RoleScope tone={account.admin ? "admin" : "coach"}>
+											<Button
+												label="Manage attendance"
+												onPress={(): void =>
+													router.push({
+														pathname: "/manage-attendance",
+														params: { event: event.id },
+													})
+												}
 											/>
-										) : undefined}
+										</RoleScope>
+									) : undefined}
+									{event.kind === "tournament" ? (
+										<TournamentPeople event={event} />
+									) : event.parts?.length ? (
+										<SegmentedControl
+											label="Practice part"
+											value={partId ?? "all"}
+											onValueChange={partSelection.select}
+											options={[
+												{ value: "all", label: "All" },
+												...event.parts.map((part) => ({
+													value: part.id,
+													label: part.title,
+													count: data.members.filter((member) => {
+														const response = eventResponse(
+															data,
+															event.id,
+															member.id,
+														);
+														return (
+															canRegister(member, event) &&
+															response.response === "going" &&
+															participatesInPart(response, part.id)
+														);
+													}).length,
+												})),
+											]}
+										/>
+									) : undefined}
+									{event.kind === "tournament" ? undefined : (
 										<SessionPeopleContent event={event} partId={partId} />
-									</Stack>
-								)
+									)}
+								</Stack>
 							) : (
 								<SessionCoaching key={event.id} event={event} />
 							)}
