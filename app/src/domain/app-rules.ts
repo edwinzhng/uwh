@@ -28,6 +28,10 @@ export const canManagePerson = (account: Account, personId: string): boolean =>
 	account.personId === personId || account.children.includes(personId);
 export const canCoach = (account: Account, _program?: string): boolean =>
 	account.coachPrograms.length > 0;
+export const canOverrideRsvp = (account: Account): boolean =>
+	account.admin || canCoach(account);
+export const canRespondFor = (account: Account, personId: string): boolean =>
+	canManagePerson(account, personId) || canOverrideRsvp(account);
 export const canCoachMember = (account: Account, _member: Member): boolean =>
 	canCoach(account);
 export const memberRoles = (member: Member, accounts: Account[]): string => {

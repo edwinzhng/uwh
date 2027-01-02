@@ -30,7 +30,7 @@ bun run preview
 
 - Journey: Schedule; Check: Agenda/calendar/past views, season filtering, date navigation and returning from an event. Compact title/time/venue layout must remain readable with long names and large text.
 - Journey: Family; Check: Change self/child in place. Filters remain stable. An explicitly opened member keeps its identity. A single profile shows an Account menu with Account settings and no switching choices.
-- Journey: RSVP; Check: Status → Going/Not going. Test full capacity, waitlist promotion, opening/closing boundaries, selected-player restrictions and independent children.
+- Journey: RSVP; Check: Status → Going/Not going. Test full capacity, waitlist promotion, opening/closing boundaries, selected-player restrictions and independent children. Coaches and administrators can change another member’s RSVP from the event Attendance list.
 - Journey: Event editing; Check: Admin creates each recurrence type and a season. Edit one occurrence, then all. Verify dates, stable response history, preserved windows and eligibility removal. Coaches cannot edit events.
 - Journey: Attendance; Check: Card → Attendance → Here/Late/No-show. Tap again to undo. Check cancelled sessions, non-going players and unmarked records.
 - Journey: Coaching; Check: Teams and plans under Coaching. Generate, move and publish; RSVP/attendance changes must invalidate stale lineups. Published teams are readable from Overview.

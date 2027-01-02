@@ -1,3 +1,5 @@
+- Coaches and administrators can set any eligible member’s going or unavailable RSVP from the event Attendance list, including after signup closes. Members still RSVP for themselves, and parents for linked children. Observed attendance remains a separate coach action.
+
 - Attendance is `(present + late) / all completed eligible sessions`, rounded to a whole percent. Missing responses and unmarked sessions remain in the denominator; no eligible sessions displays a dash. Cancelled events, social events, meetings and future sessions are excluded. A Yes RSVP counts as present until a coach explicitly records present, late or absent, preserving the existing club policy. Recording coverage is shown separately; unmarked is never silently turned into absent.
 
 - Eligibility uses the event’s saved roster when available. Legacy events without a saved roster use the player’s current program membership; historical membership dates cannot be reconstructed from missing data. Combined practices count as one event, with the existing combined-part attendance policy. Attendance reports do not establish physical presence independently of coach records and RSVPs.

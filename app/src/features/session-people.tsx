@@ -10,7 +10,12 @@ import {
 	Surface,
 	Text,
 } from "../design-system";
-import { canCoach, canRegister, eventResponse } from "../domain/app-rules";
+import {
+	canCoach,
+	canOverrideRsvp,
+	canRegister,
+	eventResponse,
+} from "../domain/app-rules";
 import type { ClubEvent } from "../domain/app-types";
 import { effectiveAttendance } from "../domain/effective-attendance";
 import { participatesInPart } from "../domain/practice-parts";
@@ -20,6 +25,7 @@ import { AttendanceFlagContext } from "./attendance-flag-context";
 import { AttendanceFlagControl } from "./attendance-flag-control";
 import { AttendanceFlagProvider } from "./attendance-flag-provider";
 import { ShoutoutEditor } from "./shoutout-editor";
+import { StaffResponseControl } from "./staff-response-control";
 import { useEventNow } from "./use-event-now";
 
 export const SessionPeopleContent = memo(
@@ -27,7 +33,7 @@ export const SessionPeopleContent = memo(
 		const { data, account } = useApp();
 		const now = useEventNow(event);
 		const flags = useContext(AttendanceFlagContext);
-		const staff = account.admin || canCoach(account, event.program);
+		const staff = canOverrideRsvp(account);
 		const additions = new Set(
 			flags?.flags
 				.filter((flag) => flag.kind === "addition")
@@ -78,11 +84,7 @@ export const SessionPeopleContent = memo(
 													metadata={
 														<AttendanceFlagBadge personId={member.id} />
 													}
-													controlLayout={
-														staff && group.id === "going"
-															? "responsive"
-															: "inline"
-													}
+													controlLayout={staff ? "responsive" : "inline"}
 													headerAction={
 														staff && group.id === "going" ? (
 															<RoleScope tone="coach">
@@ -97,6 +99,17 @@ export const SessionPeopleContent = memo(
 													}
 													control={
 														<Row gap="xs" wrap>
+															{staff ? (
+																<RoleScope
+																	tone={account.admin ? "admin" : "coach"}
+																>
+																	<StaffResponseControl
+																		event={event}
+																		personId={member.id}
+																		name={member.name}
+																	/>
+																</RoleScope>
+															) : undefined}
 															{canCoach(account, event.program) ? (
 																<RoleScope tone="coach">
 																	<AttendanceControl
