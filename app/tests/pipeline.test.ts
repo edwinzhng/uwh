@@ -4,6 +4,7 @@ import { api } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import {
 	applyPipelineCheck,
+	hiddenArchivedPipelineGuestId,
 	pipelineQuiet,
 	pipelineStage,
 	pipelineTrialOver,
@@ -72,6 +73,27 @@ describe("pipeline checklist rules", () => {
 		expect(pipelineStage({ ...base, archived: true, quiet: true })).toBe(
 			"archived",
 		);
+		expect(
+			hiddenArchivedPipelineGuestId({
+				...base,
+				personId: "pipeline-guest",
+				archived: true,
+			}),
+		).toBe("pipeline-guest");
+		expect(
+			hiddenArchivedPipelineGuestId({
+				...base,
+				personId: "pipeline-guest",
+				archived: true,
+				member: true,
+			}),
+		).toBeUndefined();
+		expect(
+			hiddenArchivedPipelineGuestId({
+				...base,
+				personId: "pipeline-guest",
+			}),
+		).toBeUndefined();
 		const row = presentPipelineRow(
 			{ ...base, lastTickedAt: Date.parse("2026-12-18T12:00:00Z") },
 			"2027-01-02",

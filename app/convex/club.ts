@@ -33,6 +33,7 @@ import { applyMessage } from "./message_commands";
 import { blockedIds } from "./moderation";
 import { notifyChanges } from "./notification_events";
 import { claimPendingMessages } from "./pending_messages";
+import { hiddenPipelineGuestIds, listedClubMembers } from "./pipeline_members";
 import {
 	programCommandWasApplied,
 	recordProgramCommand,
@@ -622,7 +623,7 @@ export const summary = query({
 	handler: async (ctx, { seasonId }): Promise<{ registered?: number }> => {
 		const actor = await requireMember(ctx);
 		const limit = 2000;
-		const [members, records] = await Promise.all([
+		const [members, records, hidden] = await Promise.all([
 			ctx.db
 				.query("members")
 				.withIndex("by_club", (q) => q.eq("clubId", actor.clubId))
@@ -633,11 +634,12 @@ export const summary = query({
 					q.eq("clubId", actor.clubId).eq("seasonId", seasonId),
 				)
 				.take(limit + 1),
+			hiddenPipelineGuestIds(ctx, actor.clubId),
 		]);
 		if (members.length > limit || records.length > limit) return {};
 		return {
 			registered: registeredMemberCount(
-				members.map((row) => row.value),
+				listedClubMembers(members, hidden).map((row) => row.value),
 				seasonId,
 				records,
 			),

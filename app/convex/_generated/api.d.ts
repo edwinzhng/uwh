@@ -155,6 +155,7 @@ import type * as performance_member_merge from "../performance_member_merge.js";
 import type * as pipeline from "../pipeline.js";
 import type * as pipeline_cleanup from "../pipeline_cleanup.js";
 import type * as pipeline_member_merge from "../pipeline_member_merge.js";
+import type * as pipeline_members from "../pipeline_members.js";
 import type * as pipeline_schema from "../pipeline_schema.js";
 import type * as player_coaching from "../player_coaching.js";
 import type * as player_coaching_schema from "../player_coaching_schema.js";
@@ -383,6 +384,7 @@ declare const fullApi: ApiFromModules<{
   pipeline: typeof pipeline;
   pipeline_cleanup: typeof pipeline_cleanup;
   pipeline_member_merge: typeof pipeline_member_merge;
+  pipeline_members: typeof pipeline_members;
   pipeline_schema: typeof pipeline_schema;
   player_coaching: typeof player_coaching;
   player_coaching_schema: typeof player_coaching_schema;

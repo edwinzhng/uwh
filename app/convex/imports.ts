@@ -16,6 +16,7 @@ import {
 	planImport,
 } from "./import_plan";
 import { importKindValue } from "./import_schema";
+import { hiddenPipelineGuestIds, listedClubMembers } from "./pipeline_members";
 
 const fields = {
 	source: v.string(),
@@ -109,6 +110,7 @@ export const directory = query({
 	): Promise<PaginationResult<{ id: string; name: string }>> => {
 		const actor = await clubAdmin(ctx);
 		if (args.kind === "members") {
+			const hidden = await hiddenPipelineGuestIds(ctx, actor.clubId);
 			const result = await ctx.db
 				.query("members")
 				.withIndex("by_name", (q) => q.eq("clubId", actor.clubId))
@@ -118,7 +120,7 @@ export const directory = query({
 				});
 			return {
 				...result,
-				page: result.page.map((row) => ({
+				page: listedClubMembers(result.page, hidden).map((row) => ({
 					id: row.value.id,
 					name: row.value.name,
 				})),

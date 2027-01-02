@@ -113,6 +113,10 @@ export const pipelineQuiet = (lastActivity: string, today: string): boolean =>
 	validDate(lastActivity) &&
 	validDate(today) &&
 	pipelineDaysBetween(lastActivity, today) > pipelineQuietDays;
+export const hiddenArchivedPipelineGuestId = (
+	row: Pick<PipelineRecord, "id" | "personId" | "archived" | "member">,
+): string | undefined =>
+	row.archived && !row.member ? (row.personId ?? row.id) : undefined;
 export const pipelineStage = (
 	row: Pick<
 		PipelineRecord,

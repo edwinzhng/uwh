@@ -48,6 +48,7 @@ import { equipmentLoanReturns } from "./equipment_loan_returns";
 import { homeAnnouncementPage } from "./home_announcement";
 import { accountFor, memberFor } from "./identity";
 import { blockedIds } from "./moderation";
+import { hiddenPipelineGuestIds } from "./pipeline_members";
 
 const eventTypeValue = v.optional(
 	v.union(
@@ -397,6 +398,7 @@ export const members = query({
 		if (!actor) return empty();
 		const account = accountFor(actor);
 		if (archived && !account.admin && !canCoach(account)) return empty();
+		const hiddenIds = [...(await hiddenPipelineGuestIds(ctx, actor.clubId))];
 		const result = await (search.trim()
 			? ctx.db
 					.query("members")
@@ -409,11 +411,15 @@ export const members = query({
 					.query("members")
 					.withIndex("by_name", (q) => q.eq("clubId", actor.clubId))
 		)
-			.filter((q) =>
-				archived
+			.filter((q) => {
+				const roster = archived
 					? q.eq(q.field("value.archived"), true)
-					: q.neq(q.field("value.archived"), true),
-			)
+					: q.neq(q.field("value.archived"), true);
+				return hiddenIds.reduce(
+					(clause, id) => q.and(clause, q.neq(q.field("value.id"), id)),
+					roster,
+				);
+			})
 			.paginate(pageOptions(paginationOpts));
 		const { data } = await loadData(ctx, actor.clubId, {
 			select: {},

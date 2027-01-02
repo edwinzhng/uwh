@@ -24,6 +24,7 @@ import { mutation, type QueryCtx, query } from "./_generated/server";
 import { accountFor, requireMember } from "./identity";
 import { threadFor } from "./message_access";
 import { blockedIds, canChat, requireChat } from "./moderation";
+import { hiddenPipelineGuestIds, listedClubMembers } from "./pipeline_members";
 
 type Participants = {
 	members: { id: string; name: string }[];
@@ -138,9 +139,10 @@ export const current = query({
 		const paused = restrictions.some(
 			(restriction) => restriction.userId === actor.userId,
 		);
+		const hidden = await hiddenPipelineGuestIds(ctx, actor.clubId);
 		const candidates = recipientDirectory(
 			memberships.map(accountFor),
-			people.map((person) => person.value),
+			listedClubMembers(people, hidden).map((person) => person.value),
 			actor.userId,
 			[...blocked, ...restrictions.map((restriction) => restriction.userId)],
 			paused,

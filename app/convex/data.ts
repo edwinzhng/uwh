@@ -5,6 +5,7 @@ import { defaultSeasonId, initialSeasons } from "../src/domain/seasons";
 import { defaultClubTimeZone } from "../src/domain/time-zones";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { hiddenPipelineGuestIds, listedClubMembers } from "./pipeline_members";
 
 export type EntityTable =
 	| "members"
@@ -70,11 +71,16 @@ export const loadData = async (
 		selectedRows(
 			"members",
 			scope,
-			() =>
-				ctx.db
-					.query("members")
-					.withIndex("by_club", (q) => q.eq("clubId", clubId))
-					.collect(),
+			async () => {
+				const [rows, hidden] = await Promise.all([
+					ctx.db
+						.query("members")
+						.withIndex("by_club", (q) => q.eq("clubId", clubId))
+						.collect(),
+					hiddenPipelineGuestIds(ctx, clubId),
+				]);
+				return listedClubMembers(rows, hidden);
+			},
 			(id) =>
 				ctx.db
 					.query("members")
