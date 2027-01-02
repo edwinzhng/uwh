@@ -30,7 +30,7 @@ export const LineupWorkspace = ({
 	);
 	return (
 		<LineupScrollContext value={scrollContext}>
-			<View style={{ flex: 1 }}>
+			<View style={{ flex: 1, minHeight: 0 }}>
 				<LineupBackdrop />
 				<ScrollArea
 					scrollGesture={scrollGesture}

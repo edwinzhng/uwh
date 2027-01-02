@@ -70,6 +70,8 @@ export const PoolBoardGroup = ({
 				style={{
 					overflow: "hidden",
 					flexGrow: 1,
+					flexShrink: backdrop ? 0 : 1,
+					flexBasis: backdrop ? "auto" : 0,
 					minHeight: 0,
 					borderRadius: backdrop ? corners.panel : 0,
 					padding: space.xs,
