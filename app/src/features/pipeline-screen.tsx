@@ -18,7 +18,6 @@ import {
 	EmptyState,
 	List,
 	Stack,
-	StatusRing,
 	Text,
 } from "../design-system";
 import {
@@ -33,14 +32,6 @@ import { PipelineDetail } from "./pipeline-detail";
 import { PipelineChecklistRow } from "./pipeline-row";
 import { useClubToday } from "./use-club-today";
 import { useTask } from "./use-task";
-
-const ringFill = {
-	contacted: "empty",
-	trialing: "partial",
-	signing: "full",
-	quiet: "empty",
-	archived: "empty",
-} as const;
 
 const PipelineList = ({
 	rows,
@@ -70,24 +61,11 @@ const PipelineList = ({
 						))}
 					</List>
 				);
-				const title = `${pipelineStageLabels[group.stage]} · ${group.rows.length}`;
-				const leading = (
-					<StatusRing
-						fill={ringFill[group.stage]}
-						tone={
-							group.stage === "trialing"
-								? "pending"
-								: group.stage === "signing"
-									? "warning"
-									: "secondary"
-						}
-					/>
-				);
 				return (
 					<Disclosure
 						key={group.stage}
-						title={title}
-						leading={leading}
+						title={pipelineStageLabels[group.stage]}
+						count={group.rows.length}
 						defaultOpen={group.stage !== "quiet" && group.stage !== "archived"}
 					>
 						{body}

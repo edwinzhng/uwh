@@ -1,7 +1,15 @@
 import type { ReactElement } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { Icon, List, ListItem, Row, Stack, Text } from "../design-system";
+import {
+	Icon,
+	List,
+	ListItem,
+	NumberBadge,
+	Row,
+	Stack,
+	Text,
+} from "../design-system";
 import { formatDate } from "../domain/app-rules";
 import { formatFitnessValue } from "../domain/fitness";
 import type { PersonalFitnessRow } from "../domain/personal-fitness";
@@ -15,9 +23,10 @@ export const PersonalFitnessHistory = ({
 	personId: string;
 }): ReactElement => (
 	<Stack gap="sm">
-		<Text variant="h4">
-			Result history · {row.stats?.count ?? row.history.length}
-		</Text>
+		<Row gap="xs">
+			<Text variant="h4">Result history</Text>
+			<NumberBadge count={row.stats?.count ?? row.history.length} />
+		</Row>
 		<Row justify="between">
 			<Text variant="label" tone="secondary">
 				Date

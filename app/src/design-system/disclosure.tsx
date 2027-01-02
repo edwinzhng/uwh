@@ -7,6 +7,8 @@ import {
 } from "react";
 import { Pressable, View } from "react-native";
 import { Icon } from "./icon";
+import { NumberBadge } from "./number-badge";
+import { Row } from "./row";
 import { Text } from "./text";
 import { useTheme } from "./theme";
 import { corners, geometry, space } from "./tokens";
@@ -15,8 +17,8 @@ export type DisclosureTrigger = View;
 
 export const Disclosure = ({
 	title,
+	count,
 	summary,
-	leading,
 	children,
 	defaultOpen = false,
 	isDisabled = false,
@@ -25,8 +27,8 @@ export const Disclosure = ({
 	triggerRef,
 }: {
 	title: string;
+	count?: number;
 	summary?: string;
-	leading?: ReactNode;
 	children: ReactNode;
 	defaultOpen?: boolean;
 	isDisabled?: boolean;
@@ -44,7 +46,7 @@ export const Disclosure = ({
 			<Pressable
 				ref={triggerRef}
 				accessibilityRole="button"
-				accessibilityLabel={title}
+				accessibilityLabel={count === undefined ? title : `${title}, ${count}`}
 				accessibilityState={{ expanded: open, disabled: isDisabled }}
 				aria-expanded={open}
 				aria-controls={id}
@@ -68,9 +70,11 @@ export const Disclosure = ({
 					outlineOffset: geometry.focus,
 				})}
 			>
-				{leading}
 				<View style={{ flex: 1, minWidth: 0, gap: space.xxs }}>
-					<Text variant="label">{title}</Text>
+					<Row gap="xs">
+						<Text variant="label">{title}</Text>
+						{count === undefined ? undefined : <NumberBadge count={count} />}
+					</Row>
 					{summary ? (
 						<Text variant="caption" tone="secondary">
 							{summary}

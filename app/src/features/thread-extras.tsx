@@ -47,7 +47,8 @@ export const ThreadExtras = (): ReactElement | undefined => {
 				{archivedPolls.length ? (
 					<Row justify="end">
 						<Button
-							label={`Older polls (${archivedPolls.length})`}
+							label="Older polls"
+							count={archivedPolls.length}
 							prefix="barChart"
 							variant="ghost"
 							isDisabled={task.busy || tools.loading}

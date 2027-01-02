@@ -19,7 +19,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { LineupPlayerPortrait } from "./lineup-player-portrait";
+import { NumberBadge } from "./number-badge";
 import { PoolBoardContext } from "./pool-board-context";
+import { Row } from "./row";
 import { useTheme } from "./theme";
 import { corners, font, geometry, space, typography } from "./tokens";
 
@@ -165,16 +167,29 @@ export const PoolPlayerTray = ({
 				zIndex: 5,
 			}}
 		>
-			<Text
-				style={{
-					...typography.small,
-					fontFamily: font.semibold,
-					color: theme.text.primary,
-				}}
-			>
-				Players · {players.filter((player) => !player.assigned).length}{" "}
-				available
-			</Text>
+			<Row gap="xs">
+				<Text
+					style={{
+						...typography.small,
+						fontFamily: font.semibold,
+						color: theme.text.primary,
+					}}
+				>
+					Players
+				</Text>
+				<NumberBadge
+					count={players.filter((player) => !player.assigned).length}
+				/>
+				<Text
+					style={{
+						...typography.small,
+						fontFamily: font.semibold,
+						color: theme.text.primary,
+					}}
+				>
+					available
+				</Text>
+			</Row>
 			<ScrollView
 				style={{ flex: 1, minHeight: 0 }}
 				showsVerticalScrollIndicator

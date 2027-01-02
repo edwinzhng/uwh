@@ -6,6 +6,7 @@ import {
 	EmptyState,
 	List,
 	ListItem,
+	NumberBadge,
 	SectionHeading,
 	Stack,
 	Surface,
@@ -88,7 +89,9 @@ export const ProgramDetails = ({
 				</DataPage>
 			</Stack>
 			<Stack gap="heading">
-				<SectionHeading>Members ({members.length})</SectionHeading>
+				<SectionHeading badge={<NumberBadge count={members.length} />}>
+					Members
+				</SectionHeading>
 				<Surface>
 					{members.length ? (
 						<List>

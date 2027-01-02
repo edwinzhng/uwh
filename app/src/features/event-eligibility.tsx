@@ -59,7 +59,8 @@ export const EventEligibility = ({
 				<Row>
 					<Button
 						isDisabled={busy}
-						label={`Choose players · ${value.length}`}
+						label="Choose players"
+						count={value.length}
 						prefix="users"
 						variant="secondary"
 						onPress={(): void => setOpen(true)}
