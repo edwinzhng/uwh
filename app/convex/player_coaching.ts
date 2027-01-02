@@ -18,6 +18,7 @@ import {
 } from "./_generated/server";
 import { requireMember } from "./identity";
 import { assertCanonicalMember } from "./member_alias";
+import { hiddenPipelineGuestIds, listedClubMembers } from "./pipeline_members";
 import {
 	ageGroupValue,
 	coachingGenderValue,
@@ -186,15 +187,18 @@ export const rankings = query({
 		const coaches = memberships.filter(
 			(entry) => entry.coachPrograms.length > 0,
 		);
-		const members = await ctx.db
-			.query("members")
-			.withIndex("by_club", (q) => q.eq("clubId", actor.clubId))
-			.collect();
+		const [members, hidden] = await Promise.all([
+			ctx.db
+				.query("members")
+				.withIndex("by_club", (q) => q.eq("clubId", actor.clubId))
+				.collect(),
+			hiddenPipelineGuestIds(ctx, actor.clubId),
+		]);
 		const profiles = await ctx.db
 			.query("playerCoaching")
 			.withIndex("by_club", (q) => q.eq("clubId", actor.clubId))
 			.collect();
-		return members
+		return listedClubMembers(members, hidden)
 			.filter(
 				({ value }) =>
 					!value.archived && !value.mergedInto && value.programs.length > 0,

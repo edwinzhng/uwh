@@ -8,6 +8,7 @@ import { applyLedgerChange } from "../src/domain/season-ledger";
 import { initialSeasons } from "../src/domain/seasons";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
+import { hiddenPipelineGuestIds } from "./pipeline_members";
 import { readSeasonRecord } from "./season_records";
 export type ImportPlan = {
 	row: number;
@@ -159,16 +160,20 @@ export const planImport = async (
 							current: JSON.stringify(member?.value),
 						};
 					}
-					const matches = await ctx.db
-						.query("members")
-						.withSearchIndex("search_name", (q) =>
-							q.search("value.name", record.name).eq("clubId", clubId),
-						)
-						.take(50);
+					const [matches, hidden] = await Promise.all([
+						ctx.db
+							.query("members")
+							.withSearchIndex("search_name", (q) =>
+								q.search("value.name", record.name).eq("clubId", clubId),
+							)
+							.take(50),
+						hiddenPipelineGuestIds(ctx, clubId),
+					]);
 					const match = matches.find(
 						(member) =>
+							!hidden.has(member.value.id) &&
 							member.value.name.trim().toLowerCase() ===
-							record.name.toLowerCase(),
+								record.name.toLowerCase(),
 					);
 					if (match)
 						throw new Error(

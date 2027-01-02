@@ -30,6 +30,7 @@ import {
 } from "./_generated/server";
 import { fitnessUnit } from "./fitness_schema";
 import { accountFor, requireMember } from "./identity";
+import { hiddenPipelineGuestIds, listedClubMembers } from "./pipeline_members";
 
 const coach = async (ctx: QueryCtx): Promise<Doc<"memberships">> => {
 	const actor = await requireMember(ctx);
@@ -610,6 +611,7 @@ export const roster = query({
 		}
 		const search = args.search.trim().slice(0, 100);
 		const sessionId = args.sessionId;
+		const hidden = await hiddenPipelineGuestIds(ctx, test.clubId);
 		const page = await (search
 			? ctx.db
 					.query("members")
@@ -626,7 +628,7 @@ export const roster = query({
 		return {
 			...page,
 			page: await Promise.all(
-				page.page.map(
+				listedClubMembers(page.page, hidden).map(
 					async (member): Promise<ResultRow> => ({
 						personId: member.value.id,
 						name: member.value.name,
