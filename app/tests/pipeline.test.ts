@@ -4,6 +4,9 @@ import { api } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import {
 	applyPipelineCheck,
+	applyPipelineLastContact,
+	applyPipelineNote,
+	applyPipelineTrialStart,
 	pipelineQuiet,
 	pipelineStage,
 	pipelineTrialOver,
@@ -93,6 +96,71 @@ describe("pipeline checklist rules", () => {
 				() => "2027-01-01",
 			).trialOver,
 		).toBe(true);
+		const quiet = presentPipelineRow(
+			{
+				...base,
+				contacted: true,
+				lastTickedAt: Date.parse("2026-12-10T12:00:00Z"),
+				lastContact: "2026-12-30",
+			},
+			"2027-01-02",
+			[],
+			() => "2026-12-10",
+		);
+		expect(quiet.lastActivity).toBe("2026-12-30");
+		expect(quiet.quiet).toBe(false);
+		expect(
+			presentPipelineRow(
+				{
+					...base,
+					contacted: true,
+					lastTickedAt: Date.parse("2026-12-10T12:00:00Z"),
+					lastContact: "2026-12-01",
+				},
+				"2027-01-02",
+				["2026-12-20"],
+				() => "2026-12-10",
+			).lastActivity,
+		).toBe("2026-12-20");
+	});
+
+	test("keeps a backfilled last contact from bumping admin activity", () => {
+		const quietAt = Date.parse("2026-12-10T12:00:00Z");
+		const quiet = {
+			...base,
+			contacted: true,
+			lastTickedAt: quietAt,
+		};
+		const ticked = applyPipelineCheck(
+			quiet,
+			"trialing",
+			true,
+			"2027-01-02",
+			"2026-12-12",
+		);
+		expect(ticked.lastContact).toBe("2026-12-12");
+		expect(ticked.lastTickedAt).toBe(quietAt);
+		expect(ticked.trialStart).toBe("2027-01-02");
+		expect(
+			applyPipelineTrialStart(ticked, "2026-12-08", "2026-12-12").lastTickedAt,
+		).toBe(quietAt);
+		expect(
+			applyPipelineNote(ticked, "Inbox backfill", "2026-12-12").lastTickedAt,
+		).toBe(quietAt);
+		expect(applyPipelineLastContact(quiet, "2026-12-12").lastTickedAt).toBe(
+			quietAt,
+		);
+		expect(
+			presentPipelineRow(
+				applyPipelineLastContact(quiet, "2026-12-12"),
+				"2027-01-02",
+				[],
+				() => "2026-12-10",
+			).quiet,
+		).toBe(true);
+		expect(() => applyPipelineLastContact(quiet, "12-12-2026")).toThrow(
+			"Enter a valid last contact date.",
+		);
 	});
 });
 
@@ -183,4 +251,88 @@ test("pipeline writes stay admin-only, promote members, and archive rows", async
 	);
 	expect(members).toHaveLength(1);
 	expect(members.at(0)?.value.id).toBe(id);
+});
+
+test("pipeline backfill writes keep a quiet row quiet", async () => {
+	const t = convexTest(schema, {
+		"./_generated/api.js": () => import("../convex/_generated/api"),
+		"./pipeline.ts": () => import("../convex/pipeline"),
+	});
+	const admin = await t.run(async (ctx) => {
+		const adminId = await ctx.db.insert("users", {
+			emailVerificationTime: Date.now(),
+		});
+		const clubId = await ctx.db.insert("clubs", {
+			ownerId: adminId,
+			name: "Test",
+			reminders: false,
+		});
+		const session = await ctx.db.insert("authSessions", {
+			userId: adminId,
+			expirationTime: Date.now() + 60000,
+		});
+		await ctx.db.insert("memberships", {
+			clubId,
+			userId: adminId,
+			name: "Admin",
+			personId: adminId,
+			children: [],
+			coachPrograms: [],
+			admin: true,
+		});
+		return `${adminId}|${session}`;
+	});
+	const adminActor = t.withIdentity({ subject: admin });
+	const id = await adminActor.mutation(api.pipeline.add, {
+		name: "Elena Brooks",
+	});
+	const quietAt = Date.parse("2026-12-10T12:00:00Z");
+	await t.run(async (ctx) => {
+		const row = await ctx.db
+			.query("pipelinePlayers")
+			.filter((q) => q.eq(q.field("id"), id))
+			.unique();
+		if (!row) throw new Error("Choose a pipeline player.");
+		await ctx.db.patch(row._id, {
+			contacted: true,
+			lastTickedAt: quietAt,
+			createdAt: quietAt,
+		});
+	});
+	await adminActor.mutation(api.pipeline.setLastContact, {
+		id,
+		lastContact: "2026-12-12",
+	});
+	await adminActor.mutation(api.pipeline.setCheck, {
+		id,
+		check: "trialing",
+		value: true,
+		lastContact: "2026-12-12",
+	});
+	await adminActor.mutation(api.pipeline.setTrialStart, {
+		id,
+		trialStart: "2026-12-08",
+		lastContact: "2026-12-12",
+	});
+	await adminActor.mutation(api.pipeline.setNote, {
+		id,
+		note: "Inbox backfill",
+		lastContact: "2026-12-12",
+	});
+	const listed = await adminActor.query(api.pipeline.list, {});
+	expect(listed.at(0)?.lastContact).toBe("2026-12-12");
+	expect(listed.at(0)?.lastTickedAt).toBe(quietAt);
+	expect(listed.at(0)?.note).toBe("Inbox backfill");
+	expect(listed.at(0)?.trialStart).toBe("2026-12-08");
+	expect(listed.at(0)?.lastActivity).toBe("2026-12-12");
+	expect(listed.at(0)?.quiet).toBe(true);
+	expect(listed.at(0)?.stage).toBe("quiet");
+	await adminActor.mutation(api.pipeline.setCheck, {
+		id,
+		check: "registered",
+		value: true,
+	});
+	const bumped = await adminActor.query(api.pipeline.list, {});
+	expect(bumped.at(0)?.lastTickedAt).toBeGreaterThan(quietAt);
+	expect(bumped.at(0)?.quiet).toBe(false);
 });

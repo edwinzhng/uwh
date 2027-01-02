@@ -3,6 +3,7 @@ import { validDate } from "../src/domain/app-rules";
 import { clubDate } from "../src/domain/event-time";
 import {
 	applyPipelineCheck,
+	applyPipelineLastContact,
 	applyPipelineNote,
 	applyPipelineTrialStart,
 	type PipelineRecord,
@@ -49,6 +50,7 @@ const recordFrom = (row: Doc<"pipelinePlayers">): PipelineRecord => ({
 	member: row.member,
 	archived: row.archived,
 	trialStart: row.trialStart,
+	lastContact: row.lastContact,
 	lastTickedAt: row.lastTickedAt,
 	createdAt: row.createdAt,
 });
@@ -180,6 +182,7 @@ const saveRecord = async (
 		member: next.member,
 		note: next.note,
 		trialStart: next.trialStart,
+		lastContact: next.lastContact,
 		lastTickedAt: next.lastTickedAt,
 	});
 };
@@ -236,7 +239,12 @@ export const add = mutation({
 	},
 });
 export const setCheck = mutation({
-	args: { id: v.string(), check: checkValue, value: v.boolean() },
+	args: {
+		id: v.string(),
+		check: checkValue,
+		value: v.boolean(),
+		lastContact: v.optional(v.string()),
+	},
 	handler: async (ctx, args): Promise<void> => {
 		const actor = await requireAdmin(ctx);
 		const row = await loadRow(ctx, actor.clubId, args.id);
@@ -246,6 +254,7 @@ export const setCheck = mutation({
 			args.check,
 			args.value,
 			today,
+			args.lastContact,
 		);
 		if (next.member)
 			await ensureMember(ctx, actor.clubId, next.personId ?? row.id, next.name);
@@ -253,7 +262,11 @@ export const setCheck = mutation({
 	},
 });
 export const setTrialStart = mutation({
-	args: { id: v.string(), trialStart: v.string() },
+	args: {
+		id: v.string(),
+		trialStart: v.string(),
+		lastContact: v.optional(v.string()),
+	},
 	handler: async (ctx, args): Promise<void> => {
 		const actor = await requireAdmin(ctx);
 		if (!validDate(args.trialStart))
@@ -262,16 +275,40 @@ export const setTrialStart = mutation({
 		await saveRecord(
 			ctx,
 			row,
-			applyPipelineTrialStart(recordFrom(row), args.trialStart),
+			applyPipelineTrialStart(
+				recordFrom(row),
+				args.trialStart,
+				args.lastContact,
+			),
 		);
 	},
 });
 export const setNote = mutation({
-	args: { id: v.string(), note: v.string() },
+	args: {
+		id: v.string(),
+		note: v.string(),
+		lastContact: v.optional(v.string()),
+	},
 	handler: async (ctx, args): Promise<void> => {
 		const actor = await requireAdmin(ctx);
 		const row = await loadRow(ctx, actor.clubId, args.id);
-		await saveRecord(ctx, row, applyPipelineNote(recordFrom(row), args.note));
+		await saveRecord(
+			ctx,
+			row,
+			applyPipelineNote(recordFrom(row), args.note, args.lastContact),
+		);
+	},
+});
+export const setLastContact = mutation({
+	args: { id: v.string(), lastContact: v.string() },
+	handler: async (ctx, args): Promise<void> => {
+		const actor = await requireAdmin(ctx);
+		const row = await loadRow(ctx, actor.clubId, args.id);
+		await saveRecord(
+			ctx,
+			row,
+			applyPipelineLastContact(recordFrom(row), args.lastContact),
+		);
 	},
 });
 export const archive = mutation({

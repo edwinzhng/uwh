@@ -58,6 +58,10 @@ export const planPipelineMemberMerge = async (
 				archived: Boolean(source.archived && target.archived),
 				guest: true,
 				trialStart: target.trialStart ?? source.trialStart,
+				lastContact: [source.lastContact, target.lastContact]
+					.filter((date): date is string => Boolean(date))
+					.sort()
+					.at(-1),
 				lastTickedAt: Math.max(source.lastTickedAt, target.lastTickedAt),
 				email: target.email ?? source.email,
 				note: target.note ?? source.note,

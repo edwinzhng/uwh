@@ -143,6 +143,9 @@ pipeline.add
 pipeline.archive
 pipeline.list
 pipeline.setCheck
+pipeline.setLastContact
+pipeline.setNote
+pipeline.setTrialStart
 pipeline.unarchive
 player_coaching.positions
 player_coaching.profile

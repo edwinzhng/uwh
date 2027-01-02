@@ -18,6 +18,7 @@ export const pipelineTables = {
 		member: v.boolean(),
 		archived: v.optional(v.boolean()),
 		trialStart: v.optional(v.string()),
+		lastContact: v.optional(v.string()),
 		lastTickedAt: v.number(),
 		createdAt: v.number(),
 		createdBy: v.optional(v.id("users")),

@@ -3004,7 +3004,31 @@
 					}
 				]
 			},
-			"value": "boolean"
+			"value": "boolean",
+			"lastContact?": "string"
+		}
+	},
+	"pipeline.setLastContact": {
+		"kind": "mutation",
+		"fields": {
+			"id": "string",
+			"lastContact": "string"
+		}
+	},
+	"pipeline.setNote": {
+		"kind": "mutation",
+		"fields": {
+			"id": "string",
+			"note": "string",
+			"lastContact?": "string"
+		}
+	},
+	"pipeline.setTrialStart": {
+		"kind": "mutation",
+		"fields": {
+			"id": "string",
+			"trialStart": "string",
+			"lastContact?": "string"
 		}
 	},
 	"pipeline.unarchive": {

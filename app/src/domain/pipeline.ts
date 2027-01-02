@@ -55,6 +55,7 @@ export type PipelineRecord = {
 	member: boolean;
 	archived?: boolean;
 	trialStart?: string;
+	lastContact?: string;
 	lastTickedAt: number;
 	createdAt: number;
 };
@@ -125,11 +126,22 @@ export const pipelineStage = (
 	if (row.trialing) return "trialing";
 	return "contacted";
 };
+const pipelineWriteActivity = (
+	row: PipelineRecord,
+	lastContact: string | undefined,
+): Pick<PipelineRecord, "lastContact" | "lastTickedAt"> => {
+	if (lastContact === undefined)
+		return { lastContact: row.lastContact, lastTickedAt: Date.now() };
+	if (!validDate(lastContact))
+		throw new Error("Enter a valid last contact date.");
+	return { lastContact, lastTickedAt: row.lastTickedAt };
+};
 export const applyPipelineCheck = (
 	row: PipelineRecord,
 	check: PipelineCheck,
 	value: boolean,
 	today: string,
+	lastContact?: string,
 ): PipelineRecord => {
 	if (row.member) throw new Error("This player is already a member.");
 	if (check === "member" && !value)
@@ -147,21 +159,23 @@ export const applyPipelineCheck = (
 					? (row.trialStart ?? today)
 					: undefined
 				: row.trialStart,
-		lastTickedAt: Date.now(),
+		...pipelineWriteActivity(row, lastContact),
 	};
 };
 export const applyPipelineTrialStart = (
 	row: PipelineRecord,
 	trialStart: string,
+	lastContact?: string,
 ): PipelineRecord => {
 	if (row.member) throw new Error("This player is already a member.");
 	if (!row.trialing) throw new Error("Mark Trialing first.");
 	if (!validDate(trialStart)) throw new Error("Enter a valid start date.");
-	return { ...row, trialStart, lastTickedAt: Date.now() };
+	return { ...row, trialStart, ...pipelineWriteActivity(row, lastContact) };
 };
 export const applyPipelineNote = (
 	row: PipelineRecord,
 	note: string,
+	lastContact?: string,
 ): PipelineRecord => {
 	if (row.member) throw new Error("This player is already a member.");
 	const error = pipelineNoteError(note);
@@ -169,8 +183,15 @@ export const applyPipelineNote = (
 	return {
 		...row,
 		note: note.trim() || undefined,
-		lastTickedAt: Date.now(),
+		...pipelineWriteActivity(row, lastContact),
 	};
+};
+export const applyPipelineLastContact = (
+	row: PipelineRecord,
+	lastContact: string,
+): PipelineRecord => {
+	if (row.member) throw new Error("This player is already a member.");
+	return { ...row, ...pipelineWriteActivity(row, lastContact) };
 };
 export const presentPipelineRow = (
 	row: PipelineRecord,
@@ -179,7 +200,7 @@ export const presentPipelineRow = (
 	timeZoneDate: (timestamp: number) => string,
 ): PipelineRow => {
 	const lastActivity = pipelineLastActivity(
-		[...activityDates, timeZoneDate(row.lastTickedAt)],
+		[...activityDates, row.lastContact, timeZoneDate(row.lastTickedAt)],
 		timeZoneDate(row.createdAt),
 	);
 	const quiet =
