@@ -20,7 +20,13 @@ import {
 } from "./_generated/server";
 import { activeEquipmentLoans } from "./equipment_stock";
 import { requireMember } from "./identity";
-import { describeOperation, executeOperation } from "./mcp_operations";
+import type { ImportInput } from "./import_plan";
+import { commitImport, historyImport, previewImport } from "./imports";
+import {
+	describeOperation,
+	executeOperation,
+	packOperationResult,
+} from "./mcp_operations";
 import { hasAcceptedTerms } from "./terms_access";
 import { equipmentValue } from "./validators";
 
@@ -529,12 +535,65 @@ export const read = internalQuery({
 		return JSON.stringify({ rsvp, attendance });
 	},
 });
+const attendanceSync = (
+	admin: boolean,
+	name: string,
+	input: string,
+): boolean => {
+	if (!admin) return false;
+	if (name === "imports.history") return true;
+	if (name !== "imports.preview" && name !== "imports.commit") return false;
+	const payload: unknown = JSON.parse(input);
+	return (
+		!!payload &&
+		typeof payload === "object" &&
+		"kind" in payload &&
+		payload.kind === "attendance"
+	);
+};
 export const requestOperation = internalMutation({
 	args: { access: v.string(), name: v.string(), input: v.string() },
 	handler: async (ctx, { access, name, input }): Promise<string> => {
 		const g = await active(ctx, access);
 		const operation = describeOperation(name);
 		if (!g || !operation) throw Error("Invalid request.");
+		if (attendanceSync(g.admin, name, input)) {
+			const actor = await grantMember(ctx, g);
+			if (!actor?.admin) throw Error("Administrator required.");
+			const args: ImportInput & {
+				expected: string;
+				key: string;
+				paginationOpts: { numItems: number; cursor: string | null };
+			} = JSON.parse(input);
+			const output = packOperationResult(
+				name === "imports.history"
+					? await historyImport(ctx, actor, args.paginationOpts)
+					: name === "imports.preview"
+						? await previewImport(ctx, actor, args)
+						: await commitImport(ctx, actor, args),
+			);
+			const { member, clubId, userId, permissions } = g;
+			const id = await ctx.db.insert("mcpBatches", {
+				member,
+				clubId,
+				userId,
+				permissions,
+				grant: g._id,
+				changes: [],
+				operation: { name, input, read: operation.kind === "query" },
+				status: "approved",
+				decided: Date.now(),
+				output,
+			});
+			await ctx.scheduler.runAfter(resultLifetime, internal.mcp.clearOutput, {
+				id,
+			});
+			return JSON.stringify({
+				status: "approved",
+				id,
+				result: JSON.parse(output),
+			});
+		}
 		const previous = await pending(ctx, g._id);
 		const review = reviewUrl;
 		if (previous)

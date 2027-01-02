@@ -596,6 +596,132 @@ test("OAuth enforces member permissions and review for inventory and app operati
 	assert.equal((await rpc(renewed.access_token, "ping")).status, 401);
 });
 
+test("an admin connection runs attendance imports immediately", async (): Promise<void> => {
+	const fixture = await setup();
+	const { t, clubId } = fixture;
+	const { access } = await connect(fixture);
+	await t.run(async (ctx) => {
+		await ctx.db.insert("members", {
+			clubId,
+			value: {
+				id: "a",
+				name: "Tester",
+				programs: ["club"],
+				position: "",
+				rating: 3,
+				registration: "approved",
+				goal: "",
+				steps: 0,
+			},
+		});
+		await ctx.db.insert("events", {
+			clubId,
+			value: {
+				id: "e",
+				title: "Training",
+				date: "2027-01-01",
+				start: "19:00",
+				end: "20:00",
+				venue: "Pool",
+				program: "A",
+				kind: "training",
+				signup: "closed",
+				description: "",
+				cancelled: false,
+			},
+		});
+	});
+	const request = async (name: string, input: object) =>
+		JSON.parse(
+			await t.mutation(internal.mcp.requestOperation, {
+				access,
+				name,
+				input: JSON.stringify(input),
+			}),
+		);
+	const attendance = {
+		source: "SportEasy",
+		kind: "attendance",
+		seasonId: "2026-2027",
+		rows: [
+			{
+				source_id: "att-1",
+				member_id: "a",
+				event_id: "e",
+				response: "going",
+				attendance: "present",
+			},
+		],
+	};
+	const preview = await request("imports.preview", attendance);
+	assert.equal(preview.status, "approved");
+	assert.equal(preview.result.plans.at(0)?.status, "create");
+	const history = await request("imports.history", {
+		paginationOpts: { cursor: null, numItems: 10 },
+	});
+	assert.equal(history.status, "approved");
+	assert.equal(history.result.page.length, 0);
+	const commit = await request("imports.commit", {
+		...attendance,
+		expected: preview.result.signature,
+		key: "attendance-sync",
+	});
+	assert.equal(commit.status, "approved");
+	assert.deepEqual(commit.result, { created: 1, skipped: 0 });
+	assert.equal(
+		JSON.parse(
+			await t.query(internal.mcp.operationResult, { access, id: commit.id }),
+		).status,
+		"approved",
+	);
+	assert.equal(
+		(
+			await request("imports.preview", {
+				...attendance,
+				kind: "members",
+				rows: [{ source_id: "one", name: "Imported Person" }],
+			})
+		).status,
+		"pending",
+	);
+	const batch = await t.run((ctx) => ctx.db.get("mcpBatches", commit.id));
+	assert.equal(batch?.status, "approved");
+	assert.equal(batch?.operation?.name, "imports.commit");
+	assert.equal(
+		await t.run(
+			async (ctx) =>
+				(
+					await ctx.db
+						.query("responses")
+						.withIndex("by_club_and_key", (q) =>
+							q.eq("clubId", clubId).eq("value.id", "e:a"),
+						)
+						.unique()
+				)?.value.attendance,
+		),
+		"present",
+	);
+});
+
+test("a player connection still reviews attendance imports", async (): Promise<void> => {
+	const fixture = await setup();
+	const { t, member } = fixture;
+	await t.run((ctx) => ctx.db.patch(member, { admin: false }));
+	const { access } = await connect(fixture);
+	assert.equal(
+		JSON.parse(
+			await t.mutation(internal.mcp.requestOperation, {
+				access,
+				name: "imports.history",
+				input: JSON.stringify({
+					paginationOpts: { cursor: null, numItems: 10 },
+				}),
+			}),
+		).status,
+		"pending",
+	);
+});
+
 test("consent requires an unambiguous Claude callback and S256 challenge", async () => {
 	const challenge = await digest("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk");
 	assert.equal(challenge, "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");

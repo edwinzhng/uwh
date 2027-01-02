@@ -161,7 +161,7 @@ const memberTools = [
 	{
 		name: "request_operation",
 		description:
-			"Request a read or change as the signed-in user. Describe the operation first. Return the review URL and wait for the user to approve in UWH Club. Never claim completion while pending. Only one request can be pending.",
+			"Request a read or change as the signed-in user. Describe the operation first. Most requests return a review URL and wait for approval. An administrator's attendance import preview, history and commit run immediately. Never claim completion while pending. Only one request can be pending.",
 		inputSchema: object({ operation: string, parameters: { type: "object" } }),
 	},
 	{

@@ -30,6 +30,7 @@ Only one batch may be pending. Quantities are total stock, including items on lo
 ## App operations
 
 - Players, coaches and administrators can request app operations. The signed-in member reviews each request on the web. Approval runs the normal Convex handler with the reviewing member’s identity and current permissions. Changing roles or linked profiles can require reconnecting.
+- An administrator connection can run `imports.history`, plus `imports.preview` and `imports.commit` with `kind: "attendance"`, immediately. Those results use the member’s current admin permissions and are recorded like approved requests. Other operations still need review.
 - Try “Find my notification settings and turn off message alerts” or “Show Thursday’s lineup and draft a message for my team.” The agent should give you the review link for each request. Opening a link never approves a request.
 - Admin connections also have direct inventory, schedule and aggregate attendance reads. Attendance counts exclude missing response rows and individual practice parts. Other reads require approval. Data shared with the agent may include private member information.
 - Use `find_operations` and `describe_operation` to discover functions and input fields. Supply `operation` and `parameters` to `request_operation`. Use `operation_result` with the returned ID after approval. All pending requests expire in 24 hours. Results are available for ten minutes. Request bodies are limited to 32,768 characters and results to 120,000. Choose smaller pages when needed.

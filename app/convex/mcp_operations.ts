@@ -30,6 +30,9 @@ export const executeOperation = async (
 						{ action: { ...args, type: name.slice(5) } },
 					)
 				: await ctx.runMutation(makeFunctionReference<"mutation">(path), args);
+	return packOperationResult(result);
+};
+export const packOperationResult = (result: unknown): string => {
 	const output = JSON.stringify(
 		result ?? null,
 		(key, value: unknown): unknown =>
