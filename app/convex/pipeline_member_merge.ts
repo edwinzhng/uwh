@@ -1,6 +1,5 @@
 import { mergeCollision } from "../src/domain/core-member-merge";
 import { memberMergeFingerprint } from "../src/domain/member-merge";
-import { pipelineMemberDone } from "../src/domain/pipeline";
 import type { QueryCtx } from "./_generated/server";
 import { mergeScanConflicts } from "./member_merge_core";
 import type {
@@ -55,15 +54,15 @@ export const planPipelineMemberMerge = async (
 				registered: source.registered || target.registered,
 				paid: source.paid || target.paid,
 				waiver: source.waiver || target.waiver,
-				guest: source.guest && target.guest,
+				member: source.member || target.member,
+				archived: Boolean(source.archived && target.archived),
+				guest: true,
 				trialStart: target.trialStart ?? source.trialStart,
 				lastTickedAt: Math.max(source.lastTickedAt, target.lastTickedAt),
 				email: target.email ?? source.email,
+				note: target.note ?? source.note,
 			};
-			await write.db.patch(target._id, {
-				...next,
-				member: pipelineMemberDone(next),
-			});
+			await write.db.patch(target._id, next);
 			await write.db.delete(source._id);
 		},
 	};

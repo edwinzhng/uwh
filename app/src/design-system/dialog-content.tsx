@@ -68,6 +68,7 @@ export type DialogProps = {
 	footer?: ReactNode;
 	scrollable?: boolean;
 	intent?: DialogIntent;
+	placement?: "center" | "end";
 	isDismissDisabled?: boolean;
 	focusKey?: string;
 } & (
@@ -85,6 +86,7 @@ export const DialogContent = ({
 	hideHeader = false,
 	scrollable = true,
 	intent = "detail",
+	placement = "center",
 	isDismissDisabled = false,
 	focusKey,
 }: DialogProps): ReactElement | undefined => {
@@ -104,9 +106,10 @@ export const DialogContent = ({
 	);
 	const isSheet = presentation === "sheet";
 	const fullScreen = intent === "lineup";
+	const side = placement === "end" && !isSheet && !fullScreen;
 	const parentRotates = useContext(DialogRotationContext);
 	const canRotate = fullScreen || parentRotates;
-	const edgeToEdge = isSheet || fullScreen;
+	const edgeToEdge = isSheet || fullScreen || side;
 	const hasFooter = footer !== undefined && footer !== false && footer !== null;
 	const dragTouchStyle: ViewStyle & { touchAction?: "none" } =
 		isSheet && Platform.OS === "web" ? { touchAction: "none" } : {};
@@ -223,7 +226,11 @@ export const DialogContent = ({
 	const panelStyle = useAnimatedStyle(() => {
 		const covered = animate ? background.get() : targetBackground;
 		return {
-			opacity: !animate ? 1 : isSheet || fullScreen ? 1 : progress.get(),
+			opacity: !animate
+				? 1
+				: isSheet || fullScreen || side
+					? 1
+					: progress.get(),
 			transform: fullScreen
 				? [{ translateY: animate ? (1 - progress.get()) * height : 0 }]
 				: isSheet
@@ -236,7 +243,15 @@ export const DialogContent = ({
 							},
 							{ scale: covered.scale },
 						]
-					: [],
+					: side
+						? [
+								{
+									translateX: animate
+										? (1 - progress.get()) * dialogContentWidth(intent)
+										: 0,
+								},
+							]
+						: [],
 		};
 	});
 	const coveredStyle = useAnimatedStyle(() => ({
@@ -372,6 +387,7 @@ export const DialogContent = ({
 											style={{
 												flex: 1,
 												justifyContent: isSheet ? "flex-end" : "center",
+												alignItems: side ? "flex-end" : "center",
 												padding: edgeToEdge ? 0 : space.lg,
 												paddingLeft: edgeToEdge
 													? 0
@@ -420,7 +436,7 @@ export const DialogContent = ({
 												}}
 												style={[
 													{
-														maxHeight,
+														maxHeight: side ? height : maxHeight,
 														minHeight: 0,
 														flexShrink: 1,
 														overflow: "hidden",
@@ -429,8 +445,8 @@ export const DialogContent = ({
 															isSheet || fullScreen
 																? width
 																: dialogContentWidth(intent),
-														height: fullScreen ? height : undefined,
-														alignSelf: "center",
+														height: fullScreen || side ? height : undefined,
+														alignSelf: side ? "flex-end" : "center",
 														zIndex: layer.modal,
 														borderColor: preview?.edge ?? theme.border,
 														backgroundColor: fullScreen
@@ -440,9 +456,13 @@ export const DialogContent = ({
 															fullScreen || (isSheet && !preview)
 																? 0
 																: geometry.border,
-														borderRadius: fullScreen ? 0 : corners.overlay,
-														borderBottomLeftRadius: isSheet ? 0 : undefined,
-														borderBottomRightRadius: isSheet ? 0 : undefined,
+														borderRadius:
+															fullScreen || side ? 0 : corners.overlay,
+														borderBottomLeftRadius:
+															isSheet || side ? 0 : undefined,
+														borderBottomRightRadius:
+															isSheet || side ? 0 : undefined,
+														borderTopRightRadius: side ? 0 : undefined,
 														boxShadow:
 															intent === "lineup"
 																? "none"

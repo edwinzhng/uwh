@@ -140,8 +140,10 @@ pages.schedule
 pages.sessionShoutouts
 pages.shoutouts
 pipeline.add
+pipeline.archive
 pipeline.list
 pipeline.setCheck
+pipeline.unarchive
 player_coaching.positions
 player_coaching.profile
 player_coaching.rankings

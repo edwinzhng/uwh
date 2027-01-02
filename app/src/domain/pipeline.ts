@@ -17,15 +17,35 @@ export const pipelineCheckLabels = {
 	waiver: "Waiver",
 	member: "Member",
 } as const satisfies Record<PipelineCheck, string>;
+export const pipelineStages = [
+	"contacted",
+	"trialing",
+	"signing",
+	"quiet",
+	"archived",
+] as const;
+export type PipelineStage = (typeof pipelineStages)[number];
+export const pipelineStageLabels = {
+	contacted: "Contacted",
+	trialing: "Trialing",
+	signing: "Signing up",
+	quiet: "Gone quiet",
+	archived: "Archived",
+} as const satisfies Record<PipelineStage, string>;
 export const pipelineTrialDays = 14;
 export const pipelineQuietDays = 14;
-export const pipelineLimits = { rows: 200, name: 80, email: 120 } as const;
+export const pipelineLimits = {
+	rows: 200,
+	name: 80,
+	email: 120,
+	note: 200,
+} as const;
 
 export type PipelineRecord = {
 	id: string;
 	name: string;
 	email?: string;
-	guest: boolean;
+	note?: string;
 	personId?: string;
 	contacted: boolean;
 	trialing: boolean;
@@ -33,6 +53,7 @@ export type PipelineRecord = {
 	paid: boolean;
 	waiver: boolean;
 	member: boolean;
+	archived?: boolean;
 	trialStart?: string;
 	lastTickedAt: number;
 	createdAt: number;
@@ -40,7 +61,7 @@ export type PipelineRecord = {
 export type PipelineRow = PipelineRecord & {
 	lastActivity: string;
 	quiet: boolean;
-	done: boolean;
+	stage: PipelineStage;
 	trialDay?: number;
 };
 
@@ -61,10 +82,11 @@ export const pipelineEmailError = (email: string): string | undefined => {
 		return "Enter a valid email";
 	return undefined;
 };
-export const pipelineMemberDone = (
-	row: Pick<PipelineRecord, "guest" | "registered" | "paid" | "waiver">,
-): boolean =>
-	row.guest ? row.waiver : row.registered && row.paid && row.waiver;
+export const pipelineNoteError = (note: string): string | undefined => {
+	if (note.trim().length > pipelineLimits.note)
+		return "Keep the note to 200 characters";
+	return undefined;
+};
 export const pipelineDaysBetween = (from: string, to: string): number =>
 	Math.round(
 		(Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) /
@@ -89,23 +111,32 @@ export const pipelineQuiet = (lastActivity: string, today: string): boolean =>
 	validDate(lastActivity) &&
 	validDate(today) &&
 	pipelineDaysBetween(lastActivity, today) > pipelineQuietDays;
-export const pipelineVisibleChecks = (
-	guest: boolean,
-): readonly PipelineCheck[] => (guest ? ["waiver"] : pipelineChecks);
+export const pipelineStage = (
+	row: Pick<
+		PipelineRecord,
+		"archived" | "trialing" | "registered" | "paid" | "waiver"
+	> & { quiet: boolean },
+): PipelineStage => {
+	if (row.archived) return "archived";
+	if (row.quiet) return "quiet";
+	if (row.registered || row.paid || row.waiver) return "signing";
+	if (row.trialing) return "trialing";
+	return "contacted";
+};
 export const applyPipelineCheck = (
 	row: PipelineRecord,
 	check: PipelineCheck,
 	value: boolean,
 	today: string,
 ): PipelineRecord => {
-	if (row.guest && check !== "waiver")
-		throw new Error("Guest rows only use Waiver.");
-	if (check === "member") throw new Error("Member ticks itself.");
+	if (row.member) throw new Error("This player is already a member.");
+	if (check === "member" && !value)
+		throw new Error("Members leave the pipeline.");
 	if (check === "trialing" && value && !row.contacted)
 		throw new Error("Mark Contacted first.");
 	if (check === "contacted" && !value && row.trialing)
 		throw new Error("Clear Trialing first.");
-	const next = {
+	return {
 		...row,
 		[check]: value,
 		trialStart:
@@ -116,15 +147,28 @@ export const applyPipelineCheck = (
 				: row.trialStart,
 		lastTickedAt: Date.now(),
 	};
-	return { ...next, member: pipelineMemberDone(next) };
 };
 export const applyPipelineTrialStart = (
 	row: PipelineRecord,
 	trialStart: string,
 ): PipelineRecord => {
+	if (row.member) throw new Error("This player is already a member.");
 	if (!row.trialing) throw new Error("Mark Trialing first.");
 	if (!validDate(trialStart)) throw new Error("Enter a valid start date.");
 	return { ...row, trialStart, lastTickedAt: Date.now() };
+};
+export const applyPipelineNote = (
+	row: PipelineRecord,
+	note: string,
+): PipelineRecord => {
+	if (row.member) throw new Error("This player is already a member.");
+	const error = pipelineNoteError(note);
+	if (error) throw new Error(error);
+	return {
+		...row,
+		note: note.trim() || undefined,
+		lastTickedAt: Date.now(),
+	};
 };
 export const presentPipelineRow = (
 	row: PipelineRecord,
@@ -136,13 +180,13 @@ export const presentPipelineRow = (
 		[...activityDates, timeZoneDate(row.lastTickedAt)],
 		timeZoneDate(row.createdAt),
 	);
-	const done = pipelineMemberDone(row);
+	const quiet =
+		!row.archived && !row.member && pipelineQuiet(lastActivity, today);
 	return {
 		...row,
-		member: done,
 		lastActivity,
-		done,
-		quiet: !done && pipelineQuiet(lastActivity, today),
+		quiet,
+		stage: pipelineStage({ ...row, quiet }),
 		trialDay: row.trialing
 			? pipelineTrialDay(row.trialStart, today)
 			: undefined,

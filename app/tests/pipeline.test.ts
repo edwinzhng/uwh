@@ -4,8 +4,8 @@ import { api } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import {
 	applyPipelineCheck,
-	pipelineMemberDone,
 	pipelineQuiet,
+	pipelineStage,
 	pipelineTrialDay,
 	presentPipelineRow,
 } from "../src/domain/pipeline";
@@ -16,7 +16,6 @@ restoreFetchAfterSuite();
 const base = {
 	id: "p1",
 	name: "Maya Chen",
-	guest: false,
 	contacted: false,
 	trialing: false,
 	registered: false,
@@ -28,7 +27,7 @@ const base = {
 };
 
 describe("pipeline checklist rules", () => {
-	test("keeps Contacted before Trialing and ticks Member from the last three boxes", () => {
+	test("keeps Contacted before Trialing and lets Member be ticked by hand", () => {
 		expect(() =>
 			applyPipelineCheck(base, "trialing", true, "2027-01-02"),
 		).toThrow("Mark Contacted first.");
@@ -48,26 +47,30 @@ describe("pipeline checklist rules", () => {
 			"2027-01-06",
 		);
 		const paid = applyPipelineCheck(registered, "paid", true, "2027-01-06");
-		expect(pipelineMemberDone(paid)).toBe(false);
 		const waiver = applyPipelineCheck(paid, "waiver", true, "2027-01-06");
-		expect(waiver.member).toBe(true);
-		expect(() =>
-			applyPipelineCheck(
-				{ ...base, guest: true },
-				"contacted",
-				true,
-				"2027-01-02",
-			),
-		).toThrow("Guest rows only use Waiver.");
+		expect(waiver.member).toBe(false);
 		expect(
-			applyPipelineCheck({ ...base, guest: true }, "waiver", true, "2027-01-02")
-				.member,
+			applyPipelineCheck(waiver, "member", true, "2027-01-06").member,
 		).toBe(true);
+		expect(applyPipelineCheck(base, "paid", true, "2027-01-02").paid).toBe(
+			true,
+		);
 	});
 
-	test("marks a row quiet after more than 14 days without activity", () => {
+	test("groups rows by stage and marks quiet after more than 14 days", () => {
 		expect(pipelineQuiet("2026-12-19", "2027-01-02")).toBe(false);
 		expect(pipelineQuiet("2026-12-18", "2027-01-02")).toBe(true);
+		expect(pipelineStage({ ...base, quiet: false })).toBe("contacted");
+		expect(pipelineStage({ ...base, trialing: true, quiet: false })).toBe(
+			"trialing",
+		);
+		expect(pipelineStage({ ...base, registered: true, quiet: false })).toBe(
+			"signing",
+		);
+		expect(pipelineStage({ ...base, quiet: true })).toBe("quiet");
+		expect(pipelineStage({ ...base, archived: true, quiet: true })).toBe(
+			"archived",
+		);
 		const row = presentPipelineRow(
 			{ ...base, lastTickedAt: Date.parse("2026-12-18T12:00:00Z") },
 			"2027-01-02",
@@ -79,7 +82,7 @@ describe("pipeline checklist rules", () => {
 	});
 });
 
-test("pipeline writes stay admin-only and tick Member automatically", async () => {
+test("pipeline writes stay admin-only, promote members, and archive rows", async () => {
 	const t = convexTest(schema, {
 		"./_generated/api.js": () => import("../convex/_generated/api"),
 		"./pipeline.ts": () => import("../convex/pipeline"),
@@ -138,33 +141,32 @@ test("pipeline writes stay admin-only and tick Member automatically", async () =
 	});
 	await adminActor.mutation(api.pipeline.setCheck, {
 		id,
-		check: "registered",
-		value: true,
-	});
-	await adminActor.mutation(api.pipeline.setCheck, {
-		id,
 		check: "paid",
 		value: true,
 	});
+	const listed = await adminActor.query(api.pipeline.list, {});
+	expect(listed).toHaveLength(1);
+	expect(listed.at(0)?.paid).toBe(true);
+	expect(listed.at(0)?.member).toBe(false);
+	expect(listed.at(0)?.trialDay).toBe(1);
+	expect(listed.at(0)?.stage).toBe("signing");
+	await adminActor.mutation(api.pipeline.archive, { id });
+	expect((await adminActor.query(api.pipeline.list, {})).at(0)?.stage).toBe(
+		"archived",
+	);
+	await adminActor.mutation(api.pipeline.unarchive, { id });
 	await adminActor.mutation(api.pipeline.setCheck, {
 		id,
-		check: "waiver",
+		check: "member",
 		value: true,
 	});
-	const rows = await adminActor.query(api.pipeline.list, {});
-	expect(rows).toHaveLength(1);
-	expect(rows.at(0)?.member).toBe(true);
-	expect(rows.at(0)?.done).toBe(true);
-	expect(rows.at(0)?.trialDay).toBe(1);
-	const guestId = await adminActor.mutation(api.pipeline.add, {
-		name: "Sam Ortiz",
-		guest: true,
-	});
-	await expect(
-		adminActor.mutation(api.pipeline.setCheck, {
-			id: guestId,
-			check: "paid",
-			value: true,
-		}),
-	).rejects.toThrow("Guest rows only use Waiver.");
+	expect(await adminActor.query(api.pipeline.list, {})).toEqual([]);
+	const members = await t.run(async (ctx) =>
+		ctx.db
+			.query("members")
+			.collect()
+			.then((rows) => rows.filter((row) => row.value.name === "Maya Chen")),
+	);
+	expect(members).toHaveLength(1);
+	expect(members.at(0)?.value.id).toBe(id);
 });

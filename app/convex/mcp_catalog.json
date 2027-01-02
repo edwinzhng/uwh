@@ -2965,8 +2965,13 @@
 		"kind": "mutation",
 		"fields": {
 			"name": "string",
-			"email?": "string",
-			"guest?": "boolean"
+			"email?": "string"
+		}
+	},
+	"pipeline.archive": {
+		"kind": "mutation",
+		"fields": {
+			"id": "string"
 		}
 	},
 	"pipeline.list": {
@@ -3000,6 +3005,12 @@
 				]
 			},
 			"value": "boolean"
+		}
+	},
+	"pipeline.unarchive": {
+		"kind": "mutation",
+		"fields": {
+			"id": "string"
 		}
 	},
 	"player_coaching.positions": {
