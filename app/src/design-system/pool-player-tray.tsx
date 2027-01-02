@@ -87,12 +87,10 @@ const TrayPlayer = ({
 				.onEnd((event): void => {
 					scheduleOnRN(finish, event.absoluteX, event.absoluteY);
 				})
-				.onFinalize((_event, success): void => {
-					if (!success) {
-						x.set(0);
-						y.set(0);
-						drag?.set(undefined);
-					}
+				.onFinalize((): void => {
+					x.set(0);
+					y.set(0);
+					drag?.set(undefined);
 				}),
 		[board, drag, disabled, player.id, player.assigned, scope, x, y, finish],
 	);

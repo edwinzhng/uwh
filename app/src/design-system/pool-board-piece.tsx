@@ -54,18 +54,32 @@ export const PoolPiece = ({
 	const setDragging = scroll?.setDragging;
 	const suppressPress = useRef(false);
 	const releaseFrame = useRef(0);
-	useEffect(() => (): void => cancelAnimationFrame(releaseFrame.current), []);
+	const dragActive = useRef(false);
 	const beginDrag = useCallback((): void => {
 		cancelAnimationFrame(releaseFrame.current);
 		suppressPress.current = true;
+		dragActive.current = true;
 		setDragging?.(true);
 	}, [setDragging]);
 	const endDrag = useCallback((): void => {
-		setDragging?.(false);
+		if (dragActive.current) {
+			dragActive.current = false;
+			setDragging?.(false);
+		}
 		releaseFrame.current = requestAnimationFrame((): void => {
 			suppressPress.current = false;
 		});
 	}, [setDragging]);
+	useEffect(
+		() => (): void => {
+			cancelAnimationFrame(releaseFrame.current);
+			if (dragActive.current) {
+				dragActive.current = false;
+				setDragging?.(false);
+			}
+		},
+		[setDragging],
+	);
 	const latest = useRef({ spot, onDrop });
 	latest.current = { spot, onDrop };
 	const x = useSharedValue(0);
@@ -84,7 +98,7 @@ export const PoolPiece = ({
 				if (latest.current.spot.person?.id === id)
 					await latest.current.onDrop?.(id, left, top);
 			} finally {
-				releaseFrame.current = requestAnimationFrame(resetDrag);
+				resetDrag();
 			}
 		},
 		[resetDrag],
@@ -119,8 +133,8 @@ export const PoolPiece = ({
 				if (personId)
 					scheduleOnRN(drop, personId, event.absoluteX, event.absoluteY);
 			})
-			.onFinalize((_event, success): void => {
-				if (!success) scheduleOnRN(resetDrag);
+			.onFinalize((): void => {
+				scheduleOnRN(resetDrag);
 			});
 		return scroll ? pan.blocksExternalGesture(scroll.gesture) : pan;
 	}, [
