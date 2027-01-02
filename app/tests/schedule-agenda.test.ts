@@ -6,6 +6,7 @@ import { clubTimestamp } from "../src/domain/event-time";
 import {
 	agendaEvents,
 	changedPartResponse,
+	changedPartUnanswered,
 	partResponse,
 	validatePartResponses,
 } from "../src/domain/schedule-agenda";
@@ -119,6 +120,14 @@ test("section responses persist independent yes, no and unanswered states withou
 	};
 	expect(neither.response).toBe("unavailable");
 	expect(neither.declinedPartIds).toEqual(["training", "hockey"]);
+	const clearedTraining = {
+		...hockey,
+		...changedPartUnanswered(practice, hockey, "training"),
+	};
+	expect(clearedTraining.response).toBe("going");
+	expect(clearedTraining.partIds).toEqual(["hockey"]);
+	expect(partResponse(clearedTraining, "training")).toBe("unanswered");
+	expect(partResponse(clearedTraining, "hockey")).toBe("going");
 });
 test("legacy all-session and selected-section responses retain their meaning", (): void => {
 	expect(partResponse({ ...unanswered, response: "going" }, "training")).toBe(

@@ -5,7 +5,9 @@ import {
 	canCoach,
 	canCoachMember,
 	canManagePerson,
+	canOverrideRsvp,
 	canRegister,
+	canRespondFor,
 	createOccurrences,
 	eventAttendees,
 	eventResponse,
@@ -160,14 +162,23 @@ export const reduceApp = (
 				Boolean(
 					member &&
 						event &&
-						canManagePerson(account, member.id) &&
+						canRespondFor(account, member.id) &&
 						canRegister(member, event),
 				),
 			);
-			if (!event || signupState(event, Date.now()) !== "open")
+			if (!event || event.cancelled) throw new Error("Signup is not open.");
+			const staff = canOverrideRsvp(account);
+			const staffOverride = Boolean(
+				member && staff && !canManagePerson(account, member.id),
+			);
+			if (!staff && signupState(event, Date.now()) !== "open")
 				throw new Error("Signup is not open.");
 			const current = eventResponse(data, event.id, action.personId);
-			if (current.seriesExpected && action.response === "unavailable")
+			if (
+				!staffOverride &&
+				current.seriesExpected &&
+				action.response === "unavailable"
+			)
 				throw new Error("Use the series attendance form and provide a reason.");
 			validatePartSelection(event, action.partIds);
 			validatePartResponses(

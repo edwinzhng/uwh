@@ -59,6 +59,11 @@ const routes: Record<
 		parentLabel: "Schedule",
 		label: "Session",
 	},
+	"/manage-attendance": {
+		parent: "/schedule",
+		parentLabel: "Schedule",
+		label: "Manage attendance",
+	},
 	"/settings": { parent: "/club", parentLabel: "Club", label: "Settings" },
 	"/moderation": { parent: "/club", parentLabel: "Club", label: "Moderation" },
 	"/payments": { parent: "/club", parentLabel: "Club", label: "Payments" },

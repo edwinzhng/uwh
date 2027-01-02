@@ -27,7 +27,7 @@ export const SessionPeopleContent = memo(
 		const { data, account } = useApp();
 		const now = useEventNow(event);
 		const flags = useContext(AttendanceFlagContext);
-		const staff = account.admin || canCoach(account, event.program);
+		const coach = canCoach(account, event.program);
 		const additions = new Set(
 			flags?.flags
 				.filter((flag) => flag.kind === "addition")
@@ -78,13 +78,9 @@ export const SessionPeopleContent = memo(
 													metadata={
 														<AttendanceFlagBadge personId={member.id} />
 													}
-													controlLayout={
-														staff && group.id === "going"
-															? "responsive"
-															: "inline"
-													}
+													controlLayout={coach ? "responsive" : "inline"}
 													headerAction={
-														staff && group.id === "going" ? (
+														coach && group.id === "going" ? (
 															<RoleScope tone="coach">
 																<AttendanceFlagControl
 																	personId={member.id}
@@ -97,7 +93,7 @@ export const SessionPeopleContent = memo(
 													}
 													control={
 														<Row gap="xs" wrap>
-															{canCoach(account, event.program) ? (
+															{coach ? (
 																<RoleScope tone="coach">
 																	<AttendanceControl
 																		eventId={event.id}

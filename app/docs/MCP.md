@@ -30,6 +30,7 @@ Only one batch may be pending. Quantities are total stock, including items on lo
 ## App operations
 
 - Players, coaches and administrators can run app operations. `request_operation` runs immediately as the signed-in member with their current permissions and returns the result. Changing roles or linked profiles can require reconnecting.
+- Coaches and administrators can set another member’s RSVP with `club.respond` by passing that member’s `personId`. Members still RSVP only for themselves, and parents for linked children. Changing someone to going does not send a notification.
 - Try “Find my notification settings and turn off message alerts” or “Show Thursday’s lineup and draft a message for my team.”
 - Admin connections also have direct inventory, schedule and aggregate attendance reads. Attendance counts exclude missing response rows and individual practice parts. Other reads use `request_operation`. Data shared with the agent may include private member information.
 - Administrators can list the player pipeline, add a player, set a checkbox, archive and unarchive with `pipeline.list`, `pipeline.add`, `pipeline.setCheck`, `pipeline.archive` and `pipeline.unarchive`. These operations send no email or notifications.
