@@ -6,7 +6,6 @@ import {
 	type ViewStyle,
 } from "react-native";
 import { ActionTarget } from "./action-target";
-import { Badge } from "./badge";
 import { buttonColors } from "./button-colors";
 import { activateButton } from "./button-feedback";
 import type { ButtonProps } from "./button-props";
@@ -15,6 +14,7 @@ import { FloatingControlContext } from "./floating-control-context";
 import { useButtonHaptics } from "./haptics";
 import { Icon } from "./icon";
 import { buttonGlassStyle } from "./native-control-policy";
+import { NumberBadge } from "./number-badge";
 import { roleGlow } from "./role-glow";
 import { useRoleTone } from "./role-scope";
 import { useTheme } from "./theme";
@@ -223,9 +223,7 @@ export const ButtonControl = ({
 							{label}
 						</NativeText>
 					)}
-					{count !== undefined ? (
-						<Badge label={String(count)} compact />
-					) : undefined}
+					{count !== undefined ? <NumberBadge count={count} /> : undefined}
 				</Face>
 			</ActionTarget>
 			{attempted && validationError && !blocked ? (

@@ -6,6 +6,7 @@ import {
 	Button,
 	Field,
 	FileDownload,
+	NumberBadge,
 	Progress,
 	Row,
 	SectionHeading,
@@ -143,9 +144,13 @@ export const ImportWorkspaceContent = ({
 						</Row>
 						{table ? (
 							<>
-								<Text variant="small">
-									{name} · {table.rows.length} rows
-								</Text>
+								<Row gap="xs">
+									<Text variant="small">{name}</Text>
+									<NumberBadge count={table.rows.length} />
+									<Text variant="small" tone="secondary">
+										rows
+									</Text>
+								</Row>
 								<SectionHeading>Columns</SectionHeading>
 								{importFields[kind].map((field) => (
 									<Select

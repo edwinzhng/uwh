@@ -6,7 +6,7 @@ import {
 	applyPipelineCheck,
 	pipelineQuiet,
 	pipelineStage,
-	pipelineTrialDay,
+	pipelineTrialOver,
 	presentPipelineRow,
 } from "../src/domain/pipeline";
 import { restoreFetchAfterSuite } from "./fixtures/convex-globals";
@@ -39,7 +39,8 @@ describe("pipeline checklist rules", () => {
 			"2027-01-02",
 		);
 		expect(trialing.trialStart).toBe("2027-01-02");
-		expect(pipelineTrialDay(trialing.trialStart, "2027-01-06")).toBe(5);
+		expect(pipelineTrialOver(trialing.trialStart, "2027-01-16")).toBe(false);
+		expect(pipelineTrialOver(trialing.trialStart, "2027-01-17")).toBe(true);
 		const registered = applyPipelineCheck(
 			trialing,
 			"registered",
@@ -79,6 +80,19 @@ describe("pipeline checklist rules", () => {
 		);
 		expect(row.lastActivity).toBe("2026-12-30");
 		expect(row.quiet).toBe(false);
+		expect(
+			presentPipelineRow(
+				{
+					...base,
+					trialing: true,
+					trialStart: "2026-12-18",
+					lastTickedAt: Date.parse("2027-01-01T12:00:00Z"),
+				},
+				"2027-01-02",
+				[],
+				() => "2027-01-01",
+			).trialOver,
+		).toBe(true);
 	});
 });
 
@@ -148,7 +162,7 @@ test("pipeline writes stay admin-only, promote members, and archive rows", async
 	expect(listed).toHaveLength(1);
 	expect(listed.at(0)?.paid).toBe(true);
 	expect(listed.at(0)?.member).toBe(false);
-	expect(listed.at(0)?.trialDay).toBe(1);
+	expect(listed.at(0)?.trialOver).toBe(false);
 	expect(listed.at(0)?.stage).toBe("signing");
 	await adminActor.mutation(api.pipeline.archive, { id });
 	expect((await adminActor.query(api.pipeline.list, {})).at(0)?.stage).toBe(

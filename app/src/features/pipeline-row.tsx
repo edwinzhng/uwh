@@ -5,7 +5,6 @@ import {
 	type PipelineRow,
 	pipelineCheckLabels,
 	pipelineChecks,
-	pipelineTrialDays,
 } from "../domain/pipeline";
 
 export const PipelineChecklistRow = ({
@@ -22,8 +21,8 @@ export const PipelineChecklistRow = ({
 		title={row.name}
 		titleLines={1}
 		titleAccessory={
-			row.trialing && row.trialDay && row.trialDay <= pipelineTrialDays ? (
-				<Badge compact label={`Day ${row.trialDay}/${pipelineTrialDays}`} />
+			row.trialOver ? (
+				<Badge compact kind="warning" label="Trial over" />
 			) : undefined
 		}
 		trailing={

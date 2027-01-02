@@ -2,7 +2,13 @@ import { useQuery } from "convex/react";
 import type { ReactElement } from "react";
 import { api } from "../../convex/_generated/api";
 import { useApp } from "../demo/app-state";
-import { Badge, Row, Stack, Text, usePageLoading } from "../design-system";
+import {
+	NumberBadge,
+	Row,
+	Stack,
+	Text,
+	usePageLoading,
+} from "../design-system";
 import { feedbackKind } from "../domain/feedback-access";
 import { shoutoutSummary } from "../domain/shoutouts";
 
@@ -25,7 +31,10 @@ const SummaryContent = ({
 			</Text>
 			<Row wrap>
 				{summary.categories.map((entry) => (
-					<Badge key={entry.label} label={`${entry.label} · ${entry.count}`} />
+					<Row key={entry.label} gap="xs">
+						<Text variant="small">{entry.label}</Text>
+						<NumberBadge count={entry.count} />
+					</Row>
 				))}
 			</Row>
 		</Stack>

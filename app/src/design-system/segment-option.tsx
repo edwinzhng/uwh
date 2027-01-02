@@ -1,8 +1,8 @@
 import { type ReactElement, useState } from "react";
 import { Text } from "react-native";
 import { ActionTarget } from "./action-target";
-import { Badge } from "./badge";
 import { Icon } from "./icon";
+import { NumberBadge } from "./number-badge";
 import type { SegmentOptionProps } from "./segment-option-props";
 import { useTheme } from "./theme";
 import { control, corners, font, geometry, radius, space } from "./tokens";
@@ -87,9 +87,7 @@ export const SegmentOption = ({
 					{label}
 				</Text>
 			)}
-			{count !== undefined ? (
-				<Badge label={String(count)} compact />
-			) : undefined}
+			{count !== undefined ? <NumberBadge count={count} /> : undefined}
 		</ActionTarget>
 	);
 };

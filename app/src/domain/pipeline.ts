@@ -62,7 +62,7 @@ export type PipelineRow = PipelineRecord & {
 	lastActivity: string;
 	quiet: boolean;
 	stage: PipelineStage;
-	trialDay?: number;
+	trialOver: boolean;
 };
 
 export const pipelineNameError = (name: string): string | undefined => {
@@ -92,14 +92,16 @@ export const pipelineDaysBetween = (from: string, to: string): number =>
 		(Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) /
 			86400000,
 	);
-export const pipelineTrialDay = (
+export const pipelineTrialOver = (
 	trialStart: string | undefined,
 	today: string,
-): number | undefined => {
-	if (!trialStart || !validDate(trialStart) || !validDate(today))
-		return undefined;
-	return Math.max(1, pipelineDaysBetween(trialStart, today) + 1);
-};
+): boolean =>
+	Boolean(
+		trialStart &&
+			validDate(trialStart) &&
+			validDate(today) &&
+			pipelineDaysBetween(trialStart, today) > pipelineTrialDays,
+	);
 export const pipelineLastActivity = (
 	dates: readonly (string | undefined)[],
 	fallback: string,
@@ -187,8 +189,6 @@ export const presentPipelineRow = (
 		lastActivity,
 		quiet,
 		stage: pipelineStage({ ...row, quiet }),
-		trialDay: row.trialing
-			? pipelineTrialDay(row.trialStart, today)
-			: undefined,
+		trialOver: !row.member && pipelineTrialOver(row.trialStart, today),
 	};
 };

@@ -76,7 +76,7 @@ export const previewPipelineAtom = atom<PipelineRecord[]>([
 		paid: false,
 		waiver: true,
 		member: false,
-		trialStart: clubDate(daysAgo(9)),
+		trialStart: clubDate(daysAgo(16)),
 		quietDays: 2,
 	}),
 	sample({

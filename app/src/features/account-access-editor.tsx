@@ -119,11 +119,8 @@ export const AccountAccessEditor = ({
 					}}
 				/>
 				<Button
-					label={
-						showFamily
-							? "Hide family links"
-							: `Linked children (${children.length})`
-					}
+					label={showFamily ? "Hide family links" : "Linked children"}
+					count={showFamily ? undefined : children.length}
 					prefix="users"
 					variant="secondary"
 					onPress={(): void => setShowFamily(!showFamily)}
