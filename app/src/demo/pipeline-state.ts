@@ -2,6 +2,7 @@ import { atom } from "jotai";
 import { clubDate } from "../domain/event-time";
 import {
 	applyPipelineCheck,
+	applyPipelineNote,
 	applyPipelineTrialStart,
 	type PipelineCheck,
 	type PipelineRecord,
@@ -24,10 +25,36 @@ const sample = ({
 
 export const previewPipelineAtom = atom<PipelineRecord[]>([
 	sample({
+		id: "pipe-sam",
+		name: "Sam Ortiz",
+		personId: "pipe-sam",
+		contacted: false,
+		trialing: false,
+		registered: false,
+		paid: false,
+		waiver: false,
+		member: false,
+		quietDays: 0,
+	}),
+	sample({
+		id: "pipe-priya",
+		name: "Priya Shah",
+		email: "priya.shah@example.test",
+		note: "Asked about Thursday practice.",
+		personId: "pipe-priya",
+		contacted: true,
+		trialing: false,
+		registered: false,
+		paid: false,
+		waiver: false,
+		member: false,
+		quietDays: 1,
+	}),
+	sample({
 		id: "pipe-maya",
 		name: "Maya Chen",
 		email: "maya.chen@example.test",
-		guest: false,
+		note: "Trying club this week.",
 		personId: "pipe-maya",
 		contacted: true,
 		trialing: true,
@@ -41,7 +68,7 @@ export const previewPipelineAtom = atom<PipelineRecord[]>([
 	sample({
 		id: "pipe-noah",
 		name: "Noah Patel",
-		guest: false,
+		email: "noah.patel@example.test",
 		personId: "pipe-noah",
 		contacted: true,
 		trialing: true,
@@ -53,23 +80,9 @@ export const previewPipelineAtom = atom<PipelineRecord[]>([
 		quietDays: 2,
 	}),
 	sample({
-		id: "pipe-sam",
-		name: "Sam Ortiz",
-		guest: true,
-		personId: "pipe-sam",
-		contacted: false,
-		trialing: false,
-		registered: false,
-		paid: false,
-		waiver: false,
-		member: false,
-		quietDays: 0,
-	}),
-	sample({
 		id: "pipe-elena",
 		name: "Elena Brooks",
 		email: "elena.brooks@example.test",
-		guest: false,
 		personId: "pipe-elena",
 		contacted: true,
 		trialing: false,
@@ -82,14 +95,14 @@ export const previewPipelineAtom = atom<PipelineRecord[]>([
 	sample({
 		id: "pipe-chris",
 		name: "Chris Nguyen",
-		guest: false,
 		personId: "pipe-chris",
 		contacted: true,
 		trialing: true,
 		registered: true,
 		paid: true,
 		waiver: true,
-		member: true,
+		member: false,
+		archived: true,
 		trialStart: clubDate(daysAgo(18)),
 		quietDays: 3,
 	}),
@@ -100,6 +113,7 @@ export const previewPipelineRows = (
 	today: string,
 ): PipelineRow[] =>
 	rows
+		.filter((row) => !row.member)
 		.map((row) =>
 			presentPipelineRow(row, today, [], (timestamp) => clubDate(timestamp)),
 		)
@@ -107,7 +121,7 @@ export const previewPipelineRows = (
 
 export const previewAddPipelinePlayer = (
 	rows: readonly PipelineRecord[],
-	input: { name: string; email?: string; guest: boolean },
+	input: { name: string; email?: string },
 ): PipelineRecord[] => {
 	const now = Date.now();
 	const id = newId();
@@ -117,7 +131,6 @@ export const previewAddPipelinePlayer = (
 			id,
 			name: input.name.trim(),
 			email: input.email?.trim() || undefined,
-			guest: input.guest,
 			personId: id,
 			contacted: false,
 			trialing: false,
@@ -149,4 +162,20 @@ export const previewSetPipelineTrialStart = (
 ): PipelineRecord[] =>
 	rows.map((row) =>
 		row.id === id ? applyPipelineTrialStart(row, trialStart) : row,
+	);
+
+export const previewSetPipelineNote = (
+	rows: readonly PipelineRecord[],
+	id: string,
+	note: string,
+): PipelineRecord[] =>
+	rows.map((row) => (row.id === id ? applyPipelineNote(row, note) : row));
+
+export const previewSetPipelineArchived = (
+	rows: readonly PipelineRecord[],
+	id: string,
+	archived: boolean,
+): PipelineRecord[] =>
+	rows.map((row) =>
+		row.id === id ? { ...row, archived, lastTickedAt: Date.now() } : row,
 	);

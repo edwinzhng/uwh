@@ -141,6 +141,8 @@ export { Select } from "./select";
 export { Sparkline } from "./sparkline";
 export { SpotlightCard } from "./spotlight-card";
 export { Stack } from "./stack";
+export { StatusRing } from "./status-ring";
+export { StepDots } from "./step-dots";
 export { SummaryCard } from "./summary-card";
 export { Surface } from "./surface";
 export { TabContent } from "./tab-content";

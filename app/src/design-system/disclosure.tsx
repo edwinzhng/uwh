@@ -16,6 +16,7 @@ export type DisclosureTrigger = View;
 export const Disclosure = ({
 	title,
 	summary,
+	leading,
 	children,
 	defaultOpen = false,
 	isDisabled = false,
@@ -25,6 +26,7 @@ export const Disclosure = ({
 }: {
 	title: string;
 	summary?: string;
+	leading?: ReactNode;
 	children: ReactNode;
 	defaultOpen?: boolean;
 	isDisabled?: boolean;
@@ -66,6 +68,7 @@ export const Disclosure = ({
 					outlineOffset: geometry.focus,
 				})}
 			>
+				{leading}
 				<View style={{ flex: 1, minWidth: 0, gap: space.xxs }}>
 					<Text variant="label">{title}</Text>
 					{summary ? (

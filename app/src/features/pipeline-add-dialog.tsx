@@ -1,5 +1,5 @@
 import { type ReactElement, useState } from "react";
-import { Button, Dialog, Field, Stack, Text, Toggle } from "../design-system";
+import { Button, Dialog, Field, Stack, Text } from "../design-system";
 import { pipelineEmailError, pipelineNameError } from "../domain/pipeline";
 import { useFormTask } from "./use-form-task";
 
@@ -10,16 +10,11 @@ export const PipelineAddDialog = ({
 }: {
 	open: boolean;
 	onClose: () => void;
-	onAdd: (input: {
-		name: string;
-		email?: string;
-		guest: boolean;
-	}) => Promise<void>;
+	onAdd: (input: { name: string; email?: string }) => Promise<void>;
 }): ReactElement => {
 	const task = useFormTask();
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState("");
-	const [guest, setGuest] = useState(false);
 	return (
 		<Dialog
 			intent="form"
@@ -40,11 +35,9 @@ export const PipelineAddDialog = ({
 								await onAdd({
 									name: name.trim(),
 									email: email.trim() || undefined,
-									guest,
 								});
 								setName("");
 								setEmail("");
-								setGuest(false);
 								onClose();
 							},
 						);
@@ -60,12 +53,6 @@ export const PipelineAddDialog = ({
 					autoComplete="email"
 					value={email}
 					onValueChange={setEmail}
-				/>
-				<Toggle
-					label="Guest"
-					value={guest}
-					onValueChange={setGuest}
-					isDisabled={task.busy}
 				/>
 				{task.error ? (
 					<Text variant="small" tone="danger">

@@ -3,12 +3,12 @@ import { validDate } from "../src/domain/app-rules";
 import { clubDate } from "../src/domain/event-time";
 import {
 	applyPipelineCheck,
+	applyPipelineNote,
 	applyPipelineTrialStart,
 	type PipelineRecord,
 	type PipelineRow,
 	pipelineEmailError,
 	pipelineLimits,
-	pipelineMemberDone,
 	pipelineNameError,
 	presentPipelineRow,
 } from "../src/domain/pipeline";
@@ -39,7 +39,7 @@ const recordFrom = (row: Doc<"pipelinePlayers">): PipelineRecord => ({
 	id: row.id,
 	name: row.name,
 	email: row.email,
-	guest: row.guest,
+	note: row.note,
 	personId: row.personId,
 	contacted: row.contacted,
 	trialing: row.trialing,
@@ -47,6 +47,7 @@ const recordFrom = (row: Doc<"pipelinePlayers">): PipelineRecord => ({
 	paid: row.paid,
 	waiver: row.waiver,
 	member: row.member,
+	archived: row.archived,
 	trialStart: row.trialStart,
 	lastTickedAt: row.lastTickedAt,
 	createdAt: row.createdAt,
@@ -102,6 +103,7 @@ const presentRows = async (
 		.take(pipelineLimits.rows);
 	const presented: PipelineRow[] = [];
 	for (const row of rows) {
+		if (row.member) continue;
 		const personId = row.personId;
 		const person = personId
 			? await ctx.db
@@ -137,6 +139,33 @@ const loadRow = async (
 	if (!row) throw new Error("Choose a pipeline player.");
 	return row;
 };
+const ensureMember = async (
+	ctx: MutationCtx,
+	clubId: Id<"clubs">,
+	personId: string,
+	name: string,
+): Promise<void> => {
+	const person = await ctx.db
+		.query("members")
+		.withIndex("by_club_and_key", (q) =>
+			q.eq("clubId", clubId).eq("value.id", personId),
+		)
+		.unique();
+	if (person) return;
+	await ctx.db.insert("members", {
+		clubId,
+		value: {
+			id: personId,
+			name,
+			programs: ["club"],
+			position: "",
+			rating: 3,
+			registration: "missing",
+			goal: "",
+			steps: 0,
+		},
+	});
+};
 const saveRecord = async (
 	ctx: MutationCtx,
 	row: Doc<"pipelinePlayers">,
@@ -148,7 +177,8 @@ const saveRecord = async (
 		registered: next.registered,
 		paid: next.paid,
 		waiver: next.waiver,
-		member: pipelineMemberDone(next),
+		member: next.member,
+		note: next.note,
 		trialStart: next.trialStart,
 		lastTickedAt: next.lastTickedAt,
 	});
@@ -166,7 +196,6 @@ export const add = mutation({
 	args: {
 		name: v.string(),
 		email: v.optional(v.string()),
-		guest: v.optional(v.boolean()),
 	},
 	handler: async (ctx, args): Promise<string> => {
 		const actor = await requireAdmin(ctx);
@@ -185,26 +214,13 @@ export const add = mutation({
 		const now = Date.now();
 		const id = `pipeline-${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 		const personId = id;
-		const guest = Boolean(args.guest);
-		await ctx.db.insert("members", {
-			clubId: actor.clubId,
-			value: {
-				id: personId,
-				name: args.name.trim(),
-				programs: ["club"],
-				position: "",
-				rating: 3,
-				registration: "missing",
-				goal: "",
-				steps: 0,
-			},
-		});
+		await ensureMember(ctx, actor.clubId, personId, args.name.trim());
 		await ctx.db.insert("pipelinePlayers", {
 			clubId: actor.clubId,
 			id,
 			name: args.name.trim(),
 			email: args.email?.trim() || undefined,
-			guest,
+			guest: true,
 			personId,
 			contacted: false,
 			trialing: false,
@@ -225,11 +241,15 @@ export const setCheck = mutation({
 		const actor = await requireAdmin(ctx);
 		const row = await loadRow(ctx, actor.clubId, args.id);
 		const { today } = await clubToday(ctx, actor.clubId);
-		await saveRecord(
-			ctx,
-			row,
-			applyPipelineCheck(recordFrom(row), args.check, args.value, today),
+		const next = applyPipelineCheck(
+			recordFrom(row),
+			args.check,
+			args.value,
+			today,
 		);
+		if (next.member)
+			await ensureMember(ctx, actor.clubId, next.personId ?? row.id, next.name);
+		await saveRecord(ctx, row, next);
 	},
 });
 export const setTrialStart = mutation({
@@ -244,5 +264,34 @@ export const setTrialStart = mutation({
 			row,
 			applyPipelineTrialStart(recordFrom(row), args.trialStart),
 		);
+	},
+});
+export const setNote = mutation({
+	args: { id: v.string(), note: v.string() },
+	handler: async (ctx, args): Promise<void> => {
+		const actor = await requireAdmin(ctx);
+		const row = await loadRow(ctx, actor.clubId, args.id);
+		await saveRecord(ctx, row, applyPipelineNote(recordFrom(row), args.note));
+	},
+});
+export const archive = mutation({
+	args: { id: v.string() },
+	handler: async (ctx, args): Promise<void> => {
+		const actor = await requireAdmin(ctx);
+		const row = await loadRow(ctx, actor.clubId, args.id);
+		if (row.member) throw new Error("This player is already a member.");
+		await ctx.db.patch(row._id, { archived: true, lastTickedAt: Date.now() });
+	},
+});
+export const unarchive = mutation({
+	args: { id: v.string() },
+	handler: async (ctx, args): Promise<void> => {
+		const actor = await requireAdmin(ctx);
+		const row = await loadRow(ctx, actor.clubId, args.id);
+		if (row.member) throw new Error("This player is already a member.");
+		await ctx.db.patch(row._id, {
+			archived: false,
+			lastTickedAt: Date.now(),
+		});
 	},
 });
